@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xml:lang="zh-CN">
+<head>
+
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>第 2 章 分位回归与卷积光滑梯度下降算法 | 分位回归讲义</title>
+  <meta name="description" content="第 2 章 分位回归与卷积光滑梯度下降算法 | 分位回归讲义" />
+  <meta name="generator" content="bookdown 0.47 and GitBook 2.6.7" />
+
+  <meta property="og:title" content="第 2 章 分位回归与卷积光滑梯度下降算法 | 分位回归讲义" />
+  <meta property="og:type" content="book" />
+  
+  
+  
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="第 2 章 分位回归与卷积光滑梯度下降算法 | 分位回归讲义" />
+  
+  
+  
+
+<meta name="author" content="Zhihao Wang" />
+
+
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  
+  
+<link rel="prev" href="chapter01.html"/>
+<link rel="next" href="chapter03.html"/>
+<script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<script src="vendor/fuse.min.js"></script>
+<link href="libs/gitbook-2.6.7/css/style.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-table.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-bookdown.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-highlight.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-search.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-fontsettings.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-clipboard.css" rel="stylesheet" />
+
+
+
+
+
+
+
+
+<link href="libs/codefolding-lua-1.1/codefolding-lua.css" rel="stylesheet" />
+<link href="libs/anchor-sections-1.1.0/anchor-sections.css" rel="stylesheet" />
+<link href="libs/anchor-sections-1.1.0/anchor-sections-hash.css" rel="stylesheet" />
+<script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
+<script>
+window.MathJax = {
+  loader: {load: ['[tex]/boldsymbol']},
+  tex: {
+    packages: {'[+]': ['ams', 'boldsymbol']},
+    inlineMath: [['\\(', '\\)']],
+    displayMath: [['\\[', '\\]']],
+    tags: 'ams',
+    tagSide: 'right'
+  },
+  chtml: {
+    fontURL: 'mathjax/output/chtml/fonts/woff-v2',
+    matchFontHeight: false,
+    displayAlign: 'center'
+  },
+  options: {skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']}
+};
+</script>
+
+
+<style type="text/css">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #c4a000; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #000000; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #000000; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #000000; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+
+<style type="text/css">
+  
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+</style>
+
+<link rel="stylesheet" href="styles.css" type="text/css" />
+</head>
+
+<body>
+
+
+
+  <div class="book without-animation with-summary font-size-2 font-family-1" data-basepath=".">
+
+    <div class="book-summary">
+      <nav role="navigation">
+
+<ul class="summary">
+<li class="course-brand"><a href="./">分位回归讲义</a></li>
+
+<li class="divider"></li>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html"><i class="fa fa-check"></i>阅读说明</a></li>
+<li class="chapter" data-level="1" data-path="chapter01.html"><a href="chapter01.html"><i class="fa fa-check"></i><b>1</b> 均值回归与梯度下降算法</a>
+<ul>
+<li class="chapter" data-level="1.1" data-path="chapter01.html"><a href="chapter01.html#风险函数用平均损失评价一个预测"><i class="fa fa-check"></i><b>1.1</b> 风险函数：用平均损失评价一个预测</a>
+<ul>
+<li class="chapter" data-level="1.1.1" data-path="chapter01.html"><a href="chapter01.html#损失总体风险与经验风险"><i class="fa fa-check"></i><b>1.1.1</b> 损失、总体风险与经验风险</a></li>
+<li class="chapter" data-level="1.1.2" data-path="chapter01.html"><a href="chapter01.html#条件均值与样本均值"><i class="fa fa-check"></i><b>1.1.2</b> 条件均值与样本均值</a></li>
+</ul></li>
+<li class="chapter" data-level="1.2" data-path="chapter01.html"><a href="chapter01.html#预备知识与二次上界"><i class="fa fa-check"></i><b>1.2</b> 预备知识与二次上界</a>
+<ul>
+<li class="chapter" data-level="1.2.1" data-path="chapter01.html"><a href="chapter01.html#多元函数的梯度hessian-与二阶-taylor-展开"><i class="fa fa-check"></i><b>1.2.1</b> 多元函数的梯度、Hessian 与二阶 Taylor 展开</a></li>
+<li class="chapter" data-level="1.2.2" data-path="chapter01.html"><a href="chapter01.html#二次型在单位球面上的最大值"><i class="fa fa-check"></i><b>1.2.2</b> 二次型在单位球面上的最大值</a></li>
+<li class="chapter" data-level="1.2.3" data-path="chapter01.html"><a href="chapter01.html#从二阶-taylor-展开推导-newtonraphson-迭代"><i class="fa fa-check"></i><b>1.2.3</b> 从二阶 Taylor 展开推导 Newton–Raphson 迭代</a></li>
+<li class="chapter" data-level="1.2.4" data-path="chapter01.html"><a href="chapter01.html#l-smooth梯度的-lipschitz-连续性"><i class="fa fa-check"></i><b>1.2.4</b> L-smooth：梯度的 Lipschitz 连续性</a></li>
+<li class="chapter" data-level="1.2.5" data-path="chapter01.html"><a href="chapter01.html#用-l-构造二次上界并得到梯度下降"><i class="fa fa-check"></i><b>1.2.5</b> 用 <span class="math inline">\(L\)</span> 构造二次上界并得到梯度下降</a></li>
+<li class="chapter" data-level="1.2.6" data-path="chapter01.html"><a href="chapter01.html#平方损失的精确上界与手算更新"><i class="fa fa-check"></i><b>1.2.6</b> 平方损失的精确上界与手算更新</a></li>
+<li class="chapter" data-level="1.2.7" data-path="chapter01.html"><a href="chapter01.html#步长与停止条件"><i class="fa fa-check"></i><b>1.2.7</b> 步长与停止条件</a></li>
+</ul></li>
+<li class="chapter" data-level="1.3" data-path="chapter01.html"><a href="chapter01.html#平方损失下的线性模型与梯度下降"><i class="fa fa-check"></i><b>1.3</b> 平方损失下的线性模型与梯度下降</a>
+<ul>
+<li class="chapter" data-level="1.3.1" data-path="chapter01.html"><a href="chapter01.html#线性模型与平方损失"><i class="fa fa-check"></i><b>1.3.1</b> 线性模型与平方损失</a></li>
+<li class="chapter" data-level="1.3.2" data-path="chapter01.html"><a href="chapter01.html#给定学习率的梯度下降"><i class="fa fa-check"></i><b>1.3.2</b> 给定学习率的梯度下降</a></li>
+<li class="chapter" data-level="1.3.3" data-path="chapter01.html"><a href="chapter01.html#小学习率下的多步迭代演示"><i class="fa fa-check"></i><b>1.3.3</b> 小学习率下的多步迭代演示</a></li>
+<li class="chapter" data-level="1.3.4" data-path="chapter01.html"><a href="chapter01.html#利用最大特征值选择步长"><i class="fa fa-check"></i><b>1.3.4</b> 利用最大特征值选择步长</a></li>
+<li class="chapter" data-level="1.3.5" data-path="chapter01.html"><a href="chapter01.html#最大特征值步长的代码与结果"><i class="fa fa-check"></i><b>1.3.5</b> 最大特征值步长的代码与结果</a></li>
+</ul></li>
+<li class="chapter" data-level="1.4" data-path="chapter01.html"><a href="chapter01.html#基于正态似然的梯度下降"><i class="fa fa-check"></i><b>1.4</b> 基于正态似然的梯度下降</a>
+<ul>
+<li class="chapter" data-level="1.4.1" data-path="chapter01.html"><a href="chapter01.html#从密度到平均负对数似然"><i class="fa fa-check"></i><b>1.4.1</b> 从密度到平均负对数似然</a></li>
+<li class="chapter" data-level="1.4.2" data-path="chapter01.html"><a href="chapter01.html#系数更新直接复用最小二乘算法"><i class="fa fa-check"></i><b>1.4.2</b> 系数更新：直接复用最小二乘算法</a></li>
+<li class="chapter" data-level="1.4.3" data-path="chapter01.html"><a href="chapter01.html#拟合后解析估计方差"><i class="fa fa-check"></i><b>1.4.3</b> 拟合后解析估计方差</a></li>
+</ul></li>
+<li class="chapter" data-level="1.5" data-path="chapter01.html"><a href="chapter01.html#logistic-回归的梯度下降"><i class="fa fa-check"></i><b>1.5</b> Logistic 回归的梯度下降</a>
+<ul>
+<li class="chapter" data-level="1.5.1" data-path="chapter01.html"><a href="chapter01.html#二元响应与条件概率"><i class="fa fa-check"></i><b>1.5.1</b> 二元响应与条件概率</a></li>
+<li class="chapter" data-level="1.5.2" data-path="chapter01.html"><a href="chapter01.html#从-bernoulli-似然到目标函数"><i class="fa fa-check"></i><b>1.5.2</b> 从 Bernoulli 似然到目标函数</a></li>
+<li class="chapter" data-level="1.5.3" data-path="chapter01.html"><a href="chapter01.html#链式求导和梯度更新"><i class="fa fa-check"></i><b>1.5.3</b> 链式求导和梯度更新</a></li>
+<li class="chapter" data-level="1.5.4" data-path="chapter01.html"><a href="chapter01.html#二元模拟数据与算法"><i class="fa fa-check"></i><b>1.5.4</b> 二元模拟数据与算法</a></li>
+</ul></li>
+<li class="chapter" data-level="1.6" data-path="chapter01.html"><a href="chapter01.html#poisson-回归的梯度下降"><i class="fa fa-check"></i><b>1.6</b> Poisson 回归的梯度下降</a>
+<ul>
+<li class="chapter" data-level="1.6.1" data-path="chapter01.html"><a href="chapter01.html#计数响应与对数连接"><i class="fa fa-check"></i><b>1.6.1</b> 计数响应与对数连接</a></li>
+<li class="chapter" data-level="1.6.2" data-path="chapter01.html"><a href="chapter01.html#从质量函数到目标函数"><i class="fa fa-check"></i><b>1.6.2</b> 从质量函数到目标函数</a></li>
+<li class="chapter" data-level="1.6.3" data-path="chapter01.html"><a href="chapter01.html#梯度曲率与回溯更新"><i class="fa fa-check"></i><b>1.6.3</b> 梯度、曲率与回溯更新</a></li>
+<li class="chapter" data-level="1.6.4" data-path="chapter01.html"><a href="chapter01.html#计数模拟数据与算法"><i class="fa fa-check"></i><b>1.6.4</b> 计数模拟数据与算法</a></li>
+</ul></li>
+<li class="chapter" data-level="1.7" data-path="chapter01.html"><a href="chapter01.html#四种计算的联系与核对"><i class="fa fa-check"></i><b>1.7</b> 四种计算的联系与核对</a>
+<ul>
+<li class="chapter" data-level="1.7.1" data-path="chapter01.html"><a href="chapter01.html#自测"><i class="fa fa-check"></i><b>1.7.1</b> 自测</a></li>
+</ul></li>
+<li class="chapter" data-level="1.8" data-path="chapter01.html"><a href="chapter01.html#进入分位回归之前"><i class="fa fa-check"></i><b>1.8</b> 进入分位回归之前</a></li>
+</ul></li>
+<li class="chapter" data-level="2" data-path="chapter02.html"><a href="chapter02.html"><i class="fa fa-check"></i><b>2</b> 分位回归与卷积光滑梯度下降算法</a>
+<ul>
+<li class="chapter" data-level="2.1" data-path="chapter02.html"><a href="chapter02.html#从-check-loss-到总体分位数"><i class="fa fa-check"></i><b>2.1</b> 从 check loss 到总体分位数</a>
+<ul>
+<li class="chapter" data-level="2.1.1" data-path="chapter02.html"><a href="chapter02.html#损失总体风险与分位数的定义"><i class="fa fa-check"></i><b>2.1.1</b> 损失、总体风险与分位数的定义</a></li>
+<li class="chapter" data-level="2.1.2" data-path="chapter02.html"><a href="chapter02.html#连续密度下的经典积分证明"><i class="fa fa-check"></i><b>2.1.2</b> 连续密度下的经典积分证明</a></li>
+</ul></li>
+<li class="chapter" data-level="2.2" data-path="chapter02.html"><a href="chapter02.html#用次梯度处理折点与原子分布atom"><i class="fa fa-check"></i><b>2.2</b> 用次梯度处理折点与原子分布（atom）</a>
+<ul>
+<li class="chapter" data-level="2.2.1" data-path="chapter02.html"><a href="chapter02.html#凸性支撑直线与最优条件"><i class="fa fa-check"></i><b>2.2.1</b> 凸性、支撑直线与最优条件</a></li>
+<li class="chapter" data-level="2.2.2" data-path="chapter02.html"><a href="chapter02.html#先求单个观测关于参数的次微分"><i class="fa fa-check"></i><b>2.2.2</b> 先求单个观测关于参数的次微分</a></li>
+<li class="chapter" data-level="2.2.3" data-path="chapter02.html"><a href="chapter02.html#严格推出总体次微分与分位点最优集合"><i class="fa fa-check"></i><b>2.2.3</b> 严格推出总体次微分与分位点最优集合</a></li>
+</ul></li>
+<li class="chapter" data-level="2.3" data-path="chapter02.html"><a href="chapter02.html#经验风险用逐观测计数求解"><i class="fa fa-check"></i><b>2.3</b> 经验风险：用逐观测计数求解</a>
+<ul>
+<li class="chapter" data-level="2.3.1" data-path="chapter02.html"><a href="chapter02.html#直接求经验分位损失的次微分"><i class="fa fa-check"></i><b>2.3.1</b> 直接求经验分位损失的次微分</a></li>
+<li class="chapter" data-level="2.3.2" data-path="chapter02.html"><a href="chapter02.html#四个观测的手算图形与代码"><i class="fa fa-check"></i><b>2.3.2</b> 四个观测的手算、图形与代码</a></li>
+</ul></li>
+<li class="chapter" data-level="2.4" data-path="chapter02.html"><a href="chapter02.html#用卷积平滑折点"><i class="fa fa-check"></i><b>2.4</b> 用卷积平滑折点</a>
+<ul>
+<li class="chapter" data-level="2.4.1" data-path="chapter02.html"><a href="chapter02.html#核带宽与变量代换"><i class="fa fa-check"></i><b>2.4.1</b> 核、带宽与变量代换</a></li>
+<li class="chapter" data-level="2.4.2" data-path="chapter02.html"><a href="chapter02.html#分段积分与-leibniz-边界项"><i class="fa fa-check"></i><b>2.4.2</b> 分段积分与 Leibniz 边界项</a></li>
+<li class="chapter" data-level="2.4.3" data-path="chapter02.html"><a href="chapter02.html#高斯核的闭式每一步都能直接计算"><i class="fa fa-check"></i><b>2.4.3</b> 高斯核的闭式：每一步都能直接计算</a></li>
+</ul></li>
+<li class="chapter" data-level="2.5" data-path="chapter02.html"><a href="chapter02.html#sec-q-smoothed-target"><i class="fa fa-check"></i><b>2.5</b> 平滑到底改变了什么目标</a>
+<ul>
+<li class="chapter" data-level="2.5.1" data-path="chapter02.html"><a href="chapter02.html#精确目标yhz-的分位点"><i class="fa fa-check"></i><b>2.5.1</b> 精确目标：<span class="math inline">\(Y+hZ\)</span> 的分位点</a></li>
+<li class="chapter" data-level="2.5.2" data-path="chapter02.html"><a href="chapter02.html#损失的非渐近近似界是-oh"><i class="fa fa-check"></i><b>2.5.2</b> 损失的非渐近近似界是 <span class="math inline">\(O(h)\)</span></a></li>
+</ul></li>
+<li class="chapter" data-level="2.6" data-path="chapter02.html"><a href="chapter02.html#sec-q-bias"><i class="fa fa-check"></i><b>2.6</b> 总体偏差：条件、系数与方向</a>
+<ul>
+<li class="chapter" data-level="2.6.1" data-path="chapter02.html"><a href="chapter02.html#先给非渐近-score-界再作展开"><i class="fa fa-check"></i><b>2.6.1</b> 先给非渐近 score 界，再作展开</a></li>
+<li class="chapter" data-level="2.6.2" data-path="chapter02.html"><a href="chapter02.html#从-score-误差推到-root-误差"><i class="fa fa-check"></i><b>2.6.2</b> 从 score 误差推到 root 误差</a></li>
+<li class="chapter" data-level="2.6.3" data-path="chapter02.html"><a href="chapter02.html#正态总体能精确算出方向和阶数"><i class="fa fa-check"></i><b>2.6.3</b> 正态总体：能精确算出方向和阶数</a></li>
+<li class="chapter" data-level="2.6.4" data-path="chapter02.html"><a href="chapter02.html#固定样本不能直接套用总体的-oh2"><i class="fa fa-check"></i><b>2.6.4</b> 固定样本不能直接套用总体的 <span class="math inline">\(O(h^2)\)</span></a></li>
+</ul></li>
+<li class="chapter" data-level="2.7" data-path="chapter02.html"><a href="chapter02.html#一个可以逐项复算的平滑例子"><i class="fa fa-check"></i><b>2.7</b> 一个可以逐项复算的平滑例子</a></li>
+<li class="chapter" data-level="2.8" data-path="chapter02.html"><a href="chapter02.html#从一维位置参数到分位回归"><i class="fa fa-check"></i><b>2.8</b> 从一维位置参数到分位回归</a>
+<ul>
+<li class="chapter" data-level="2.8.1" data-path="chapter02.html"><a href="chapter02.html#样本目标与矩阵链式求导"><i class="fa fa-check"></i><b>2.8.1</b> 样本目标与矩阵链式求导</a></li>
+<li class="chapter" data-level="2.8.2" data-path="chapter02.html"><a href="chapter02.html#从-hessian-上界推导固定步长"><i class="fa fa-check"></i><b>2.8.2</b> 从 Hessian 上界推导固定步长</a></li>
+</ul></li>
+<li class="chapter" data-level="2.9" data-path="chapter02.html"><a href="chapter02.html#原-note.r-的位置尺度教学例"><i class="fa fa-check"></i><b>2.9</b> 原 <code>note.R</code> 的位置尺度教学例</a>
+<ul>
+<li class="chapter" data-level="2.9.1" data-path="chapter02.html"><a href="chapter02.html#条件均值与条件分位函数的区别"><i class="fa fa-check"></i><b>2.9.1</b> 条件均值与条件分位函数的区别</a></li>
+<li class="chapter" data-level="2.9.2" data-path="chapter02.html"><a href="chapter02.html#平滑后的条件分位点一般不再线性"><i class="fa fa-check"></i><b>2.9.2</b> 平滑后的条件分位点一般不再线性</a></li>
+<li class="chapter" data-level="2.9.3" data-path="chapter02.html"><a href="chapter02.html#小样本基础-r-拟合和实际输出"><i class="fa fa-check"></i><b>2.9.3</b> 小样本基础 R 拟合和实际输出</a></li>
+</ul></li>
+<li class="chapter" data-level="2.10" data-path="chapter02.html"><a href="chapter02.html#独立复现与逐式核验"><i class="fa fa-check"></i><b>2.10</b> 独立复现与逐式核验</a></li>
+<li class="chapter" data-level="2.11" data-path="chapter02.html"><a href="chapter02.html#来源对应与阅读检查"><i class="fa fa-check"></i><b>2.11</b> 来源对应与阅读检查</a></li>
+</ul></li>
+<li class="appendix"><span><b>附录</b></span></li>
+<li class="chapter" data-level="A" data-path="chapter03.html"><a href="chapter03.html"><i class="fa fa-check"></i><b>A</b> 原始材料与订正记录</a>
+<ul>
+<li class="chapter" data-level="A.1" data-path="chapter03.html"><a href="chapter03.html#原始材料如何使用"><i class="fa fa-check"></i><b>A.1</b> 原始材料如何使用</a></li>
+<li class="chapter" data-level="A.2" data-path="chapter03.html"><a href="chapter03.html#原平滑笔记的逐项订正"><i class="fa fa-check"></i><b>A.2</b> 原平滑笔记的逐项订正</a></li>
+<li class="chapter" data-level="A.3" data-path="chapter03.html"><a href="chapter03.html#代码与模型解释的边界"><i class="fa fa-check"></i><b>A.3</b> 代码与模型解释的边界</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path="参考材料.html"><a href="参考材料.html"><i class="fa fa-check"></i>参考材料</a></li>
+</ul>
+
+      </nav>
+    </div>
+
+    <div class="book-body">
+      <div class="body-inner">
+        <div class="book-header" role="navigation">
+          <h1>
+            <i class="fa fa-circle-o-notch fa-spin"></i><a href="./">分位回归讲义</a>
+          </h1>
+        </div>
+
+        <div class="page-wrapper" tabindex="-1" role="main">
+          <div class="page-inner">
+
+            <section class="normal" id="section-">
+<div id="chapter02" class="section level1 hasAnchor" number="2">
+<h1><span class="header-section-number">第 2 章</span> 分位回归与卷积光滑梯度下降算法<a href="chapter02.html#chapter02" class="anchor-section" aria-label="Anchor link to header"></a></h1>
+<p>本章把第一章的”选损失、求导数、沿负梯度更新”推进到分位数。 平方损失选出均值，绝对损失选出中位数；让正负残差承担不同代价，就得到任意分位点。 困难在于折点不可微。卷积平滑保留凸性，把折点替换为连续曲率，使基础梯度下降可以直接使用。 但平滑改变了估计目标：它精确对应加噪声后的分位点。因此必须分别说明损失近似、总体偏差和固定样本误差。</p>
+<p>本章以原目录 <code>smoothed quantile loss/</code> 的 TeX、PDF 和 <code>note.R</code> 为来源；原稿两节的全部推导路线在本章展开，原图保留在图 <a class="source-ref" href="chapter02.html#fig-q-original">2.4</a>。 次梯度、带原子（atom，见定义 <a class="source-ref" href="chapter02.html#def-q-atom">2.3</a>）的分布、误差界和矩阵算法是为教学补充的论证；原稿中的 Taylor 系数和偏差方向在 第 <a class="source-ref" href="chapter02.html#sec-q-bias">2.6</a> 节订正。全章约定残差为”观测值减预测值”，即 <span class="math inline">\(u=y-\theta\)</span> 或 <span class="math inline">\(r_i=y_i-\boldsymbol{x}_i^{\mathsf T}\boldsymbol{\beta}\)</span>，分位水平 <span class="math inline">\(0&lt;\tau&lt;1\)</span>，带宽 <span class="math inline">\(h&gt;0\)</span>。 总体风险存在时假定 <span class="math inline">\(\mathbb{E}|Y|&lt;\infty\)</span>；这不是核的矩条件，两者须分别检查。</p>
+<div id="从-check-loss-到总体分位数" class="section level2 hasAnchor" number="2.1">
+<h2><span class="header-section-number">2.1</span> 从 check loss 到总体分位数<a href="chapter02.html#从-check-loss-到总体分位数" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="损失总体风险与分位数的定义" class="section level3 hasAnchor" number="2.1.1">
+<h3><span class="header-section-number">2.1.1</span> 损失、总体风险与分位数的定义<a href="chapter02.html#损失总体风险与分位数的定义" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="def-q-check-loss" class="lecture-definition">
+<div class="definition-title">
+定义 2.1　分位损失
+</div>
+<p>给定分位水平 <span class="math inline">\(0&lt;\tau&lt;1\)</span>，残差 <span class="math inline">\(u=y-\theta\)</span> 的分位损失（check loss）有三种等价形式。</p>
+<p><strong>示性函数式</strong></p>
+<p><span id="eq-q-check" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\rho_\tau(u)=u\{\tau-\mathbf{1}(u&lt;0)\}.
+\tag{2.1}
+\]</span></p>
+<p><strong>分段式</strong></p>
+<p><span id="eq-q-check-piecewise" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\rho_\tau(u)=\begin{cases}
+   (\tau-1)u,&amp;u&lt;0,\\
+   \tau u,&amp;u\ge0.
+\end{cases}
+\tag{2.2}
+\]</span></p>
+<p><strong>绝对值式</strong></p>
+<p><span id="eq-q-check-absolute" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\rho_\tau(u)=\frac{|u|+(2\tau-1)u}{2}.
+\tag{2.3}
+\]</span></p>
+</div>
+<p>在 <span class="math inline">\(\tau=1/2\)</span> 时，<span class="math inline">\(\rho_{1/2}(u)=|u|/2\)</span>，乘以正常数不改变最优解。 <span class="math inline">\(u&gt;0\)</span> 表示预测偏低，其单位代价为 <span class="math inline">\(\tau\)</span>；<span class="math inline">\(u&lt;0\)</span> 表示预测偏高，其单位代价为 <span class="math inline">\(1-\tau\)</span>。 例如 <span class="math inline">\(\tau=0.75\)</span> 时，少预测一单位的代价是多预测一单位的三倍。 折点处损失连续，但左右斜率不同；先在连续密度条件下用经典积分法找最优点， 再学习处理折点和原子分布的次梯度方法。</p>
+<figure id="fig-q-check-loss" class="lecture-figure">
+<img src="figures/fig-q-check-loss.png" alt="图 2.1">
+<figcaption>
+图 2.1：三个分位水平的 check loss。横轴是残差 <span class="math inline"><span class="math inline">\(u=y-\theta\)</span></span>，不是参数 <span class="math inline"><span class="math inline">\(\theta\)</span></span>；
+斜率对残差和对参数的符号相反。
+</figcaption>
+</figure>
+<div id="def-q-population-quantile" class="lecture-definition">
+<div class="definition-title">
+定义 2.2　总体风险与分位数
+</div>
+<p>设 <span class="math inline">\(\mathbb{E}|Y|&lt;\infty\)</span>，记 <span class="math inline">\(F(\theta)=\Pr(Y\le\theta)\)</span>、 <span class="math inline">\(F(\theta-)=\Pr(Y&lt;\theta)\)</span>。总体分位风险和左分位数定义为</p>
+<p><span id="eq-q-risk" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+R(\theta)=\mathbb{E}\rho_\tau(Y-\theta),\qquad
+Q_Y(\tau)=\inf\{t:F(t)\ge\tau\}.
+\tag{2.4}
+\]</span></p>
+</div>
+<p>令 <span class="math inline">\(c_\tau=\max(\tau,1-\tau)\)</span>，则 <span class="math inline">\(0\le R(\theta)\le c_\tau(\mathbb{E}|Y|+|\theta|)&lt;\infty\)</span>。 这里的一阶绝对矩条件保证风险有限；后面核的矩条件另有用途。 <span class="math inline">\(Q_Y(\tau)\)</span> 是单个数的选取规则，风险的全部最优解却可能构成区间。 总体参数记作 <span class="math inline">\(q\)</span>，样本估计才加帽号。</p>
+</div>
+<div id="连续密度下的经典积分证明" class="section level3 hasAnchor" number="2.1.2">
+<h3><span class="header-section-number">2.1.2</span> 连续密度下的经典积分证明<a href="chapter02.html#连续密度下的经典积分证明" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>先假设 <span class="math inline">\(Y\)</span> 有连续密度 <span class="math inline">\(f\)</span>，仍满足 <span class="math inline">\(\mathbb{E}|Y|&lt;\infty\)</span>。 代入分段式 <a class="source-ref" href="chapter02.html#eq-q-check-piecewise">(2.2)</a>，将积分在 <span class="math inline">\(y=\theta\)</span> 分开，得到</p>
+<p><span id="eq-q-risk-split" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+R(\theta)=(\tau-1)\int_{-\infty}^{\theta}(y-\theta)f(y)\,\mathrm{d} y
+       +\tau\int_{\theta}^{\infty}(y-\theta)f(y)\,\mathrm{d} y.
+\tag{2.5}
+\]</span></p>
+<p>Leibniz 法则说明：积分上、下限变化所产生的边界项都含因子 <span class="math inline">\((\theta-\theta)\)</span>，均为零。 被积函数对 <span class="math inline">\(\theta\)</span> 求导还会产生残差的负号。逐项计算得</p>
+<p><span id="eq-q-risk-derivative" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\begin{aligned}
+R&#39;(\theta)
+&amp;= (\tau-1)\left\{(\theta-\theta)f(\theta)
+                -\int_{-\infty}^{\theta}f(y)\,\mathrm{d} y\right\}\\
+&amp;\quad+\tau\left\{-(\theta-\theta)f(\theta)
+                -\int_{\theta}^{\infty}f(y)\,\mathrm{d} y\right\}\\
+&amp;= (1-\tau)F(\theta)-\tau\{1-F(\theta)\}
+=F(\theta)-\tau.
+\end{aligned}
+\tag{2.6}
+\]</span></p>
+<p>由于 <span class="math inline">\(F\)</span> 单调不减，式 <a class="source-ref" href="chapter02.html#eq-q-risk-derivative">(2.6)</a> 表明 <span class="math inline">\(R&#39;\)</span> 单调不减，故 <span class="math inline">\(R\)</span> 是可微凸函数。 对实线上无约束的最小化，最优点处导数为零。反过来，若 <span class="math inline">\(R&#39;(\theta)=0\)</span>， 凸性给出 <span class="math inline">\(R(v)\ge R(\theta)+R&#39;(\theta)(v-\theta)=R(\theta)\)</span>，对所有 <span class="math inline">\(v\in\mathbb{R}\)</span> 成立。 所以将式 <a class="source-ref" href="chapter02.html#eq-q-risk-derivative">(2.6)</a> 代入一阶最优条件，得到 <span class="math display">\[\theta\in\mathop{\rm argmin}_{v\in\mathbb{R}} R(v)
+\quad\Longleftrightarrow\quad R&#39;(\theta)=0
+\quad\Longleftrightarrow\quad F(\theta)-\tau=0
+\quad\Longleftrightarrow\quad F(\theta)=\tau.\]</span> 若目标点附近 <span class="math inline">\(f&gt;0\)</span>，该处风险严格凸； 连续分布也可能在空隙上 <span class="math inline">\(F\equiv\tau\)</span>，故连续性本身不保证唯一。 对于带原子的分布，<span class="math inline">\(F\)</span> 可能跳过 <span class="math inline">\(\tau\)</span>，普通导数方程就不够用了。</p>
+</div>
+</div>
+<div id="用次梯度处理折点与原子分布atom" class="section level2 hasAnchor" number="2.2">
+<h2><span class="header-section-number">2.2</span> 用次梯度处理折点与原子分布（atom）<a href="chapter02.html#用次梯度处理折点与原子分布atom" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="def-q-atom" class="lecture-definition">
+<div class="definition-title">
+定义 2.3　原子与点质量
+</div>
+<p>若存在 <span class="math inline">\(y_0\in\mathbb{R}\)</span> 使 <span class="math inline">\(p_0=\Pr(Y=y_0)&gt;0\)</span>，则称 <span class="math inline">\(y_0\)</span> 为 <span class="math inline">\(Y\)</span> 的分布的一个 原子（atom）；该点承载的概率 <span class="math inline">\(p_0\)</span> 称为点质量（point mass）。分布函数在该点的跳跃大小为</p>
+<p><span id="eq-q-atom-jump" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+F(y_0)-F(y_0-)=\Pr(Y\le y_0)-\Pr(Y&lt;y_0)=\Pr(Y=y_0)=p_0&gt;0.
+\tag{2.7}
+\]</span></p>
+</div>
+<p>带原子的分布也可以同时含有连续部分，并不一定是纯离散分布。</p>
+<div id="凸性支撑直线与最优条件" class="section level3 hasAnchor" number="2.2.1">
+<h3><span class="header-section-number">2.2.1</span> 凸性、支撑直线与最优条件<a href="chapter02.html#凸性支撑直线与最优条件" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="def-q-convex-function" class="lecture-definition">
+<div class="definition-title">
+定义 2.4　凸函数
+</div>
+<p>函数 <span class="math inline">\(g:\mathbb{R}\to\mathbb{R}\)</span> 称为凸函数，是指任意 <span class="math inline">\(u,v\in\mathbb{R}\)</span> 和 <span class="math inline">\(0\le t\le1\)</span> 满足 <span class="math display">\[g((1-t)u+tv)\le(1-t)g(u)+tg(v).\]</span></p>
+</div>
+<p><span class="math inline">\(|u|\)</span> 为凸函数，而式 <a class="source-ref" href="chapter02.html#eq-q-check-absolute">(2.3)</a> 是绝对值的正倍数加线性项， 故 <span class="math inline">\(\rho_\tau\)</span> 凸。仿射代换和取期望保持凸性，所以 <span class="math inline">\(R\)</span> 也凸。</p>
+<div id="def-q-subgradient" class="lecture-definition">
+<div class="definition-title">
+定义 2.5　次梯度与次微分
+</div>
+<p>设 <span class="math inline">\(g:\mathbb{R}\to\mathbb{R}\)</span> 为凸函数。在 <span class="math inline">\(u\)</span> 处，若斜率 <span class="math inline">\(a\)</span> 给出的直线在全实线上不高于 <span class="math inline">\(g\)</span>， 则称 <span class="math inline">\(a\)</span> 为 <span class="math inline">\(g\)</span> 在 <span class="math inline">\(u\)</span> 处的一个次梯度。所有次梯度组成的集合称为次微分：</p>
+<p><span id="eq-q-subgradient-definition" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\partial g(u)=\{a\in\mathbb{R}:g(v)\ge g(u)+a(v-u),\ \text{对所有 }v\in\mathbb{R}\}.
+\tag{2.8}
+\]</span></p>
+<p>直线 <span class="math inline">\(v\mapsto g(u)+a(v-u)\)</span> 经过接触点 <span class="math inline">\((u,g(u))\)</span>，称为支撑直线。</p>
+</div>
+<p>折点可以有多个这样的斜率。对绝对值函数，逐段比较可得</p>
+<p><span id="eq-q-absolute-subgradient" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\partial |u|=\begin{cases}\{-1\},&amp;u&lt;0,\\\left[-1,1\right],&amp;u=0,\\\{1\},&amp;u&gt;0.\end{cases}
+\tag{2.9}
+\]</span></p>
+<p>在零点，<span class="math inline">\(|v|\ge av\)</span> 对所有 <span class="math inline">\(v\)</span> 成立恰好要求 <span class="math inline">\(-1\le a\le1\)</span>。 其中 <span class="math inline">\(a=0\)</span> 给出水平支撑线，说明零点是全局最优点。 一般地，对实线上处处有限的凸函数 <span class="math inline">\(g\)</span>，无约束的全局最优条件为</p>
+<p><span id="eq-q-subgradient-optimality" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+u^*\in\mathop{\rm argmin}_{v\in\mathbb{R}}g(v)
+\quad\Longleftrightarrow\quad 0\in\partial g(u^*).
+\tag{2.10}
+\]</span></p>
+<p>这里 <span class="math inline">\(u^*\)</span> 是待判断的最优点；条件中的 <span class="math inline">\(0\)</span> 是支撑直线的斜率，不是自变量的取值。 两边的等价可以直接用支撑不等式证明。</p>
+<p>先证充分性：若 <span class="math inline">\(0\in\partial g(u^*)\)</span>，将斜率 <span class="math inline">\(a=0\)</span> 代入次微分定义，对每个 <span class="math inline">\(v\in\mathbb{R}\)</span> 都有 <span class="math display">\[g(v)\ge g(u^*)+0\cdot(v-u^*)=g(u^*).\]</span> 所以 <span class="math inline">\(u^*\)</span> 是全局最小值点。再证必要性：若 <span class="math inline">\(u^*\)</span> 是全局最小值点， 则对每个 <span class="math inline">\(v\in\mathbb{R}\)</span> 有 <span class="math inline">\(g(v)\ge g(u^*)=g(u^*)+0\cdot(v-u^*)\)</span>。 这正是斜率 <span class="math inline">\(0\)</span> 满足支撑不等式的含义，故 <span class="math inline">\(0\in\partial g(u^*)\)</span>。 因此不必要求 <span class="math inline">\(g&#39;(u^*)\)</span> 存在，也不必要求 <span class="math inline">\(u^*=0\)</span>。</p>
+<figure id="fig-q-subgradient-geometry" class="lecture-figure">
+<img src="figures/fig-q-subgradient-geometry.png" alt="图 2.2">
+<figcaption>
+图 2.2：次梯度的支撑线解释。虚线均经过折点且全局不高于实线。 左图是残差函数
+<span class="math inline">\(|u|\)</span>；右图是参数函数 <span class="math inline"><span class="math inline">\(\phi_0(\theta)=\rho_{0.6}(-\theta)\)</span></span>，
+其折点斜率区间为 <span class="math inline"><span class="math inline">\([-0.6,0.4]\)</span></span>，与残差函数的 <span class="math inline"><span class="math inline">\([-0.4,0.6]\)</span></span> 不同。
+</figcaption>
+</figure>
+<p>对实线上处处有限的凸函数，左右导数存在，且</p>
+<p><span id="eq-q-convex-sided-derivatives" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+g&#39;_-(u)\le g&#39;_+(u),\qquad \partial g(u)=[g&#39;_-(u),g&#39;_+(u)].
+\tag{2.11}
+\]</span></p>
+<p>其中 <span class="math inline">\(g&#39;_-(u)=\lim_{t\downarrow0}\{g(u)-g(u-t)\}/t\)</span>， <span class="math inline">\(g&#39;_+(u)=\lim_{t\downarrow0}\{g(u+t)-g(u)\}/t\)</span>。 支撑不等式对 <span class="math inline">\(v&lt;u\)</span> 给出 <span class="math inline">\(a\ge\{g(v)-g(u)\}/(v-u)\)</span>， 对 <span class="math inline">\(v&gt;u\)</span> 给出 <span class="math inline">\(a\le\{g(v)-g(u)\}/(v-u)\)</span>； 凸函数的割线斜率单调，令 <span class="math inline">\(v\)</span> 从两侧趋向 <span class="math inline">\(u\)</span> 得到区间的必要条件， 反过来区间内的斜率也满足所有割线不等式，故条件充分。</p>
+<div id="thm-q-sided-optimality" class="lecture-theorem">
+<div class="theorem-title">
+定理 2.1　一元凸函数的全局最优性
+</div>
+<p>设 <span class="math inline">\(g:\mathbb{R}\to\mathbb{R}\)</span> 为处处有限的凸函数，<span class="math inline">\(u^*\in\mathbb{R}\)</span>。对实线上的无约束最小化，有</p>
+<p><span id="eq-q-sided-optimality" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\begin{aligned}
+u^*\in\mathop{\rm argmin}_{v\in\mathbb{R}}g(v)
+&amp;\quad\Longleftrightarrow\quad 0\in\partial g(u^*)\\
+&amp;\quad\Longleftrightarrow\quad 0\in[g&#39;_-(u^*),g&#39;_+(u^*)]\\
+&amp;\quad\Longleftrightarrow\quad g&#39;_-(u^*)\le0\le g&#39;_+(u^*).
+\end{aligned}
+\tag{2.12}
+\]</span></p>
+</div>
+<p><strong>证明。</strong> 第一个等价关系由式 <a class="source-ref" href="chapter02.html#eq-q-subgradient-optimality">(2.10)</a> 给出。 第二个等价关系来自式 <a class="source-ref" href="chapter02.html#eq-q-convex-sided-derivatives">(2.11)</a>， 第三个等价关系是零落在闭区间内的条件。</p>
+<p>零次梯度判据见 Bubeck（2015）第 1.3 节命题 1.2，以及 Boyd、Duchi、Pilanci 和 Vandenberghe（2022）第 2.3 节。 后一份讲义的第 2.4 节还给出了方向导数与次微分的关系。在一维中，向右和向左的方向导数 分别为 <span class="math inline">\(g&#39;_+(u^*)\)</span> 和 <span class="math inline">\(-g&#39;_-(u^*)\)</span>。</p>
+<p>左边的斜率非正、右边的斜率非负，表示在最优点两侧都不能找到使函数值降低的方向。 也可以直接用差商核对这个判据。若 <span class="math inline">\(u^*\)</span> 全局最优，则对所有 <span class="math inline">\(t&gt;0\)</span>， <span class="math display">\[\frac{g(u^*)-g(u^*-t)}t\le0,\qquad
+\frac{g(u^*+t)-g(u^*)}t\ge0;\]</span> 令 <span class="math inline">\(t\downarrow0\)</span>，得到所需的单侧导数符号。 反过来，若 <span class="math inline">\(g&#39;_-(u^*)\le0\le g&#39;_+(u^*)\)</span>，凸函数的割线斜率满足 <span class="math display">\[\begin{aligned}
+v&lt;u^*:&amp;\quad \frac{g(v)-g(u^*)}{v-u^*}\le g&#39;_-(u^*)\le0,\\
+v&gt;u^*:&amp;\quad \frac{g(v)-g(u^*)}{v-u^*}\ge g&#39;_+(u^*)\ge0.
+\end{aligned}\]</span> 第一行乘以负数 <span class="math inline">\(v-u^*\)</span> 时不等号反向，第二行乘以正数时不变， 两种情况都给出 <span class="math inline">\(g(v)\ge g(u^*)\)</span>，再次证明全局最优性。 若 <span class="math inline">\(g&#39;_-(u)&gt;0\)</span>，足够小地向左移动可降低函数值；若 <span class="math inline">\(g&#39;_+(u)&lt;0\)</span>，足够小地向右移动可降低函数值， 这样的点就不能是最优点。</p>
+<p>若凸函数在 <span class="math inline">\(u^*\)</span> 可微，左右导数相等，次微分退化为单点集合：</p>
+<p><span id="eq-q-differentiable-optimality" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\partial g(u^*)=\{g&#39;(u^*)\},\qquad
+u^*\in\mathop{\rm argmin}_{v\in\mathbb{R}}g(v)
+\quad\Longleftrightarrow\quad g&#39;(u^*)=0.
+\tag{2.13}
+\]</span></p>
+<p>这是”在最优点处导数等于零”，而不是”最优点的坐标等于零”。 结论针对凸函数在整个实线上的无约束最小化；对一般非凸函数，仅有导数为零不能保证极值， 更不能保证全局最小值。</p>
+</div>
+<div id="先求单个观测关于参数的次微分" class="section level3 hasAnchor" number="2.2.2">
+<h3><span class="header-section-number">2.2.2</span> 先求单个观测关于参数的次微分<a href="chapter02.html#先求单个观测关于参数的次微分" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>由分段式 <a class="source-ref" href="chapter02.html#eq-q-check-piecewise">(2.2)</a> 在残差两侧的斜率可得</p>
+<p><span id="eq-q-check-subgradient" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\partial\rho_\tau(u)=
+\begin{cases}\{\tau-1\},&amp;u&lt;0,\\\left[\tau-1,\tau\right],&amp;u=0,\\\{\tau\},&amp;u&gt;0.\end{cases}
+\tag{2.14}
+\]</span></p>
+<p>这里对 <span class="math inline">\(u\)</span> 求导。现在固定观测 <span class="math inline">\(y\)</span>，写 <span class="math inline">\(\phi_y(\theta)=\rho_\tau(y-\theta)\)</span>。 当 <span class="math inline">\(\theta&lt;y\)</span> 时残差为正，<span class="math inline">\(\phi_y(\theta)=\tau(y-\theta)\)</span>，斜率为 <span class="math inline">\(-\tau\)</span>； 当 <span class="math inline">\(\theta&gt;y\)</span> 时残差为负，<span class="math inline">\(\phi_y(\theta)=(1-\tau)(\theta-y)\)</span>，斜率为 <span class="math inline">\(1-\tau\)</span>。 在 <span class="math inline">\(\theta=y\)</span> 处，左斜率为 <span class="math inline">\(-\tau\)</span>，右斜率为 <span class="math inline">\(1-\tau\)</span>，所以</p>
+<p><span id="eq-q-single-observation-subgradient" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\partial\phi_y(\theta)=
+\begin{cases}
+\{-\tau\},&amp;\theta&lt;y,\\
+[-\tau,1-\tau],&amp;\theta=y,\\
+\{1-\tau\},&amp;\theta&gt;y.
+\end{cases}
+\tag{2.15}
+\]</span></p>
+<p>等价地，<span class="math inline">\(\phi&#39;_{y,-}(\theta)=\mathbf{1}(y&lt;\theta)-\tau\)</span>， <span class="math inline">\(\phi&#39;_{y,+}(\theta)=\mathbf{1}(y\le\theta)-\tau\)</span>。 不能直接把式 <a class="source-ref" href="chapter02.html#eq-q-check-subgradient">(2.14)</a> 当成关于 <span class="math inline">\(\theta\)</span> 的次微分： 残差的负号会翻转斜率并交换区间端点。</p>
+<div id="ex-q-single-observation-optimum" class="lecture-example">
+<div class="example-title">
+例 2.1　单个观测的分位损失如何确定最优参数
+</div>
+<p>固定任意观测 <span class="math inline">\(y\in\mathbb{R}\)</span> 和 <span class="math inline">\(0&lt;\tau&lt;1\)</span>。要最小化的是关于参数 <span class="math inline">\(\theta\)</span> 的凸函数 <span class="math display">\[\phi_y(\theta)=\rho_\tau(y-\theta)
+=\begin{cases}
+\tau(y-\theta),&amp;\theta&lt;y,\\
+0,&amp;\theta=y,\\
+(1-\tau)(\theta-y),&amp;\theta&gt;y.
+\end{cases}\]</span> 按式 <a class="source-ref" href="chapter02.html#eq-q-single-observation-subgradient">(2.15)</a>，分别检验三段的最优条件：</p>
+<p><span id="eq-q-single-observation-optimality" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\begin{aligned}
+\theta&lt;y:&amp;\quad \partial\phi_y(\theta)=\{-\tau\},\quad -\tau&lt;0,
+       \quad 0\notin\partial\phi_y(\theta);\\
+\theta=y:&amp;\quad \partial\phi_y(y)=[-\tau,1-\tau],\quad -\tau&lt;0&lt;1-\tau,
+       \quad 0\in\partial\phi_y(y);\\
+\theta&gt;y:&amp;\quad \partial\phi_y(\theta)=\{1-\tau\},\quad 1-\tau&gt;0,
+       \quad 0\notin\partial\phi_y(\theta).
+\end{aligned}
+\tag{2.16}
+\]</span></p>
+<p>在 <span class="math inline">\(\theta&lt;y\)</span> 的一段，斜率 <span class="math inline">\(-\tau&lt;0\)</span>，向右移动会降低损失； 在 <span class="math inline">\(\theta&gt;y\)</span> 的一段，斜率 <span class="math inline">\(1-\tau&gt;0\)</span>，向左移动会降低损失。 只有 <span class="math inline">\(\theta=y\)</span> 的次微分包含零。 该点的零斜率支撑线给出对所有 <span class="math inline">\(v\in\mathbb{R}\)</span> 成立的不等式 <span class="math display">\[\phi_y(v)\ge\phi_y(y)+0\cdot(v-y)=0,
+\qquad
+\mathop{\rm argmin}_{\theta\in\mathbb{R}}\rho_\tau(y-\theta)=\{y\}.\]</span> 事实上两侧损失都严格大于零，所以这个全局最优解唯一。 例如取 <span class="math inline">\(y=2,\tau=0.6\)</span>，两侧次微分分别为 <span class="math inline">\(\{-0.6\}\)</span> 与 <span class="math inline">\(\{0.4\}\)</span>， 折点处为 <span class="math inline">\([-0.6,0.4]\)</span>；最优参数是 <span class="math inline">\(\theta=2\)</span>，不是 <span class="math inline">\(0\)</span>，且此处普通导数不存在。</p>
+<p>作为可微情形的对照，取同一观测的平方损失 <span class="math inline">\(s_y(\theta)=(y-\theta)^2/2\)</span>，则 <span class="math display">\[s_y&#39;(\theta)=\theta-y,\qquad \partial s_y(\theta)=\{\theta-y\},\qquad
+0\in\partial s_y(\theta)\ \Longleftrightarrow\ \theta=y.\]</span> 它与分位损失有相同的单观测最优参数，但这里使用的是导数为零， 而分位损失使用的是折点处整个次微分区间包含零。</p>
+</div>
+</div>
+<div id="严格推出总体次微分与分位点最优集合" class="section level3 hasAnchor" number="2.2.3">
+<h3><span class="header-section-number">2.2.3</span> 严格推出总体次微分与分位点最优集合<a href="chapter02.html#严格推出总体次微分与分位点最优集合" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p><span class="math inline">\(|\rho_\tau(u+t)-\rho_\tau(u)|\le c_\tau|t|\)</span>，所以 <span class="math inline">\(\phi_Y\)</span> 的左右差商绝对值均不超过 <span class="math inline">\(c_\tau\)</span>。 在 <span class="math inline">\(\mathbb{E}|Y|&lt;\infty\)</span> 保证 <span class="math inline">\(R\)</span> 有限后，可以分别对左右差商使用支配收敛： <span class="math display">\[\begin{aligned}
+R&#39;_-(\theta)&amp;=\mathbb{E}\phi&#39;_{Y,-}(\theta)
+  =(1-\tau)\Pr(Y&lt;\theta)-\tau\Pr(Y\ge\theta)=F(\theta-)-\tau,\\
+R&#39;_+(\theta)&amp;=\mathbb{E}\phi&#39;_{Y,+}(\theta)
+  =(1-\tau)\Pr(Y\le\theta)-\tau\Pr(Y&gt;\theta)=F(\theta)-\tau.
+\end{aligned}\]</span> 这里没有将集合值对象未经论证地移入期望；先交换有界的单侧差商，再使用凸函数的左右导数定理，得到</p>
+<p><span id="eq-q-risk-subgradient" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\begin{aligned}
+R&#39;_-(\theta)&amp;=F(\theta-)-\tau,\qquad R&#39;_+(\theta)=F(\theta)-\tau,\\
+\partial R(\theta)&amp;=[F(\theta-)-\tau,F(\theta)-\tau].
+\end{aligned}
+\tag{2.17}
+\]</span></p>
+<p>现在将区间包含零的条件逐项展开，而不把它直接替换成某个分布函数方程：</p>
+<p><span id="eq-q-risk-optimality-chain" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\begin{aligned}
+\theta\in\mathop{\rm argmin}_{t\in\mathbb{R}}R(t)
+&amp;\quad\Longleftrightarrow\quad 0\in\partial R(\theta)\\
+&amp;\quad\Longleftrightarrow\quad 0\in[F(\theta-)-\tau,F(\theta)-\tau]\\
+&amp;\quad\Longleftrightarrow\quad F(\theta-)-\tau\le0\le F(\theta)-\tau\\
+&amp;\quad\Longleftrightarrow\quad F(\theta-)\le\tau\le F(\theta).
+\end{aligned}
+\tag{2.18}
+\]</span></p>
+<p>其中每一步都针对凸的总体风险的全局最小化：左侧导数非正、右侧导数非负， 不要求两侧导数相等。完整的最优解集合为</p>
+<p><span id="eq-q-quantile-set" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\mathop{\rm argmin}_{\theta\in\mathbb{R}}R(\theta)
+=\{\theta:F(\theta-)\le\tau\le F(\theta)\}.
+\tag{2.19}
+\]</span></p>
+<p>此外 <span class="math inline">\(R(\theta)\ge\min(\tau,1-\tau)(|\theta|-\mathbb{E}|Y|)\)</span>，故风险在无穷远趋于无穷， 最优解存在；分布函数的右连续性保证定义 <a class="source-ref" href="chapter02.html#def-q-population-quantile">2.2</a> 的 <span class="math inline">\(Q_Y(\tau)\)</span> 是其中一员。 若 <span class="math inline">\(F\)</span> 连续，左右端点相等，就还原为经典的 <span class="math inline">\(F(\theta)=\tau\)</span>。</p>
+<div id="ex-q-atomic-quantile" class="lecture-example">
+<div class="example-title">
+例 2.2　原子分布的单点与区间最优解
+</div>
+<p>设 <span class="math inline">\(\Pr(Y=0)=0.75\)</span>、<span class="math inline">\(\Pr(Y=2)=0.25\)</span>。 在 <span class="math inline">\(\theta=0\)</span> 处，<span class="math inline">\(\partial R(0)=[-\tau,0.75-\tau]\)</span>； 在 <span class="math inline">\(0&lt;\theta&lt;2\)</span> 时，<span class="math inline">\(\partial R(\theta)=\{0.75-\tau\}\)</span>； 在 <span class="math inline">\(\theta=2\)</span> 时，<span class="math inline">\(\partial R(2)=[0.75-\tau,1-\tau]\)</span>。 因此 <span class="math inline">\(\tau=0.5\)</span> 的唯一解是 <span class="math inline">\(0\)</span>，而 <span class="math inline">\(\tau=0.75\)</span> 的解是整个 <span class="math inline">\([0,2]\)</span>。 后者的左分位数仍选 <span class="math inline">\(0\)</span>。有原子时，方程 <span class="math inline">\(F(\theta)=\tau\)</span> 可能无解，也可能遗漏最优边界。</p>
+</div>
+</div>
+</div>
+<div id="经验风险用逐观测计数求解" class="section level2 hasAnchor" number="2.3">
+<h2><span class="header-section-number">2.3</span> 经验风险：用逐观测计数求解<a href="chapter02.html#经验风险用逐观测计数求解" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="直接求经验分位损失的次微分" class="section level3 hasAnchor" number="2.3.1">
+<h3><span class="header-section-number">2.3.1</span> 直接求经验分位损失的次微分<a href="chapter02.html#直接求经验分位损失的次微分" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="def-q-empirical-risk" class="lecture-definition">
+<div class="definition-title">
+定义 2.6　经验分位损失
+</div>
+<p>给定观测 <span class="math inline">\(y_1,\ldots,y_n\)</span> 和分位水平 <span class="math inline">\(0&lt;\tau&lt;1\)</span>，关于位置参数 <span class="math inline">\(\theta\in\mathbb{R}\)</span> 的经验分位损失是单个 check loss 的平均：</p>
+<p><span id="eq-q-empirical-loss" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+Q_n(\theta)=\frac1n\sum_{i=1}^n\rho_\tau(y_i-\theta).
+\tag{2.20}
+\]</span></p>
+</div>
+<p>要找使式 <a class="source-ref" href="chapter02.html#eq-q-empirical-loss">(2.20)</a> 最小的参数，直接应用式 <a class="source-ref" href="chapter02.html#eq-q-subgradient-optimality">(2.10)</a>： 先求 <span class="math inline">\(\partial Q_n(\theta)\)</span>，再检查 <span class="math inline">\(0\in\partial Q_n(\theta)\)</span>。 下面分别从绝对值式 <a class="source-ref" href="chapter02.html#eq-q-check-absolute">(2.3)</a> 和分段式 <a class="source-ref" href="chapter02.html#eq-q-check-piecewise">(2.2)</a> 出发。</p>
+<p><strong>方法一：绝对值项加线性项。</strong> 把残差 <span class="math inline">\(u=y_i-\theta\)</span> 代入式 <a class="source-ref" href="chapter02.html#eq-q-check-absolute">(2.3)</a>： <span class="math display">\[\rho_\tau(y_i-\theta)
+=\frac12|y_i-\theta|+\left(\tau-\frac12\right)(y_i-\theta)
+=\frac12|\theta-y_i|+\left(\tau-\frac12\right)(y_i-\theta).\]</span> 再对样本求平均，得到 <span class="math display">\[Q_n(\theta)
+=\frac1{2n}\sum_{i=1}^n|\theta-y_i|
+   +\left(\tau-\frac12\right)
+      \left(\frac1n\sum_{i=1}^n y_i-\theta\right).\]</span> 样本固定，第二项是关于 <span class="math inline">\(\theta\)</span> 的仿射函数，斜率是 <span class="math inline">\(-(\tau-\frac12)=\frac12-\tau\)</span>。第一项由绝对值组成。 把式 <a class="source-ref" href="chapter02.html#eq-q-absolute-subgradient">(2.9)</a> 的自变量换成 <span class="math inline">\(\theta-y_i\)</span>，得到 <span class="math display">\[\partial_\theta|\theta-y_i|
+=\begin{cases}
+   \{-1\},&amp;\theta&lt;y_i,\\
+   [-1,1],&amp;\theta=y_i,\\
+   \{1\},&amp;\theta&gt;y_i.
+\end{cases}\]</span> 各项都是实线上有限且连续的凸函数，应用次微分的有限求和法则： <span class="math display">\[\partial Q_n(\theta)
+=\frac1{2n}\sum_{i=1}^n\partial_\theta|\theta-y_i|
+   +\left(\frac12-\tau\right).\]</span> 这里的求和表示从每个次微分区间各取一个斜率再相加。 区间的左端点相加得到总和的左端点，右端点相加得到总和的右端点。 乘以 <span class="math inline">\(1/(2n)&gt;0\)</span> 再加上线性项的斜率，便得到经验损失的两个端点。</p>
+<p>对第 <span class="math inline">\(i\)</span> 个绝对值项，左端点为 <span class="math inline">\(2\mathbf{1}(y_i&lt;\theta)-1\)</span>，右端点为 <span class="math inline">\(2\mathbf{1}(y_i\le\theta)-1\)</span>。当 <span class="math inline">\(y_i=\theta\)</span> 时，两者分别为 <span class="math inline">\(-1\)</span> 和 <span class="math inline">\(+1\)</span>。 将两组端点分别求和，乘以 <span class="math inline">\(1/(2n)\)</span>，再加上线性项的斜率 <span class="math inline">\(\frac12-\tau\)</span>，得到</p>
+<p><span id="eq-q-empirical-subgradient" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\begin{aligned}
+\partial Q_n(\theta)
+&amp;=\frac1{2n}\left[\sum_{i=1}^n\{2\mathbf{1}(y_i&lt;\theta)-1\},\
+                   \sum_{i=1}^n\{2\mathbf{1}(y_i\le\theta)-1\}\right]
+    +\left(\frac12-\tau\right)\\
+&amp;=\left[\frac1n\sum_{i=1}^n\mathbf{1}(y_i&lt;\theta)-\tau,\
+         \frac1n\sum_{i=1}^n\mathbf{1}(y_i\le\theta)-\tau\right].
+\end{aligned}
+\tag{2.21}
+\]</span></p>
+<p><strong>方法二：从分段斜率逐项求和。</strong> 记 <span class="math inline">\(\phi_{y_i}(\theta)=\rho_\tau(y_i-\theta)\)</span>。由分段式 <a class="source-ref" href="chapter02.html#eq-q-check-piecewise">(2.2)</a>， 当 <span class="math inline">\(\theta&lt;y_i\)</span> 时损失为 <span class="math inline">\(\tau(y_i-\theta)\)</span>，斜率为 <span class="math inline">\(-\tau\)</span>。当 <span class="math inline">\(\theta&gt;y_i\)</span> 时损失为 <span class="math inline">\((1-\tau)(\theta-y_i)\)</span>，斜率为 <span class="math inline">\(1-\tau\)</span>。在 <span class="math inline">\(\theta=y_i\)</span> 时，次微分区间 为 <span class="math inline">\([-\tau,1-\tau]\)</span>。将式 <a class="source-ref" href="chapter02.html#eq-q-single-observation-subgradient">(2.15)</a> 的这三种情形合写为 <span class="math display">\[\partial\phi_{y_i}(\theta)
+=[\mathbf{1}(y_i&lt;\theta)-\tau,\ \mathbf{1}(y_i\le\theta)-\tau].\]</span> 按有限求和法则，分别对单项次微分的左右端点求平均： <span class="math display">\[\begin{aligned}
+\partial Q_n(\theta)
+&amp;=\frac1n\sum_{i=1}^n\partial\phi_{y_i}(\theta)\\
+&amp;=\left[\frac1n\sum_{i=1}^n\{\mathbf{1}(y_i&lt;\theta)-\tau\},\
+         \frac1n\sum_{i=1}^n\{\mathbf{1}(y_i\le\theta)-\tau\}\right]\\
+&amp;=\left[\frac1n\sum_{i=1}^n\mathbf{1}(y_i&lt;\theta)-\tau,\
+         \frac1n\sum_{i=1}^n\mathbf{1}(y_i\le\theta)-\tau\right].
+\end{aligned}\]</span> 两种方法都得到式 <a class="source-ref" href="chapter02.html#eq-q-empirical-subgradient">(2.21)</a> 的次微分区间。第一种将公共斜率 <span class="math inline">\(\frac12-\tau\)</span> 从绝对值项中单独算出，第二种直接使用每个观测的分段斜率。</p>
+<p><strong>由次微分得到最优条件。</strong> 将这个区间代入定理 <a class="source-ref" href="chapter02.html#thm-q-sided-optimality">2.1</a> 的零次梯度判据：</p>
+<p><span id="eq-q-empirical-optimality" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\begin{aligned}
+&amp;\theta\in\mathop{\rm argmin}_{v\in\mathbb{R}}Q_n(v)
+\quad\Longleftrightarrow\quad 0\in\partial Q_n(\theta)\\
+&amp;\quad\Longleftrightarrow\quad
+\frac1n\sum_{i=1}^n\mathbf{1}(y_i&lt;\theta)-\tau
+\le0\le
+\frac1n\sum_{i=1}^n\mathbf{1}(y_i\le\theta)-\tau\\
+&amp;\quad\Longleftrightarrow\quad
+\frac1n\sum_{i=1}^n\mathbf{1}(y_i&lt;\theta)
+\le\tau\le
+\frac1n\sum_{i=1}^n\mathbf{1}(y_i\le\theta).
+\end{aligned}
+\tag{2.22}
+\]</span></p>
+<p>最后一行的两个样本比例分别是经验分布函数的左极限 <span class="math inline">\(F_n(\theta-)\)</span> 和函数值 <span class="math inline">\(F_n(\theta)\)</span>， 因此该条件也可写成 <span class="math inline">\(F_n(\theta-)\le\tau\le F_n(\theta)\)</span>。 当 <span class="math inline">\(\theta\)</span> 与某个观测值重合时，区间的宽度等于与 <span class="math inline">\(\theta\)</span> 相等的样本比例。 当 <span class="math inline">\(\theta\)</span> 与所有观测值都不重合时，区间退化为单点。</p>
+<p>将样本从小到大排序为 <span class="math inline">\(y_{(1)}\le\cdots\le y_{(n)}\)</span>。 把式 <a class="source-ref" href="chapter02.html#eq-q-empirical-optimality">(2.22)</a> 最后一行乘以 <span class="math inline">\(n\)</span>，便可比较两侧的样本数与 <span class="math inline">\(n\tau\)</span>。 若 <span class="math inline">\(n\tau\)</span> 介于两个整数之间，只有 <span class="math inline">\(\theta=y_{(\lceil n\tau\rceil)}\)</span> 能使两侧的计数夹住 <span class="math inline">\(n\tau\)</span>。 若 <span class="math inline">\(n\tau=k\)</span> 是整数，只要 <span class="math inline">\(y_{(k)}\le\theta\le y_{(k+1)}\)</span>， 至少有 <span class="math inline">\(k\)</span> 个观测不大于 <span class="math inline">\(\theta\)</span>，至多有 <span class="math inline">\(k\)</span> 个观测严格小于 <span class="math inline">\(\theta\)</span>，两侧条件便同时成立。 离开此区间，至少一侧条件失效。于是</p>
+<p><span id="eq-q-empirical-set" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\mathop{\rm argmin}_{\theta}Q_n(\theta)=
+\begin{cases}
+\{y_{(\lceil n\tau\rceil)}\},&amp;n\tau\text{ 不是整数},\\
+[y_{(k)},y_{(k+1)}],&amp;n\tau=k\text{ 是整数}.
+\end{cases}
+\tag{2.23}
+\]</span></p>
+<p><span class="math inline">\(0&lt;\tau&lt;1\)</span> 保证后一情形 <span class="math inline">\(1\le k\le n-1\)</span>；重复值可以让区间退化。 如果需要单个经验分位数，本章选左端点，即 R 的 <code>quantile(y, tau, type=1)</code>。 默认 <code>type=7</code> 插值通常不满足该最小化问题。</p>
+</div>
+<div id="四个观测的手算图形与代码" class="section level3 hasAnchor" number="2.3.2">
+<h3><span class="header-section-number">2.3.2</span> 四个观测的手算、图形与代码<a href="chapter02.html#四个观测的手算图形与代码" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="ex-q-empirical-counts" class="lecture-example">
+<div class="example-title">
+例 2.3　中位平台与非中位折点
+</div>
+<p>取样本 <span class="math inline">\((0,1,2,4)\)</span>。先固定 <span class="math inline">\(\theta=2\)</span>，逐观测计数与斜率贡献如下。 损失列是 <span class="math inline">\(\rho_\tau(y_i-2)\)</span>，左右斜率是关于参数 <span class="math inline">\(\theta\)</span> 的导数。</p>
+<div class="center">
+<table>
+<tbody>
+<tr class="odd">
+<td></td>
+<td></td>
+<td></td>
+<td align="right"><span class="math inline">\(\tau=0.5\)</span></td>
+<td></td>
+<td></td>
+<td align="right"><span class="math inline">\(\tau=0.6\)</span></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(y_i\)</span></td>
+<td><span class="math inline">\(\mathbf{1}(y_i&lt;2)\)</span></td>
+<td><span class="math inline">\(\mathbf{1}(y_i\le2)\)</span></td>
+<td align="right">损失</td>
+<td>左</td>
+<td>右</td>
+<td align="right">损失</td>
+<td>左</td>
+<td>右</td>
+</tr>
+<tr class="odd">
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td align="right">1.0</td>
+<td>0.5</td>
+<td>0.5</td>
+<td align="right">0.8</td>
+<td>0.4</td>
+<td>0.4</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td align="right">0.5</td>
+<td>0.5</td>
+<td>0.5</td>
+<td align="right">0.4</td>
+<td>0.4</td>
+<td>0.4</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td align="right">0.0</td>
+<td><span class="math inline">\(-0.5\)</span></td>
+<td>0.5</td>
+<td align="right">0.0</td>
+<td><span class="math inline">\(-0.6\)</span></td>
+<td>0.4</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td align="right">1.0</td>
+<td><span class="math inline">\(-0.5\)</span></td>
+<td><span class="math inline">\(-0.5\)</span></td>
+<td align="right">1.2</td>
+<td><span class="math inline">\(-0.6\)</span></td>
+<td><span class="math inline">\(-0.6\)</span></td>
+</tr>
+<tr class="odd">
+<td>平均</td>
+<td>0.50</td>
+<td>0.75</td>
+<td align="right">0.625</td>
+<td>0</td>
+<td>0.25</td>
+<td align="right">0.600</td>
+<td><span class="math inline">\(-0.10\)</span></td>
+<td>0.15</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>当 <span class="math inline">\(\tau=1/2\)</span> 且 <span class="math inline">\(1&lt;\theta&lt;2\)</span> 时，四个绝对值项的斜率依次为 <span class="math inline">\(+1,+1,-1,-1\)</span>。 斜率之和为零，线性项的斜率也为零，故 <span class="math inline">\(\partial Q_n(\theta)=\{0\}\)</span>。 在 <span class="math inline">\(\theta=1\)</span> 处，四项的斜率依次取自 <span class="math inline">\(\{1\},[-1,1],\{-1\},\{-1\}\)</span>， 因此次微分为 <span class="math inline">\([-2,0]/8=[-0.25,0]\)</span>。 在 <span class="math inline">\(\theta=2\)</span> 处，四项依次取自 <span class="math inline">\(\{1\},\{1\},[-1,1],\{-1\}\)</span>， 因此次微分为 <span class="math inline">\([0,2]/8=[0,0.25]\)</span>。 对任何 <span class="math inline">\(1\le\theta\le2\)</span>，</p>
+<p><span id="eq-q-hand-unsmoothed" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+Q_n(\theta)=\frac{\theta+(\theta-1)+(2-\theta)+(4-\theta)}8=\frac58.
+\tag{2.24}
+\]</span></p>
+<p>故最小集是整段 <span class="math inline">\([1,2]\)</span>，不能根据算法返回一个点就声称解唯一。 当 <span class="math inline">\(\tau=0.6\)</span>，<span class="math inline">\(n\tau=2.4\)</span>，只有折点 <span class="math inline">\(\theta=2\)</span> 满足 <span class="math inline">\(2\le2.4\le3\)</span>， 线性项的斜率变为 <span class="math inline">\(1/2-\tau=-0.10\)</span>，因此 <span class="math inline">\(\partial Q_n(2)=[0,0.25]-0.10=[-0.10,0.15]\)</span>，包含零，且 <span class="math inline">\(Q_n(2)=0.6\)</span>。 在 <span class="math inline">\(1&lt;\theta&lt;2\)</span> 的斜率是 <span class="math inline">\(-0.1\)</span>，在 <span class="math inline">\(2&lt;\theta&lt;4\)</span> 为 <span class="math inline">\(0.15\)</span>，所以解唯一。 默认插值分位数 <span class="math inline">\(1.8\)</span> 落在严格下降区间，并非最优解。</p>
+</div>
+<figure id="fig-q-empirical-check-loss" class="lecture-figure">
+<img src="figures/fig-q-empirical-check-loss.png" alt="图 2.3">
+<figcaption>
+图 2.3：同一样本的经验 check loss。左图在 <span class="math inline"><span class="math inline">\(\tau=0.5\)</span></span> 时有平台 <span class="math inline"><span class="math inline">\([1,2]\)</span></span>， 两个端点的次微分均含零；右图在
+<span class="math inline">\(\tau=0.6\)</span> 时只有折点 <span class="math inline"><span class="math inline">\(2\)</span></span> 最优。
+折点处比较的是左右斜率区间，不能使用普通导数等于零的条件。
+</figcaption>
+</figure>
+<p>以下基础 R 代码只检查各折点的次梯度计数区间；两个最优端点之间由凸性得到整个最小集， 不需要随机次梯度迭代，也不需要把稠密网格当作精确解。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="chapter02.html#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># eq:q-empirical-subgradient [2.21]、eq:q-empirical-set [2.23]：示性函数的平均给出两个端点。</span></span>
+<span id="cb11-2"><a href="chapter02.html#cb11-2" aria-hidden="true" tabindex="-1"></a>y_emp <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">4</span>)</span>
+<span id="cb11-3"><a href="chapter02.html#cb11-3" aria-hidden="true" tabindex="-1"></a>tau_emp <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">0.6</span>)</span>
+<span id="cb11-4"><a href="chapter02.html#cb11-4" aria-hidden="true" tabindex="-1"></a>emp_subgradient <span class="ot">&lt;-</span> <span class="cf">function</span>(theta, y, tau) {</span>
+<span id="cb11-5"><a href="chapter02.html#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">left =</span> <span class="fu">mean</span>(y <span class="sc">&lt;</span> theta) <span class="sc">-</span> tau, <span class="at">right =</span> <span class="fu">mean</span>(y <span class="sc">&lt;=</span> theta) <span class="sc">-</span> tau)</span>
+<span id="cb11-6"><a href="chapter02.html#cb11-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb11-7"><a href="chapter02.html#cb11-7" aria-hidden="true" tabindex="-1"></a>emp_min_set <span class="ot">&lt;-</span> <span class="cf">function</span>(y, tau) {</span>
+<span id="cb11-8"><a href="chapter02.html#cb11-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">length</span>(y) <span class="sc">&gt;</span> <span class="dv">0</span>, <span class="fu">all</span>(<span class="fu">is.finite</span>(y)), tau <span class="sc">&gt;</span> <span class="dv">0</span>, tau <span class="sc">&lt;</span> <span class="dv">1</span>)</span>
+<span id="cb11-9"><a href="chapter02.html#cb11-9" aria-hidden="true" tabindex="-1"></a>  knots <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">unique</span>(y))</span>
+<span id="cb11-10"><a href="chapter02.html#cb11-10" aria-hidden="true" tabindex="-1"></a>  admissible <span class="ot">&lt;-</span> <span class="fu">vapply</span>(knots, <span class="cf">function</span>(theta) {</span>
+<span id="cb11-11"><a href="chapter02.html#cb11-11" aria-hidden="true" tabindex="-1"></a>    interval <span class="ot">&lt;-</span> <span class="fu">emp_subgradient</span>(theta, y, tau)</span>
+<span id="cb11-12"><a href="chapter02.html#cb11-12" aria-hidden="true" tabindex="-1"></a>    interval[<span class="dv">1</span>] <span class="sc">&lt;=</span> <span class="dv">0</span> <span class="sc">&amp;&amp;</span> interval[<span class="dv">2</span>] <span class="sc">&gt;=</span> <span class="dv">0</span></span>
+<span id="cb11-13"><a href="chapter02.html#cb11-13" aria-hidden="true" tabindex="-1"></a>  }, <span class="fu">logical</span>(<span class="dv">1</span>))</span>
+<span id="cb11-14"><a href="chapter02.html#cb11-14" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 若两个折点之间斜率为零，整个区间都是最优解；重复值也可处理。</span></span>
+<span id="cb11-15"><a href="chapter02.html#cb11-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">setNames</span>(<span class="fu">range</span>(knots[admissible]), <span class="fu">c</span>(<span class="st">&quot;lower&quot;</span>, <span class="st">&quot;upper&quot;</span>))</span>
+<span id="cb11-16"><a href="chapter02.html#cb11-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb11-17"><a href="chapter02.html#cb11-17" aria-hidden="true" tabindex="-1"></a>emp_sets <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">vapply</span>(tau_emp, <span class="cf">function</span>(tau) <span class="fu">emp_min_set</span>(y_emp, tau), <span class="fu">numeric</span>(<span class="dv">2</span>)))</span>
+<span id="cb11-18"><a href="chapter02.html#cb11-18" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">data.frame</span>(<span class="at">tau =</span> tau_emp, <span class="at">lower =</span> emp_sets[, <span class="dv">1</span>], <span class="at">upper =</span> emp_sets[, <span class="dv">2</span>]))</span>
+<span id="cb11-19"><a href="chapter02.html#cb11-19" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(emp_sets[<span class="dv">1</span>, ] <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>)), <span class="fu">all</span>(emp_sets[<span class="dv">2</span>, ] <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">2</span>)))</span></code></pre></div>
+</details>
+<p>下表汇总不同参数处的示性函数和、平均损失和次微分端点。 最后两列也分别是经验损失的左右导数。</p>
+<div class="center">
+<table>
+<thead>
+<tr class="header">
+<th align="right"><span class="math inline">\(\tau\)</span></th>
+<th align="right"><span class="math inline">\(\theta\)</span></th>
+<th align="right"><span class="math inline">\(\sum_i\ind(y_i&lt;\theta)\)</span></th>
+<th align="right"><span class="math inline">\(\sum_i\ind(y_i\le\theta)\)</span></th>
+<th align="right"><span class="math inline">\(Q_n\)</span></th>
+<th align="right"><span class="math inline">\(Q&#39;_{n,-}\)</span></th>
+<th align="right"><span class="math inline">\(Q&#39;_{n,+}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">0.5</td>
+<td align="right">0.0</td>
+<td align="right">0</td>
+<td align="right">1</td>
+<td align="right">0.875</td>
+<td align="right">-0.50</td>
+<td align="right">-0.25</td>
+</tr>
+<tr class="even">
+<td align="right">0.5</td>
+<td align="right">1.0</td>
+<td align="right">1</td>
+<td align="right">2</td>
+<td align="right">0.625</td>
+<td align="right">-0.25</td>
+<td align="right">0.00</td>
+</tr>
+<tr class="odd">
+<td align="right">0.5</td>
+<td align="right">1.5</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">0.625</td>
+<td align="right">0.00</td>
+<td align="right">0.00</td>
+</tr>
+<tr class="even">
+<td align="right">0.5</td>
+<td align="right">2.0</td>
+<td align="right">2</td>
+<td align="right">3</td>
+<td align="right">0.625</td>
+<td align="right">0.00</td>
+<td align="right">0.25</td>
+</tr>
+<tr class="odd">
+<td align="right">0.5</td>
+<td align="right">4.0</td>
+<td align="right">3</td>
+<td align="right">4</td>
+<td align="right">1.125</td>
+<td align="right">0.25</td>
+<td align="right">0.50</td>
+</tr>
+<tr class="even">
+<td align="right">0.6</td>
+<td align="right">0.0</td>
+<td align="right">0</td>
+<td align="right">1</td>
+<td align="right">1.050</td>
+<td align="right">-0.60</td>
+<td align="right">-0.35</td>
+</tr>
+<tr class="odd">
+<td align="right">0.6</td>
+<td align="right">1.0</td>
+<td align="right">1</td>
+<td align="right">2</td>
+<td align="right">0.700</td>
+<td align="right">-0.35</td>
+<td align="right">-0.10</td>
+</tr>
+<tr class="even">
+<td align="right">0.6</td>
+<td align="right">1.5</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">0.650</td>
+<td align="right">-0.10</td>
+<td align="right">-0.10</td>
+</tr>
+<tr class="odd">
+<td align="right">0.6</td>
+<td align="right">2.0</td>
+<td align="right">2</td>
+<td align="right">3</td>
+<td align="right">0.600</td>
+<td align="right">-0.10</td>
+<td align="right">0.15</td>
+</tr>
+<tr class="even">
+<td align="right">0.6</td>
+<td align="right">4.0</td>
+<td align="right">3</td>
+<td align="right">4</td>
+<td align="right">0.900</td>
+<td align="right">0.15</td>
+<td align="right">0.40</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div id="用卷积平滑折点" class="section level2 hasAnchor" number="2.4">
+<h2><span class="header-section-number">2.4</span> 用卷积平滑折点<a href="chapter02.html#用卷积平滑折点" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="核带宽与变量代换" class="section level3 hasAnchor" number="2.4.1">
+<h3><span class="header-section-number">2.4.1</span> 核、带宽与变量代换<a href="chapter02.html#核带宽与变量代换" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="def-q-kernel-bandwidth" class="lecture-definition">
+<div class="definition-title">
+定义 2.7　核与带宽
+</div>
+<p>取非负、对称、积分为 <span class="math inline">\(1\)</span> 的概率密度核 <span class="math inline">\(K\)</span>，带宽 <span class="math inline">\(h&gt;0\)</span>；缩放核、核分布函数与矩条件为</p>
+<p><span id="eq-q-kernel" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\begin{aligned}
+K_h(t)&amp;=h^{-1}K(t/h),\qquad G(a)=\int_{-\infty}^{a}K(s)\,\mathrm{d} s,\\
+Z&amp;\sim K,\qquad \mathbb{E} Z=0,\qquad \mu_2=\mathbb{E} Z^2&lt;\infty.
+\end{aligned}
+\tag{2.25}
+\]</span></p>
+</div>
+<p><span class="math inline">\(Z\)</span> 与 <span class="math inline">\(Y\)</span> 独立；<span class="math inline">\(Z\)</span> 无量纲，<span class="math inline">\(h\)</span> 与残差同量纲。 非负性保证平滑仍是凸函数的平均；对称性蕴含零一阶矩。 原稿采用 <span class="math inline">\(K_h(v-u)\)</span>；因对称性它等于通常卷积写法中的 <span class="math inline">\(K_h(u-v)\)</span>。 若撤销对称性，必须重新检查卷积方向和一阶偏差，不能沿用以下零均值结论。</p>
+<div id="def-q-convolution-loss" class="lecture-definition">
+<div class="definition-title">
+定义 2.8　卷积平滑损失
+</div>
+<p>给定上述核与带宽，卷积平滑损失定义为</p>
+<p><span id="eq-q-convolution" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\begin{aligned}
+\ell_{\tau,h}(u)
+&amp;=\int_{-\infty}^{\infty}\rho_\tau(v)K_h(v-u)\,\mathrm{d} v\\
+&amp;\overset{s=(v-u)/h}{=}
+\int_{-\infty}^{\infty}\rho_\tau(u+hs)K(s)\,\mathrm{d} s
+=\mathbb{E}_Z\rho_\tau(u+hZ).
+\end{aligned}
+\tag{2.26}
+\]</span></p>
+</div>
+<p>代换时 <span class="math inline">\(v=u+hs\)</span>、<span class="math inline">\(\mathrm{d} v=h\,\mathrm{d} s\)</span>，正好抵消 <span class="math inline">\(K_h\)</span> 中的 <span class="math inline">\(1/h\)</span>。 带宽越大，混入的残差扰动越大；<span class="math inline">\(h=0\)</span> 仅作为极限记号，代码不能把 <span class="math inline">\(h=0\)</span> 代入除法。</p>
+<p>先平滑指标函数，可直接计算</p>
+<p><span id="eq-q-indicator" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\begin{aligned}
+\int_{-\infty}^{\infty}\mathbf{1}(v&lt;0)K_h(v-u)\,\mathrm{d} v
+&amp;=\int_{-\infty}^{0}\frac1h K\left(\frac{v-u}{h}\right)\,\mathrm{d} v\\
+&amp;=\int_{-\infty}^{-u/h}K(s)\,\mathrm{d} s=G(-u/h).
+\end{aligned}
+\tag{2.27}
+\]</span></p>
+<p>对高斯核，<span class="math inline">\(G=\Phi\)</span>。当 <span class="math inline">\(h\downarrow0\)</span>，<span class="math inline">\(\Phi(-u/h)\)</span> 在 <span class="math inline">\(u&lt;0\)</span> 时趋于 <span class="math inline">\(1\)</span>， 在 <span class="math inline">\(u&gt;0\)</span> 时趋于 <span class="math inline">\(0\)</span>，但在 <span class="math inline">\(u=0\)</span> 恒为 <span class="math inline">\(1/2\)</span>，不等于严格指标的零点值 <span class="math inline">\(0\)</span>。 因此原稿的指标极限应加条件 <span class="math inline">\(u\ne0\)</span>。若 <span class="math inline">\(Y\)</span> 有原子，这一单点区别不能在总体讨论中忽略。</p>
+<figure id="fig-q-original" class="lecture-figure">
+<img src="figures/fig-q-original.png" alt="图 2.4">
+<figcaption>
+图 2.4：来源原图：原 <code>smooth.pdf</code>
+展示高斯核下指标函数的平滑。横轴为残差， 带宽为 <span class="math inline"><span class="math inline">\(0.05,0.1,0.2\)</span></span>；<span class="math inline"><span class="math inline">\(h=0\)</span></span>
+表示未平滑指标。零点的严格取值见正文说明。
+</figcaption>
+</figure>
+<figure id="fig-q-indicator" class="lecture-figure">
+<img src="figures/fig-q-indicator.png" alt="图 2.5">
+<figcaption>
+图 2.5：本章基础 R 重绘的指标图。在零点画出严格指标的实心、空心端点；
+所有平滑曲线都穿过 <span class="math inline"><span class="math inline">\((0,1/2)\)</span></span>。带宽控制过渡宽度。
+</figcaption>
+</figure>
+</div>
+<div id="分段积分与-leibniz-边界项" class="section level3 hasAnchor" number="2.4.2">
+<h3><span class="header-section-number">2.4.2</span> 分段积分与 Leibniz 边界项<a href="chapter02.html#分段积分与-leibniz-边界项" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>不要把 <span class="math inline">\(u\{\tau-G(-u/h)\}\)</span> 误当成卷积损失。损失含有额外的截断一阶矩。 由示性函数式 <a class="source-ref" href="chapter02.html#eq-q-check">(2.1)</a> 分解，再作相同代换：</p>
+<p><span id="eq-q-loss-split" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\begin{aligned}
+\ell_{\tau,h}(u)
+&amp;=(\tau-1)\int_{-\infty}^0 vK_h(v-u)\,\mathrm{d} v
+       +\tau\int_0^\infty vK_h(v-u)\,\mathrm{d} v\\
+&amp;=\tau\int_{-\infty}^{\infty}vK_h(v-u)\,\mathrm{d} v
+       -\int_{-\infty}^{0}vK_h(v-u)\,\mathrm{d} v\\
+&amp;=\tau\int_{-\infty}^{\infty}(u+hs)K(s)\,\mathrm{d} s
+       -\int_{-\infty}^{-u/h}(u+hs)K(s)\,\mathrm{d} s\\
+&amp;=\tau u-\int_{-\infty}^{-u/h}(u+hs)K(s)\,\mathrm{d} s.
+\end{aligned}
+\tag{2.28}
+\]</span></p>
+<p>最后一步使用 <span class="math inline">\(\int K=1\)</span>、<span class="math inline">\(\int sK(s)\,\mathrm{d} s=0\)</span>；仅有核归一化还不够。 为看清求导，设 <span class="math inline">\(a(u)=-u/h\)</span>，<span class="math inline">\(A(u)=\int_{-\infty}^{a(u)}(u+hs)K(s)\,\mathrm{d} s\)</span>。 若 <span class="math inline">\(K\)</span> 连续，Leibniz 法则给出</p>
+<p><span id="eq-q-leibniz" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\begin{aligned}
+A&#39;(u)
+&amp;=\underbrace{\{u+ha(u)\}K(a(u))a&#39;(u)}_{(u-u)K(-u/h)(-1/h)=0}
+       +\int_{-\infty}^{a(u)}K(s)\,\mathrm{d} s\\
+&amp;=G(-u/h).
+\end{aligned}
+\tag{2.29}
+\]</span></p>
+<p>消失的是被积函数在移动边界处的值，不是”因为积分上限可以当常数”。 再求一次导数，链式法则的两个负号抵消：</p>
+<p><span id="eq-q-derivatives" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\ell&#39;_{\tau,h}(u)=\tau-G(-u/h),\qquad
+\ell&#39;&#39;_{\tau,h}(u)=\frac1hK(-u/h)=\frac1hK(u/h)\ge0.
+\tag{2.30}
+\]</span></p>
+<p>于是平滑损失凸；若 <span class="math inline">\(K(s)&gt;0\)</span> 对每个实数成立，则每个有限 <span class="math inline">\(u\)</span> 处二阶导数严格为正。 有界核还给出全局曲率上界 <span class="math inline">\(\ell&#39;&#39;\le K_{\max}/h\)</span>，其中 <span class="math inline">\(K_{\max}=\sup_sK(s)\)</span>。</p>
+<p>若先固定一条观测 <span class="math inline">\(y\)</span>，以 <span class="math inline">\(\theta\)</span> 为参数最小化 <span class="math inline">\(\ell_{\tau,h}(y-\theta)\)</span>， 则由链式法则及式 <a class="source-ref" href="chapter02.html#eq-q-derivatives">(2.30)</a>，</p>
+<p><span id="eq-q-smoothed-observation-optimality" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\begin{aligned}
+\frac{\mathrm{d}}{\mathrm{d}\theta}\ell_{\tau,h}(y-\theta)
+&amp;=-\ell&#39;_{\tau,h}(y-\theta)
+=G\left(\frac{\theta-y}{h}\right)-\tau,\\
+\theta\ \text{最小化 }\ell_{\tau,h}(y-\theta)
+&amp;\quad\Longleftrightarrow\quad
+G\left(\frac{\theta-y}{h}\right)=\tau.
+\end{aligned}
+\tag{2.31}
+\]</span></p>
+<p>这里用的是式 <a class="source-ref" href="chapter02.html#eq-q-differentiable-optimality">(2.13)</a>：对无约束的可微凸函数， 导数等于零是全局最优的充要条件。单个观测给出的方程含核分布函数 <span class="math inline">\(G\)</span>。 对随机观测取总体平均后，第 <a class="source-ref" href="chapter02.html#sec-q-smoothed-target">2.5</a> 节将推导相应的分位点方程。</p>
+</div>
+<div id="高斯核的闭式每一步都能直接计算" class="section level3 hasAnchor" number="2.4.3">
+<h3><span class="header-section-number">2.4.3</span> 高斯核的闭式：每一步都能直接计算<a href="chapter02.html#高斯核的闭式每一步都能直接计算" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="def-q-gaussian-kernel" class="lecture-definition">
+<div class="definition-title">
+定义 2.9　高斯核
+</div>
+<p>高斯核取标准正态密度 <span class="math inline">\(K(s)=\phi(s)=(2\pi)^{-1/2}\exp(-s^2/2)\)</span>， 其分布函数为 <span class="math inline">\(G=\Phi\)</span>。</p>
+</div>
+<p>利用 <span class="math inline">\(\phi&#39;(s)=-s\phi(s)\)</span> 和 <span class="math inline">\(\phi(-\infty)=0\)</span>，</p>
+<p><span id="eq-q-truncated-normal" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\int_{-\infty}^{a}s\phi(s)\,\mathrm{d} s=-\phi(a).
+\tag{2.32}
+\]</span></p>
+<p>因此式 <a class="source-ref" href="chapter02.html#eq-q-loss-split">(2.28)</a> 的积分为 <span class="math inline">\(u\Phi(-u/h)-h\phi(-u/h)\)</span>，得到</p>
+<p><span id="eq-q-gaussian" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\begin{gathered}
+{\color{teal} \ell_{\tau,h}(u)=\tau u-u\Phi(-u/h)+h\phi(u/h)},\\
+\ell&#39;_{\tau,h}(u)=\tau-\Phi(-u/h),\qquad
+\ell&#39;&#39;_{\tau,h}(u)=\frac{\phi(u/h)}h.
+\end{gathered}
+\tag{2.33}
+\]</span></p>
+<p>也可直接对闭式求导：<span class="math inline">\(-u\Phi(-u/h)\)</span> 的导数为 <span class="math inline">\(-\Phi(-u/h)+(u/h)\phi(u/h)\)</span>，而 <span class="math inline">\(h\phi(u/h)\)</span> 的导数为 <span class="math inline">\(-(u/h)\phi(u/h)\)</span>，两项再次抵消。 在 <span class="math inline">\(u=0\)</span>，损失为 <span class="math inline">\(h/\sqrt{2\pi}\)</span>、斜率为 <span class="math inline">\(\tau-1/2\)</span>、曲率为 <span class="math inline">\(1/(h\sqrt{2\pi})\)</span>。 这也解释为什么”只替换指标”会漏掉决定曲率的项。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="chapter02.html#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># eq:q-check [2.1], eq:q-gaussian [2.33], eq:q-derivatives [2.30]：每个函数只处理一个数学对象。</span></span>
+<span id="cb12-2"><a href="chapter02.html#cb12-2" aria-hidden="true" tabindex="-1"></a>rho <span class="ot">&lt;-</span> <span class="cf">function</span>(u, tau) u <span class="sc">*</span> (tau <span class="sc">-</span> (u <span class="sc">&lt;</span> <span class="dv">0</span>))</span>
+<span id="cb12-3"><a href="chapter02.html#cb12-3" aria-hidden="true" tabindex="-1"></a>ell <span class="ot">&lt;-</span> <span class="cf">function</span>(u, tau, h) {</span>
+<span id="cb12-4"><a href="chapter02.html#cb12-4" aria-hidden="true" tabindex="-1"></a>  tau <span class="sc">*</span> u <span class="sc">-</span> u <span class="sc">*</span> <span class="fu">pnorm</span>(<span class="sc">-</span>u <span class="sc">/</span> h) <span class="sc">+</span> h <span class="sc">*</span> <span class="fu">dnorm</span>(u <span class="sc">/</span> h)</span>
+<span id="cb12-5"><a href="chapter02.html#cb12-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb12-6"><a href="chapter02.html#cb12-6" aria-hidden="true" tabindex="-1"></a>ell_prime <span class="ot">&lt;-</span> <span class="cf">function</span>(u, tau, h) tau <span class="sc">-</span> <span class="fu">pnorm</span>(<span class="sc">-</span>u <span class="sc">/</span> h)</span>
+<span id="cb12-7"><a href="chapter02.html#cb12-7" aria-hidden="true" tabindex="-1"></a>ell_second <span class="ot">&lt;-</span> <span class="cf">function</span>(u, h) <span class="fu">dnorm</span>(u <span class="sc">/</span> h) <span class="sc">/</span> h</span></code></pre></div>
+</details>
+<figure id="fig-q-loss-derivatives" class="lecture-figure">
+<img src="figures/fig-q-loss-derivatives.png" alt="图 2.6">
+<figcaption>
+图 2.6：<span class="math inline">\(\tau=0.75,h=0.15\)</span>
+的高斯平滑损失、一阶导数和二阶导数。
+曲率集中在零残差附近，带宽缩小时其峰值按 <span class="math inline"><span class="math inline">\(1/h\)</span></span> 增大。
+</figcaption>
+</figure>
+</div>
+</div>
+<div id="sec-q-smoothed-target" class="section level2 hasAnchor" number="2.5">
+<h2><span class="header-section-number">2.5</span> 平滑到底改变了什么目标<a href="chapter02.html#sec-q-smoothed-target" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="精确目标yhz-的分位点" class="section level3 hasAnchor" number="2.5.1">
+<h3><span class="header-section-number">2.5.1</span> 精确目标：<span class="math inline">\(Y+hZ\)</span> 的分位点<a href="chapter02.html#精确目标yhz-的分位点" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="def-q-smoothed-population-risk" class="lecture-definition">
+<div class="definition-title">
+定义 2.10　平滑总体风险
+</div>
+<p>在 <span class="math inline">\(\mathbb{E}|Y|&lt;\infty\)</span> 与上述核矩条件下，定义 <span class="math inline">\(R_h(\theta)=\mathbb{E}_Y\ell_{\tau,h}(Y-\theta)\)</span>， 并记加噪声分布函数为 <span class="math inline">\(F_h(\theta)=\Pr(Y+hZ\le\theta)\)</span>。</p>
+</div>
+<p>由式 <a class="source-ref" href="chapter02.html#eq-q-convolution">(2.26)</a> 和独立性，</p>
+<p><span id="eq-q-noisy-risk" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+R_h(\theta)=\mathbb{E}_{Y,Z}\rho_\tau(Y+hZ-\theta).
+\tag{2.34}
+\]</span></p>
+<p>由条件期望和积分交换有</p>
+<p><span id="eq-q-pop-score" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\begin{aligned}
+R_h&#39;(\theta)
+&amp;=-\mathbb{E}_Y\ell&#39;_{\tau,h}(Y-\theta)
+=-\tau+\mathbb{E}_YG\left(\frac{\theta-Y}{h}\right)\\
+&amp;=-\tau+\int\!\int\mathbf{1}(y+hz\le\theta)f(y)K(z)\,\mathrm{d} y\,\mathrm{d} z\\
+&amp;=-\tau+\int_{-\infty}^{\infty}F(\theta-hz)K(z)\,\mathrm{d} z
+=F_h(\theta)-\tau.
+\end{aligned}
+\tag{2.35}
+\]</span></p>
+<p>中间一行在有密度时写成二重积分；对带原子的 <span class="math inline">\(Y\)</span> 改用分布积分仍成立。 由于 <span class="math inline">\(hZ\)</span> 有连续分布，<span class="math inline">\(Y+hZ=\theta\)</span> 的概率为零，此处 <span class="math inline">\(&lt;\)</span> 与 <span class="math inline">\(\le\)</span> 等价。 指示函数非负，交换积分可用 Tonelli 定理；求导交换由 <span class="math inline">\(|\ell&#39;|\le\max(\tau,1-\tau)\)</span> 控制。 由式 <a class="source-ref" href="chapter02.html#eq-q-noisy-risk">(2.34)</a>，<span class="math inline">\(R_h\)</span> 是凸损失的总体平均，因此也凸。 应用式 <a class="source-ref" href="chapter02.html#eq-q-differentiable-optimality">(2.13)</a>，再代入式 <a class="source-ref" href="chapter02.html#eq-q-pop-score">(2.35)</a>：</p>
+<p><span id="eq-q-smoothed-population-optimality" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\begin{aligned}
+\theta\in\mathop{\rm argmin}_{v\in\mathbb{R}}R_h(v)
+&amp;\quad\Longleftrightarrow\quad R_h&#39;(\theta)=0\\
+&amp;\quad\Longleftrightarrow\quad F_h(\theta)-\tau=0
+\quad\Longleftrightarrow\quad F_h(\theta)=\tau .
+\end{aligned}
+\tag{2.36}
+\]</span></p>
+<p>因此最优解是 <span class="math inline">\(Y+hZ\)</span> 的 <span class="math inline">\(\tau\)</span> 分位点。这里的 <span class="math inline">\(F_h\)</span> 是加噪后的总体分布函数。 令 <span class="math inline">\(h=0\)</span> 回到原始风险时，连续密度情形对应式 <a class="source-ref" href="chapter02.html#eq-q-risk-derivative">(2.6)</a> 的 <span class="math inline">\(F(\theta)=\tau\)</span>。 对高斯核，<span class="math inline">\(F_h\)</span> 有处处为正的密度，故存在唯一根 <span class="math inline">\(q_h\)</span>。 一般紧支撑核未必保证唯一，本章谈一般核时允许选择任何最优根。</p>
+</div>
+<div id="损失的非渐近近似界是-oh" class="section level3 hasAnchor" number="2.5.2">
+<h3><span class="header-section-number">2.5.2</span> 损失的非渐近近似界是 <span class="math inline">\(O(h)\)</span><a href="chapter02.html#损失的非渐近近似界是-oh" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>令 <span class="math inline">\(c_\tau=\max(\tau,1-\tau)\)</span>。两侧斜率绝对值不超过 <span class="math inline">\(c_\tau\)</span>，所以</p>
+<p><span id="eq-q-lipschitz-loss" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+|\rho_\tau(u+t)-\rho_\tau(u)|\le c_\tau|t|,\qquad
+0\le\ell_{\tau,h}(u)-\rho_\tau(u)
+\le c_\tau h\mathbb{E}|Z|.
+\tag{2.37}
+\]</span></p>
+<p>下界使用凸性和 <span class="math inline">\(\mathbb{E} Z=0\)</span> 的 Jensen 不等式；若核不中心化，非负下界不再自动成立。 利用绝对值式 <a class="source-ref" href="chapter02.html#eq-q-check-absolute">(2.3)</a> 还可改进为</p>
+<p><span id="eq-q-loss-sharp-bound" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+0\le\ell_{\tau,h}(u)-\rho_\tau(u)
+=\frac{\mathbb{E}|u+hZ|-|u|}{2}\le\frac{h\mathbb{E}|Z|}{2}=:C_h.
+\tag{2.38}
+\]</span></p>
+<p>这些界对每个 <span class="math inline">\(u\)</span>、每个 <span class="math inline">\(h&gt;0\)</span> 成立，不是渐近记号。 高斯核 <span class="math inline">\(\mathbb{E}|Z|=\sqrt{2/\pi}\)</span>，故 <span class="math inline">\(C_h=h/\sqrt{2\pi}\)</span>，且 <span class="math inline">\(u=0\)</span> 达到上界。 取总体平均、样本平均都不改变该一致界。 因此损失函数本身一般只有 <span class="math inline">\(O(h)\)</span> 的一致误差；下一节的 <span class="math inline">\(O(h^2)\)</span> 描述的是光滑总体的分布函数和根。</p>
+</div>
+</div>
+<div id="sec-q-bias" class="section level2 hasAnchor" number="2.6">
+<h2><span class="header-section-number">2.6</span> 总体偏差：条件、系数与方向<a href="chapter02.html#sec-q-bias" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="先给非渐近-score-界再作展开" class="section level3 hasAnchor" number="2.6.1">
+<h3><span class="header-section-number">2.6.1</span> 先给非渐近 score 界，再作展开<a href="chapter02.html#先给非渐近-score-界再作展开" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>为得到可核验的结论，采用一组充分条件：<span class="math inline">\(K\)</span> 为前述概率核、<span class="math inline">\(\mathbb{E} Z=0\)</span>、<span class="math inline">\(\mu_2&lt;\infty\)</span>； <span class="math inline">\(Y\)</span> 的密度 <span class="math inline">\(f\)</span> 在实线上可微且 <span class="math inline">\(\sup_t|f&#39;(t)|\le M&lt;\infty\)</span>。 二阶展开的精确系数另外要求 <span class="math inline">\(f&#39;\)</span> 在目标点 <span class="math inline">\(q\)</span> 附近连续。 由积分形式的余项，任何 <span class="math inline">\(t\)</span> 都满足</p>
+<p><span id="eq-q-taylor-bound" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+F(\theta-t)=F(\theta)-tf(\theta)+r(\theta,t),\qquad
+|r(\theta,t)|\le \frac{M t^2}{2}.
+\tag{2.39}
+\]</span></p>
+<p>将 <span class="math inline">\(t=hZ\)</span> 代入式 <a class="source-ref" href="chapter02.html#eq-q-pop-score">(2.35)</a>，一阶项因中心化消失，于是对所有 <span class="math inline">\(h&gt;0\)</span>，</p>
+<p><span id="eq-q-score-bound" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\sup_{\theta\in\mathbb{R}}|F_h(\theta)-F(\theta)|
+\le \frac{M\mu_2h^2}{2}=:\varepsilon_h.
+\tag{2.40}
+\]</span></p>
+<p>这是真正的非渐近界；无需事先把余项写成”一个正常数”。 若 <span class="math inline">\(\mathbb{E} Z\ne0\)</span>，首项会变为 <span class="math inline">\(-h f(\theta)\mathbb{E} Z\)</span>，一般只有一阶精度。</p>
+<p>当 <span class="math inline">\(f&#39;\)</span> 在 <span class="math inline">\(\theta\)</span> 处连续时，对固定 <span class="math inline">\(z\)</span> 的 Taylor 展开是</p>
+<p><span id="eq-q-taylor" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+F(\theta-hz)=F(\theta)-hz f(\theta)
+     +\frac{h^2z^2}{2}f&#39;(\theta)+o(h^2z^2).
+\tag{2.41}
+\]</span></p>
+<p>不能不加论证就把 <span class="math inline">\(o\)</span> 项移过无穷积分：用式 <a class="source-ref" href="chapter02.html#eq-q-taylor-bound">(2.39)</a> 和 <span class="math inline">\(\mu_2&lt;\infty\)</span> 支配，才可得到</p>
+<p><span id="eq-q-score-expansion" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+F_h(\theta)-F(\theta)=\frac{\mu_2h^2}{2}f&#39;(\theta)+o(h^2).
+\tag{2.42}
+\]</span></p>
+<p>在 <span class="math inline">\(q\)</span> 的小邻域内 <span class="math inline">\(f&#39;\)</span> 连续时，相同的截尾加支配论证给出局部一致的展开。 系数 <span class="math inline">\(\mu_2 f&#39;(\theta)/2\)</span> 可正、可负、可为零，并随 <span class="math inline">\(\theta\)</span> 改变。 <span class="math inline">\(f&#39;\)</span> 的有界性只给绝对值上界，不给正号，也不把这个展开变成精确等式。</p>
+</div>
+<div id="从-score-误差推到-root-误差" class="section level3 hasAnchor" number="2.6.2">
+<h3><span class="header-section-number">2.6.2</span> 从 score 误差推到 root 误差<a href="chapter02.html#从-score-误差推到-root-误差" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>假设 <span class="math inline">\(F(q)=\tau\)</span> 且存在 <span class="math inline">\(\delta,m&gt;0\)</span> 使 <span class="math inline">\(f(t)\ge m\)</span> 对所有 <span class="math inline">\(|t-q|\le\delta\)</span> 成立。 若 <span class="math inline">\(\varepsilon_h&lt;m\delta\)</span>，则 <span class="math inline">\(F_h(q-\delta)&lt;\tau&lt;F_h(q+\delta)\)</span>。 因为 <span class="math inline">\(F_h\)</span> 单调，所有根 <span class="math inline">\(q_h\)</span> 都在该邻域内，而且</p>
+<p><span id="eq-q-root-bound" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+|F(q_h)-F(q)|=|F(q_h)-F_h(q_h)|\le\varepsilon_h,
+\qquad
+|q_h-q|\le\frac{\varepsilon_h}{m}
+=\frac{M\mu_2}{2m}h^2.
+\tag{2.43}
+\]</span></p>
+<p>后一个不等式使用 <span class="math inline">\(|F(q_h)-F(q)|=|\int_q^{q_h}f(t)\,\mathrm{d} t|\ge m|q_h-q|\)</span>。 这说明”密度为正”的作用是让分布函数的纵向误差能转换为横向距离。 目标点密度很小，即使误差阶相同，系数也可能很大。</p>
+<p>由该界先知 <span class="math inline">\(q_h-q=O(h^2)\)</span>，再代入局部一致的式 <a class="source-ref" href="chapter02.html#eq-q-score-expansion">(2.42)</a>，</p>
+<p><span id="eq-q-root-equation" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\begin{aligned}
+0=F_h(q_h)-\tau
+&amp;=F(q_h)-F(q)+\frac{\mu_2h^2}{2}f&#39;(q_h)+o(h^2)\\
+&amp;=f(q)(q_h-q)+\frac{\mu_2h^2}{2}f&#39;(q)+o(h^2).
+\end{aligned}
+\tag{2.44}
+\]</span></p>
+<p>因此有带符号的展开</p>
+<p><span id="eq-q-root-expansion" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+{\color{teal} q_h-q=-\frac{\mu_2 f&#39;(q)}{2f(q)}h^2+o(h^2).}
+\tag{2.45}
+\]</span></p>
+<p>若 <span class="math inline">\(f&#39;(q)&lt;0\)</span>，右侧首项为正；若 <span class="math inline">\(f&#39;(q)&gt;0\)</span>，首项为负；若 <span class="math inline">\(f&#39;(q)=0\)</span>， 只能从当前条件推出 <span class="math inline">\(o(h^2)\)</span>，进一步阶数需要更高光滑性和矩条件。 密度导数 <span class="math inline">\(f&#39;\)</span> 的量纲为”响应单位”的负二次方，<span class="math inline">\(f\)</span> 为负一次方； 故 <span class="math inline">\(h^2 f&#39;/f\)</span> 与 <span class="math inline">\(q\)</span> 同量纲，而 <span class="math inline">\(h^2 f&#39;\)</span> 与无量纲的分位水平相容。</p>
+<p>若用分位函数求导，在 <span class="math inline">\(f(q)&gt;0\)</span> 且局部可逆时应有</p>
+<p><span id="eq-q-quantile-derivative" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+Q&#39;_Y(\tau)=\frac1{f(q)},\qquad
+q_h=Q_Y\left(\tau-\frac{\mu_2h^2}{2}f&#39;(q)+o(h^2)\right).
+\tag{2.46}
+\]</span></p>
+<p>这是局部渐近表达，不是精确的 <span class="math inline">\(Q_Y(\tau-ch^2)\)</span>。 原稿最后一次 Taylor 展开还必须乘 <span class="math inline">\(Q&#39;_Y(\tau)\)</span>；正确的极限表述是 <span class="math inline">\(q_h\to q\)</span>（<span class="math inline">\(h\to0\)</span>）。当带宽随样本量趋于零时，还须另外研究抽样误差， 不能仅凭该总体计算就断言某个样本估计量的一致性或最佳带宽。</p>
+</div>
+<div id="正态总体能精确算出方向和阶数" class="section level3 hasAnchor" number="2.6.3">
+<h3><span class="header-section-number">2.6.3</span> 正态总体：能精确算出方向和阶数<a href="chapter02.html#正态总体能精确算出方向和阶数" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>设 <span class="math inline">\(Y\sim N(\mu,\sigma^2)\)</span>，独立 <span class="math inline">\(Z\sim N(0,1)\)</span>，<span class="math inline">\(z_\tau=\Phi^{-1}(\tau)\)</span>。 正态相加给出</p>
+<p><span id="eq-q-normal-exact" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+q=\mu+\sigma z_\tau,\qquad
+q_h=\mu+\sqrt{\sigma^2+h^2}\,z_\tau,\qquad
+q_h-q=\frac{z_\tau h^2}{\sqrt{\sigma^2+h^2}+\sigma}.
+\tag{2.47}
+\]</span></p>
+<p>由于 <span class="math inline">\(f&#39;(q)/f(q)=-(q-\mu)/\sigma^2\)</span>， 式 <a class="source-ref" href="chapter02.html#eq-q-root-expansion">(2.45)</a> 的系数正好是 <span class="math inline">\(z_\tau/(2\sigma)\)</span>。 <span class="math inline">\(\tau&gt;1/2\)</span> 时平滑分位点向上，<span class="math inline">\(\tau&lt;1/2\)</span> 时向下；中位点在所有 <span class="math inline">\(h\)</span> 下都不变。 这一个例子已足以否定”偏差系数恒正”。</p>
+<p>脚本用 <span class="math inline">\(\mu=0,\sigma=1.5,\tau=0.75\)</span>，故 <span class="math inline">\(q=1.01173463\)</span>。 当 <span class="math inline">\(h\)</span> 从 <span class="math inline">\(0.4\)</span> 减到 <span class="math inline">\(0.025\)</span>，<span class="math inline">\((q_h-q)/h^2\)</span> 从 <span class="math inline">\(0.22096904\)</span> 变到 <span class="math inline">\(0.22481431\)</span>， 趋向 <span class="math inline">\(0.22482992\)</span>；而 <span class="math inline">\((F_h(q)-\tau)/h^2\)</span> 趋向负值 <span class="math inline">\(-0.04763045\)</span>。 这里采用精确公式而非 Monte Carlo，以免 <span class="math inline">\(h^2\)</span> 信号被模拟误差淹没。 另用一次数值积分独立核验 <span class="math inline">\(F_h(q)=\mathbb{E}\Phi((q-hZ)/\sigma)\)</span>。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="chapter02.html#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># eq:q-normal-exact [2.47]：Y ~ N(0, sigma^2)，精确核卷积，不用 Monte Carlo 检验 O(h^2)。</span></span>
+<span id="cb13-2"><a href="chapter02.html#cb13-2" aria-hidden="true" tabindex="-1"></a>sigma <span class="ot">&lt;-</span> <span class="fl">1.5</span></span>
+<span id="cb13-3"><a href="chapter02.html#cb13-3" aria-hidden="true" tabindex="-1"></a>tau_pop <span class="ot">&lt;-</span> <span class="fl">0.75</span></span>
+<span id="cb13-4"><a href="chapter02.html#cb13-4" aria-hidden="true" tabindex="-1"></a>q_pop <span class="ot">&lt;-</span> sigma <span class="sc">*</span> <span class="fu">qnorm</span>(tau_pop)</span>
+<span id="cb13-5"><a href="chapter02.html#cb13-5" aria-hidden="true" tabindex="-1"></a>h_grid <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.4</span>, <span class="fl">0.2</span>, <span class="fl">0.1</span>, <span class="fl">0.05</span>, <span class="fl">0.025</span>)</span>
+<span id="cb13-6"><a href="chapter02.html#cb13-6" aria-hidden="true" tabindex="-1"></a>q_h <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(sigma<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> h_grid<span class="sc">^</span><span class="dv">2</span>) <span class="sc">*</span> <span class="fu">qnorm</span>(tau_pop)</span>
+<span id="cb13-7"><a href="chapter02.html#cb13-7" aria-hidden="true" tabindex="-1"></a>score_q <span class="ot">&lt;-</span> <span class="fu">pnorm</span>(q_pop <span class="sc">/</span> <span class="fu">sqrt</span>(sigma<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> h_grid<span class="sc">^</span><span class="dv">2</span>)) <span class="sc">-</span> tau_pop</span>
+<span id="cb13-8"><a href="chapter02.html#cb13-8" aria-hidden="true" tabindex="-1"></a>root_coefficient <span class="ot">&lt;-</span> q_pop <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> sigma<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb13-9"><a href="chapter02.html#cb13-9" aria-hidden="true" tabindex="-1"></a>score_coefficient <span class="ot">&lt;-</span> <span class="sc">-</span>q_pop <span class="sc">*</span> <span class="fu">dnorm</span>(q_pop <span class="sc">/</span> sigma) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> sigma<span class="sc">^</span><span class="dv">3</span>)</span>
+<span id="cb13-10"><a href="chapter02.html#cb13-10" aria-hidden="true" tabindex="-1"></a>population <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">h =</span> h_grid, <span class="at">q =</span> q_pop, <span class="at">q_h =</span> q_h,</span>
+<span id="cb13-11"><a href="chapter02.html#cb13-11" aria-hidden="true" tabindex="-1"></a>                         <span class="at">bias =</span> q_h <span class="sc">-</span> q_pop,</span>
+<span id="cb13-12"><a href="chapter02.html#cb13-12" aria-hidden="true" tabindex="-1"></a>                         <span class="at">bias_over_h2 =</span> (q_h <span class="sc">-</span> q_pop) <span class="sc">/</span> h_grid<span class="sc">^</span><span class="dv">2</span>,</span>
+<span id="cb13-13"><a href="chapter02.html#cb13-13" aria-hidden="true" tabindex="-1"></a>                         <span class="at">root_limit =</span> root_coefficient,</span>
+<span id="cb13-14"><a href="chapter02.html#cb13-14" aria-hidden="true" tabindex="-1"></a>                         <span class="at">score =</span> score_q,</span>
+<span id="cb13-15"><a href="chapter02.html#cb13-15" aria-hidden="true" tabindex="-1"></a>                         <span class="at">score_over_h2 =</span> score_q <span class="sc">/</span> h_grid<span class="sc">^</span><span class="dv">2</span>,</span>
+<span id="cb13-16"><a href="chapter02.html#cb13-16" aria-hidden="true" tabindex="-1"></a>                         <span class="at">score_limit =</span> score_coefficient)</span>
+<span id="cb13-17"><a href="chapter02.html#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="co"># eq:q-score-bound [2.40]：全局 |f&#39;| 的上界 M = phi(1)/sigma^2。</span></span>
+<span id="cb13-18"><a href="chapter02.html#cb13-18" aria-hidden="true" tabindex="-1"></a>M <span class="ot">&lt;-</span> <span class="fu">dnorm</span>(<span class="dv">1</span>) <span class="sc">/</span> sigma<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb13-19"><a href="chapter02.html#cb13-19" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">abs</span>(score_q) <span class="sc">&lt;=</span> M <span class="sc">*</span> h_grid<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> <span class="dv">2</span> <span class="sc">+</span> <span class="fl">1e-14</span>),</span>
+<span id="cb13-20"><a href="chapter02.html#cb13-20" aria-hidden="true" tabindex="-1"></a>          <span class="fu">abs</span>(<span class="fu">tail</span>(population<span class="sc">$</span>bias_over_h2, <span class="dv">1</span>) <span class="sc">/</span> root_coefficient <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">&lt;</span> <span class="fl">1e-3</span>,</span>
+<span id="cb13-21"><a href="chapter02.html#cb13-21" aria-hidden="true" tabindex="-1"></a>          <span class="fu">abs</span>(<span class="fu">tail</span>(population<span class="sc">$</span>score_over_h2, <span class="dv">1</span>) <span class="sc">/</span> score_coefficient <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">&lt;</span> <span class="fl">1e-3</span>)</span>
+<span id="cb13-22"><a href="chapter02.html#cb13-22" aria-hidden="true" tabindex="-1"></a>pop_integral <span class="ot">&lt;-</span> <span class="fu">integrate</span>(<span class="cf">function</span>(z) {</span>
+<span id="cb13-23"><a href="chapter02.html#cb13-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pnorm</span>((q_pop <span class="sc">-</span> <span class="fl">0.2</span> <span class="sc">*</span> z) <span class="sc">/</span> sigma) <span class="sc">*</span> <span class="fu">dnorm</span>(z)</span>
+<span id="cb13-24"><a href="chapter02.html#cb13-24" aria-hidden="true" tabindex="-1"></a>}, <span class="sc">-</span><span class="cn">Inf</span>, <span class="cn">Inf</span>, <span class="at">rel.tol =</span> <span class="fl">1e-11</span>)<span class="sc">$</span>value</span>
+<span id="cb13-25"><a href="chapter02.html#cb13-25" aria-hidden="true" tabindex="-1"></a>pop_integral_error <span class="ot">&lt;-</span> <span class="fu">abs</span>(pop_integral <span class="sc">-</span> <span class="fu">pnorm</span>(q_pop <span class="sc">/</span> <span class="fu">sqrt</span>(sigma<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fl">0.2</span><span class="sc">^</span><span class="dv">2</span>)))</span>
+<span id="cb13-26"><a href="chapter02.html#cb13-26" aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(population, <span class="fu">file.path</span>(res_dir, <span class="st">&quot;population_bias.csv&quot;</span>), <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+</details>
+<figure id="fig-q-population-bias" class="lecture-figure">
+<img src="figures/fig-q-population-bias.png" alt="图 2.7">
+<figcaption>
+图 2.7：正态总体的精确平滑分位点偏差除以 <span class="math inline"><span class="math inline">\(h^2\)</span></span>。 虚线为理论极限 <span class="math inline"><span class="math inline">\(z_{0.75}/(2\times1.5)\)</span></span>。图中的差异是平滑偏差，不含抽样误差。
+</figcaption>
+</figure>
+</div>
+<div id="固定样本不能直接套用总体的-oh2" class="section level3 hasAnchor" number="2.6.4">
+<h3><span class="header-section-number">2.6.4</span> 固定样本不能直接套用总体的 <span class="math inline">\(O(h^2)\)</span><a href="chapter02.html#固定样本不能直接套用总体的-oh2" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>样本经验分布是阶梯函数，不具备上述密度导数和局部密度下界。 最简单的反例是所有观测都为 <span class="math inline">\(0\)</span>：未平滑的样本 <span class="math inline">\(\tau\)</span> 分位点为 <span class="math inline">\(0\)</span>， 但高斯平滑后的唯一根满足</p>
+<p><span id="eq-q-sample-counterexample" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\Phi(\widehat q_h/h)=\tau,\qquad
+\widehat q_h=h\Phi^{-1}(\tau).
+\tag{2.48}
+\]</span></p>
+<p>只要 <span class="math inline">\(\tau\ne1/2\)</span>，参数误差恰为 <span class="math inline">\(O(h)\)</span>，而非 <span class="math inline">\(O(h^2)\)</span>。</p>
+<div id="def-q-smoothed-empirical-risk" class="lecture-definition">
+<div class="definition-title">
+定义 2.11　平滑经验分位风险
+</div>
+<p>定义 <span class="math inline">\(Q_{n,h}(\theta)=n^{-1}\sum_i\ell_{\tau,h}(y_i-\theta)\)</span>， 以 <span class="math inline">\(\widehat q_h\)</span> 表示它的任一最优解，<span class="math inline">\(\widehat q\)</span> 表示任一未平滑最优解。</p>
+</div>
+<p>利用式 <a class="source-ref" href="chapter02.html#eq-q-loss-sharp-bound">(2.38)</a> 有</p>
+<p><span id="eq-q-sample-excess" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+0\le Q_n(\widehat q_h)-\min_\theta Q_n(\theta)
+\le Q_{n,h}(\widehat q_h)-Q_n(\widehat q)
+\le Q_{n,h}(\widehat q)-Q_n(\widehat q)\le C_h.
+\tag{2.49}
+\]</span></p>
+<p>这是有限样本的目标差界，并非自动的参数距离界。 若另有误差界 <span class="math display">\[Q_n(\theta)-\min Q_n\ge a\,\operatorname{dist}(\theta,S),\]</span> 才能推出距最优集合 <span class="math inline">\(S\)</span> 不超过 <span class="math inline">\(C_h/a\)</span>。 固定有限样本的一维目标是强制趋于无穷的分段线性凸函数，确实可得到这类集合距离控制， 但集合可能非单点，不能把到集合的距离替换为到任意指定成员的距离。 回归时还须检查设计是否退化、解是否存在及相应误差界。</p>
+</div>
+</div>
+<div id="一个可以逐项复算的平滑例子" class="section level2 hasAnchor" number="2.7">
+<h2><span class="header-section-number">2.7</span> 一个可以逐项复算的平滑例子<a href="chapter02.html#一个可以逐项复算的平滑例子" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>仍取样本 <span class="math inline">\((0,1,2,4)\)</span>，现在固定 <span class="math inline">\(\tau=1/2,h=1\)</span>，从 <span class="math inline">\(\theta^{(0)}=1.5\)</span> 开始。 四个残差为 <span class="math inline">\((-1.5,-0.5,0.5,2.5)\)</span>。 对单个观测，关于 <span class="math inline">\(\theta\)</span> 的导数为 <span class="math inline">\(\Phi(\theta-y_i)-1/2\)</span>， 二阶导数为 <span class="math inline">\(\phi(y_i-\theta)\)</span>。 使用标准正态表或 R 的 <code>pnorm</code>/<code>dnorm</code> 可得到</p>
+<div class="center">
+<table>
+<thead>
+<tr class="header">
+<th align="right"><span class="math inline">\(y_i\)</span></th>
+<th align="right"><span class="math inline">\(u_i\)</span></th>
+<th align="right"><span class="math inline">\(\ell_{1/2,1}(u_i)\)</span></th>
+<th align="right"><span class="math inline">\(\Phi(-u_i)-1/2\)</span></th>
+<th align="right"><span class="math inline">\(\phi(u_i)\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">0</td>
+<td align="right"><span class="math inline">\(-1.5\)</span></td>
+<td align="right">0.77930679</td>
+<td align="right">0.43319280</td>
+<td align="right">0.12951760</td>
+</tr>
+<tr class="even">
+<td align="right">1</td>
+<td align="right"><span class="math inline">\(-0.5\)</span></td>
+<td align="right">0.44779656</td>
+<td align="right">0.19146246</td>
+<td align="right">0.35206533</td>
+</tr>
+<tr class="odd">
+<td align="right">2</td>
+<td align="right"><span class="math inline">\(0.5\)</span></td>
+<td align="right">0.44779656</td>
+<td align="right"><span class="math inline">\(-0.19146246\)</span></td>
+<td align="right">0.35206533</td>
+</tr>
+<tr class="even">
+<td align="right">4</td>
+<td align="right"><span class="math inline">\(2.5\)</span></td>
+<td align="right">1.25200414</td>
+<td align="right"><span class="math inline">\(-0.49379033\)</span></td>
+<td align="right">0.01752830</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>例如第一行损失可手算为 <span class="math inline">\(\tfrac12(-1.5)-(-1.5)\Phi(1.5)+\phi(1.5) =-0.75+1.5\times0.93319280+0.12951760\)</span>。 四行平均后 <span class="math inline">\(Q&#39;_{n,h}(1.5)=-0.01514938\)</span>， <span class="math inline">\(Q&#39;&#39;_{n,h}(1.5)=0.21279414\)</span>，损失约为 <span class="math inline">\(0.73172601\)</span>。 全局曲率上界是 <span class="math inline">\(L=\phi(0)=0.39894228\)</span>，并非当前点的局部 Hessian。 一次安全梯度更新为</p>
+<p><span id="eq-q-hand-step" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\theta^{(1)}=\theta^{(0)}-\frac{Q&#39;_{n,h}(\theta^{(0)})}{L}
+=1.5-\frac{-0.01514938}{0.39894228}=1.53797387.
+\tag{2.50}
+\]</span></p>
+<p>继续求根得到 <span class="math inline">\(\widehat q_h=1.57166598\)</span>。 未平滑解为整个 <span class="math inline">\([1,2]\)</span>；本例的平滑解只是其中一点，不能用它判定样本中位数”本来应该”是哪一点。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="chapter02.html#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># eq:q-empirical-set [2.23]：样本最小化集合与 R 默认 type=7 插值不同。</span></span>
+<span id="cb14-2"><a href="chapter02.html#cb14-2" aria-hidden="true" tabindex="-1"></a>y_small <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">4</span>)</span>
+<span id="cb14-3"><a href="chapter02.html#cb14-3" aria-hidden="true" tabindex="-1"></a>tau_small <span class="ot">&lt;-</span> <span class="fl">0.5</span></span>
+<span id="cb14-4"><a href="chapter02.html#cb14-4" aria-hidden="true" tabindex="-1"></a>sample_set <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">lower =</span> <span class="dv">1</span>, <span class="at">upper =</span> <span class="dv">2</span>)</span>
+<span id="cb14-5"><a href="chapter02.html#cb14-5" aria-hidden="true" tabindex="-1"></a>h_small <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb14-6"><a href="chapter02.html#cb14-6" aria-hidden="true" tabindex="-1"></a>theta0 <span class="ot">&lt;-</span> <span class="fl">1.5</span></span>
+<span id="cb14-7"><a href="chapter02.html#cb14-7" aria-hidden="true" tabindex="-1"></a>u_small <span class="ot">&lt;-</span> y_small <span class="sc">-</span> theta0</span>
+<span id="cb14-8"><a href="chapter02.html#cb14-8" aria-hidden="true" tabindex="-1"></a>hand <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">y =</span> y_small, <span class="at">residual =</span> u_small,</span>
+<span id="cb14-9"><a href="chapter02.html#cb14-9" aria-hidden="true" tabindex="-1"></a>                   <span class="at">loss =</span> <span class="fu">ell</span>(u_small, tau_small, h_small),</span>
+<span id="cb14-10"><a href="chapter02.html#cb14-10" aria-hidden="true" tabindex="-1"></a>                   <span class="at">score =</span> <span class="fu">pnorm</span>(<span class="sc">-</span>u_small <span class="sc">/</span> h_small) <span class="sc">-</span> tau_small,</span>
+<span id="cb14-11"><a href="chapter02.html#cb14-11" aria-hidden="true" tabindex="-1"></a>                   <span class="at">curvature =</span> <span class="fu">ell_second</span>(u_small, h_small))</span>
+<span id="cb14-12"><a href="chapter02.html#cb14-12" aria-hidden="true" tabindex="-1"></a>hand_score <span class="ot">&lt;-</span> <span class="fu">mean</span>(hand<span class="sc">$</span>score)</span>
+<span id="cb14-13"><a href="chapter02.html#cb14-13" aria-hidden="true" tabindex="-1"></a>hand_L <span class="ot">&lt;-</span> <span class="fu">dnorm</span>(<span class="dv">0</span>) <span class="sc">/</span> h_small</span>
+<span id="cb14-14"><a href="chapter02.html#cb14-14" aria-hidden="true" tabindex="-1"></a>hand_next <span class="ot">&lt;-</span> theta0 <span class="sc">-</span> hand_score <span class="sc">/</span> hand_L</span>
+<span id="cb14-15"><a href="chapter02.html#cb14-15" aria-hidden="true" tabindex="-1"></a>hand_root <span class="ot">&lt;-</span> <span class="fu">uniroot</span>(<span class="cf">function</span>(a) <span class="fu">mean</span>(<span class="fu">pnorm</span>((a <span class="sc">-</span> y_small) <span class="sc">/</span> h_small)) <span class="sc">-</span></span>
+<span id="cb14-16"><a href="chapter02.html#cb14-16" aria-hidden="true" tabindex="-1"></a>                       tau_small, <span class="fu">range</span>(y_small) <span class="sc">+</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">5</span>, <span class="dv">5</span>), <span class="at">tol =</span> <span class="fl">1e-12</span>)<span class="sc">$</span>root</span>
+<span id="cb14-17"><a href="chapter02.html#cb14-17" aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(hand, <span class="fu">file.path</span>(res_dir, <span class="st">&quot;hand_example.csv&quot;</span>), <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+</details>
+</div>
+<div id="从一维位置参数到分位回归" class="section level2 hasAnchor" number="2.8">
+<h2><span class="header-section-number">2.8</span> 从一维位置参数到分位回归<a href="chapter02.html#从一维位置参数到分位回归" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="样本目标与矩阵链式求导" class="section level3 hasAnchor" number="2.8.1">
+<h3><span class="header-section-number">2.8.1</span> 样本目标与矩阵链式求导<a href="chapter02.html#样本目标与矩阵链式求导" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="def-q-regression-risk" class="lecture-definition">
+<div class="definition-title">
+定义 2.12　线性分位回归与样本目标
+</div>
+<p>设第 <span class="math inline">\(i\)</span> 行设计向量为 <span class="math inline">\(\boldsymbol{x}_i^{\mathsf T}\)</span>，<span class="math inline">\(X\in\mathbb{R}^{n\times p}\)</span>， <span class="math inline">\(\boldsymbol{\beta}\in\mathbb{R}^p\)</span>，包含截距时第一列为 <span class="math inline">\(1\)</span>。 条件分位回归的线性模型写成 <span class="math inline">\(Q_{Y\mid\boldsymbol{x}}(\tau)=\boldsymbol{x}^{\mathsf T}\boldsymbol{\beta}_\tau\)</span>。 样本目标及其平滑版本为</p>
+<p><span id="eq-q-regression-objective" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+Q_n(\boldsymbol{\beta})=\frac1n\sum_{i=1}^n\rho_\tau(r_i),\qquad
+Q_{n,h}(\boldsymbol{\beta})=\frac1n\sum_{i=1}^n\ell_{\tau,h}(r_i),\qquad
+r_i=y_i-\boldsymbol{x}_i^{\mathsf T}\boldsymbol{\beta}.
+\tag{2.51}
+\]</span></p>
+</div>
+<p>残差微分为 <span class="math inline">\(\mathrm{d} r_i=-\boldsymbol{x}_i^{\mathsf T}\mathrm{d}\boldsymbol{\beta}\)</span>。 将一维导数乘链式法则，</p>
+<p><span id="eq-q-regression-differential" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\begin{aligned}
+\mathrm{d} Q_{n,h}
+&amp;=\frac1n\sum_i\{\tau-G(-r_i/h)\}(-\boldsymbol{x}_i^{\mathsf T}\mathrm{d}\boldsymbol{\beta})\\
+&amp;=\left[\frac1n\sum_i\boldsymbol{x}_i\{G(-r_i/h)-\tau\}\right]^{\mathsf T}\mathrm{d}\boldsymbol{\beta}.
+\end{aligned}
+\tag{2.52}
+\]</span></p>
+<p>故梯度可写成</p>
+<p><span id="eq-q-matrix-gradient" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+{\color{teal} \nabla Q_{n,h}(\boldsymbol{\beta})
+   =\frac1n X^{\mathsf T}\left\{G\left(\frac{X\boldsymbol{\beta}-\boldsymbol{y}}h\right)
+                       -\tau\boldsymbol{1}_n\right\}.}
+\tag{2.53}
+\]</span></p>
+<p>这里 <span class="math inline">\(G\)</span> 逐分量作用，<span class="math inline">\(\boldsymbol{1}_n\)</span> 是 <span class="math inline">\(n\)</span> 维全 <span class="math inline">\(1\)</span> 向量。 对第 <span class="math inline">\(i\)</span> 个 score 再求导：<span class="math inline">\((-r_i/h)\)</span> 关于 <span class="math inline">\(\boldsymbol{\beta}\)</span> 的梯度是 <span class="math inline">\(\boldsymbol{x}_i/h\)</span>，所以</p>
+<p><span id="eq-q-matrix-hessian" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+{\color{teal} \nabla^2 Q_{n,h}(\boldsymbol{\beta})
+=\frac1n\sum_i\frac{K(r_i/h)}h\boldsymbol{x}_i\boldsymbol{x}_i^{\mathsf T}
+=\frac1nX^{\mathsf T}W(\boldsymbol{\beta})X,\quad
+W_{ii}=\frac{K(r_i/h)}h.}
+\tag{2.54}
+\]</span></p>
+<p>高斯情形只需把 <span class="math inline">\(G,K\)</span> 换成 <span class="math inline">\(\Phi,\phi\)</span>。 对任意方向 <span class="math inline">\(\boldsymbol{a}\)</span>，</p>
+<p><span id="eq-q-hessian-psd" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\boldsymbol{a}^{\mathsf T}\nabla^2Q_{n,h}\boldsymbol{a}
+=\frac1n\sum_iW_{ii}(\boldsymbol{x}_i^{\mathsf T}\boldsymbol{a})^2\ge0,
+\tag{2.55}
+\]</span></p>
+<p>所以目标凸。 高斯核权重在数学上处处为正，若 <span class="math inline">\(X\)</span> 满列秩，Hessian 在每个有限参数点正定，目标严格凸。 但权重可以趋近于零，不能由此声称存在全局正的强凸常数。 满列秩和 <span class="math inline">\(0&lt;\tau&lt;1\)</span> 还保证目标随 <span class="math inline">\(\left\lVert \boldsymbol{\beta}\right\rVert\to\infty\)</span> 趋于无穷，故最优解存在且唯一。 若 <span class="math inline">\(X\)</span> 不满列秩，沿零空间参数可能不唯一，拟合值的可识别性须另行讨论。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="chapter02.html#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># eq:q-matrix-gradient [2.53], eq:q-matrix-hessian [2.54]：显式设计矩阵含截距。</span></span>
+<span id="cb15-2"><a href="chapter02.html#cb15-2" aria-hidden="true" tabindex="-1"></a>qr_objective <span class="ot">&lt;-</span> <span class="cf">function</span>(beta, X, y, tau, h) {</span>
+<span id="cb15-3"><a href="chapter02.html#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mean</span>(<span class="fu">ell</span>(y <span class="sc">-</span> <span class="fu">drop</span>(X <span class="sc">%*%</span> beta), tau, h))</span>
+<span id="cb15-4"><a href="chapter02.html#cb15-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb15-5"><a href="chapter02.html#cb15-5" aria-hidden="true" tabindex="-1"></a>qr_gradient <span class="ot">&lt;-</span> <span class="cf">function</span>(beta, X, y, tau, h) {</span>
+<span id="cb15-6"><a href="chapter02.html#cb15-6" aria-hidden="true" tabindex="-1"></a>  r <span class="ot">&lt;-</span> y <span class="sc">-</span> <span class="fu">drop</span>(X <span class="sc">%*%</span> beta)</span>
+<span id="cb15-7"><a href="chapter02.html#cb15-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop</span>(<span class="fu">crossprod</span>(X, <span class="fu">pnorm</span>(<span class="sc">-</span>r <span class="sc">/</span> h) <span class="sc">-</span> tau)) <span class="sc">/</span> <span class="fu">nrow</span>(X)</span>
+<span id="cb15-8"><a href="chapter02.html#cb15-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb15-9"><a href="chapter02.html#cb15-9" aria-hidden="true" tabindex="-1"></a>qr_hessian <span class="ot">&lt;-</span> <span class="cf">function</span>(beta, X, y, h) {</span>
+<span id="cb15-10"><a href="chapter02.html#cb15-10" aria-hidden="true" tabindex="-1"></a>  r <span class="ot">&lt;-</span> y <span class="sc">-</span> <span class="fu">drop</span>(X <span class="sc">%*%</span> beta)</span>
+<span id="cb15-11"><a href="chapter02.html#cb15-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">crossprod</span>(X, X <span class="sc">*</span> (<span class="fu">dnorm</span>(r <span class="sc">/</span> h) <span class="sc">/</span> h)) <span class="sc">/</span> <span class="fu">nrow</span>(X)</span>
+<span id="cb15-12"><a href="chapter02.html#cb15-12" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+</details>
+<p><code>crossprod(X, v)</code> 即 <span class="math inline">\(X^{\mathsf T}v\)</span>； <code>X * w</code> 用每个观测的权重乘设计矩阵的对应行，避免显式建立 <span class="math inline">\(n\times n\)</span> 对角阵。</p>
+</div>
+<div id="从-hessian-上界推导固定步长" class="section level3 hasAnchor" number="2.8.2">
+<h3><span class="header-section-number">2.8.2</span> 从 Hessian 上界推导固定步长<a href="chapter02.html#从-hessian-上界推导固定步长" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>对有界核，<span class="math inline">\(0\le W_{ii}\le K_{\max}/h\)</span>。对任意 <span class="math inline">\(\boldsymbol{a}\)</span>，</p>
+<p><span id="eq-q-curvature-bound" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\begin{aligned}
+\boldsymbol{a}^{\mathsf T}\nabla^2Q_{n,h}\boldsymbol{a}
+&amp;\le\frac{K_{\max}}h\boldsymbol{a}^{\mathsf T}\frac{X^{\mathsf T}X}n\boldsymbol{a}\\
+&amp;\le\underbrace{\frac{K_{\max}}h\lambda_{\max}\left(\frac{X^{\mathsf T}X}n\right)}_{L}
+               \left\lVert \boldsymbol{a}\right\rVert^2.
+\end{aligned}
+\tag{2.56}
+\]</span></p>
+<p>因此 <span class="math inline">\(\nabla Q_{n,h}\)</span> 在欧氏范数下为 <span class="math inline">\(L\)</span>-Lipschitz。 这里采用平均损失；若改为总和，<span class="math inline">\(L\)</span> 必须相应乘 <span class="math inline">\(n\)</span>。 高斯核 <span class="math inline">\(K_{\max}=\phi(0)=1/\sqrt{2\pi}\)</span>。 只要 <span class="math inline">\(L&gt;0\)</span>，选</p>
+<p><span id="eq-q-gd" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\alpha=\frac1L,\qquad
+\boldsymbol{\beta}^{(k+1)}=\boldsymbol{\beta}^{(k)}
+          -\alpha\nabla Q_{n,h}(\boldsymbol{\beta}^{(k)}).
+\tag{2.57}
+\]</span></p>
+<p>由光滑函数的下降引理，令 <span class="math inline">\(\boldsymbol{g}=\nabla Q_{n,h}(\boldsymbol{\beta})\)</span>，</p>
+<p><span id="eq-q-descent" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\begin{aligned}
+Q_{n,h}(\boldsymbol{\beta}-\alpha\boldsymbol{g})
+&amp;\le Q_{n,h}(\boldsymbol{\beta})-\alpha\left\lVert \boldsymbol{g}\right\rVert^2
+                 +\frac{L\alpha^2}{2}\left\lVert \boldsymbol{g}\right\rVert^2\\
+&amp;=Q_{n,h}(\boldsymbol{\beta})-\frac1{2L}\left\lVert \boldsymbol{g}\right\rVert^2.
+\end{aligned}
+\tag{2.58}
+\]</span></p>
+<p>所以该更新有理论下降保证。若最优解 <span class="math inline">\(\boldsymbol{\beta}_h^*\)</span> 存在，标准凸光滑分析还给出 <span class="math inline">\(Q_{n,h}(\boldsymbol{\beta}^{(k)})-Q_{n,h}(\boldsymbol{\beta}_h^*) \le L\left\lVert \boldsymbol{\beta}^{(0)}-\boldsymbol{\beta}_h^*\right\rVert^2/(2k)\)</span>（<span class="math inline">\(k\ge1\)</span>）。 这是优化误差界，和总体平滑偏差或抽样误差不同。 带宽缩小使 <span class="math inline">\(L\)</span> 增大、安全步长减小，故不能把”<span class="math inline">\(h\)</span> 越小近似越好”理解为”计算越容易”。 不同列的单位和尺度也会改变最大特征值；本例保留原变量尺度以便手工核对。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="chapter02.html#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># eq:q-gd [2.57]：alpha=1/L；没有外部 QR 优化包，没有隐藏线搜索。</span></span>
+<span id="cb16-2"><a href="chapter02.html#cb16-2" aria-hidden="true" tabindex="-1"></a>smooth_qr <span class="ot">&lt;-</span> <span class="cf">function</span>(X, y, tau, h, <span class="at">maxit =</span> <span class="dv">60000</span>, <span class="at">tol =</span> <span class="fl">1e-8</span>) {</span>
+<span id="cb16-3"><a href="chapter02.html#cb16-3" aria-hidden="true" tabindex="-1"></a>  lambda_max <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="fu">eigen</span>(<span class="fu">crossprod</span>(X) <span class="sc">/</span> <span class="fu">nrow</span>(X), <span class="at">symmetric =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb16-4"><a href="chapter02.html#cb16-4" aria-hidden="true" tabindex="-1"></a>                          <span class="at">only.values =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>values)</span>
+<span id="cb16-5"><a href="chapter02.html#cb16-5" aria-hidden="true" tabindex="-1"></a>  L <span class="ot">&lt;-</span> <span class="fu">dnorm</span>(<span class="dv">0</span>) <span class="sc">*</span> lambda_max <span class="sc">/</span> h</span>
+<span id="cb16-6"><a href="chapter02.html#cb16-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (L <span class="sc">&lt;=</span> <span class="dv">0</span>) <span class="fu">stop</span>(<span class="st">&quot;The design must have a nonzero column.&quot;</span>)</span>
+<span id="cb16-7"><a href="chapter02.html#cb16-7" aria-hidden="true" tabindex="-1"></a>  beta <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">0</span>, <span class="fu">ncol</span>(X))</span>
+<span id="cb16-8"><a href="chapter02.html#cb16-8" aria-hidden="true" tabindex="-1"></a>  path <span class="ot">&lt;-</span> <span class="fu">numeric</span>(maxit <span class="sc">+</span> <span class="dv">1</span>)</span>
+<span id="cb16-9"><a href="chapter02.html#cb16-9" aria-hidden="true" tabindex="-1"></a>  path[<span class="dv">1</span>] <span class="ot">&lt;-</span> <span class="fu">qr_objective</span>(beta, X, y, tau, h)</span>
+<span id="cb16-10"><a href="chapter02.html#cb16-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (iter <span class="cf">in</span> <span class="fu">seq_len</span>(maxit)) {</span>
+<span id="cb16-11"><a href="chapter02.html#cb16-11" aria-hidden="true" tabindex="-1"></a>    g <span class="ot">&lt;-</span> <span class="fu">qr_gradient</span>(beta, X, y, tau, h)</span>
+<span id="cb16-12"><a href="chapter02.html#cb16-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">sqrt</span>(<span class="fu">sum</span>(g<span class="sc">^</span><span class="dv">2</span>)) <span class="sc">&lt;=</span> tol) <span class="cf">break</span></span>
+<span id="cb16-13"><a href="chapter02.html#cb16-13" aria-hidden="true" tabindex="-1"></a>    beta <span class="ot">&lt;-</span> beta <span class="sc">-</span> g <span class="sc">/</span> L</span>
+<span id="cb16-14"><a href="chapter02.html#cb16-14" aria-hidden="true" tabindex="-1"></a>    path[iter <span class="sc">+</span> <span class="dv">1</span>] <span class="ot">&lt;-</span> <span class="fu">qr_objective</span>(beta, X, y, tau, h)</span>
+<span id="cb16-15"><a href="chapter02.html#cb16-15" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb16-16"><a href="chapter02.html#cb16-16" aria-hidden="true" tabindex="-1"></a>  used <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="fu">sqrt</span>(<span class="fu">sum</span>(g<span class="sc">^</span><span class="dv">2</span>)) <span class="sc">&lt;=</span> tol) iter <span class="sc">-</span> <span class="dv">1</span> <span class="cf">else</span> iter</span>
+<span id="cb16-17"><a href="chapter02.html#cb16-17" aria-hidden="true" tabindex="-1"></a>  final_g <span class="ot">&lt;-</span> <span class="fu">qr_gradient</span>(beta, X, y, tau, h)</span>
+<span id="cb16-18"><a href="chapter02.html#cb16-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">beta =</span> beta, <span class="at">L =</span> L, <span class="at">alpha =</span> <span class="dv">1</span> <span class="sc">/</span> L, <span class="at">iterations =</span> used,</span>
+<span id="cb16-19"><a href="chapter02.html#cb16-19" aria-hidden="true" tabindex="-1"></a>       <span class="at">converged =</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(final_g<span class="sc">^</span><span class="dv">2</span>)) <span class="sc">&lt;=</span> tol,</span>
+<span id="cb16-20"><a href="chapter02.html#cb16-20" aria-hidden="true" tabindex="-1"></a>       <span class="at">grad_norm =</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(final_g<span class="sc">^</span><span class="dv">2</span>)), <span class="at">path =</span> path[<span class="fu">seq_len</span>(used <span class="sc">+</span> <span class="dv">1</span>)])</span>
+<span id="cb16-21"><a href="chapter02.html#cb16-21" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+</details>
+<p>每次由同一个旧参数计算整个梯度，再同时更新全部系数。 终止标准为梯度范数不超过 <span class="math inline">\(10^{-8}\)</span>；脚本保留 <code>converged</code> 并作检查， 达到最大步数本身不算已收敛。极端残差下高斯权重可能数值下溢为零， 因此实际计算的正定性不能只靠符号上的严格正号判断。</p>
+</div>
+</div>
+<div id="原-note.r-的位置尺度教学例" class="section level2 hasAnchor" number="2.9">
+<h2><span class="header-section-number">2.9</span> 原 <code>note.R</code> 的位置尺度教学例<a href="chapter02.html#原-note.r-的位置尺度教学例" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="条件均值与条件分位函数的区别" class="section level3 hasAnchor" number="2.9.1">
+<h3><span class="header-section-number">2.9.1</span> 条件均值与条件分位函数的区别<a href="chapter02.html#条件均值与条件分位函数的区别" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>原代码生成 <span class="math inline">\(x_1=|N(0,1)|\)</span>、<span class="math inline">\(x_2\sim U(0,1)\)</span>、<span class="math inline">\(\epsilon\sim N(0,1)\)</span>，三者独立。 记 <span class="math inline">\(c=\Phi^{-1}(0.75)\)</span>，则响应可重写为</p>
+<p><span id="eq-q-location-scale" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+Y=1+x_1\epsilon+x_2(\epsilon-c)
+   =\underbrace{1-cx_2}_{m(\boldsymbol{x})}
+       +\underbrace{(x_1+x_2)}_{s(\boldsymbol{x})}\epsilon.
+\tag{2.59}
+\]</span></p>
+<p>因为 <span class="math inline">\(x_1,x_2\ge0\)</span> 且同时为零的概率为零，<span class="math inline">\(s(\boldsymbol{x})&gt;0\)</span> 几乎处处， 所以这是正尺度的位置尺度模型。 固定 <span class="math inline">\(\boldsymbol{x}\)</span> 后，<span class="math inline">\(Y\mid\boldsymbol{x}\sim N(m(\boldsymbol{x}),s(\boldsymbol{x})^2)\)</span>，从而</p>
+<p><span id="eq-q-conditional-mean" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\begin{aligned}
+\mathbb{E}(Y\mid\boldsymbol{x})&amp;=1-cx_2,
+\end{aligned}
+\tag{2.60}
+\]</span></p>
+<p><span id="eq-q-conditional-quantile" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+\begin{aligned}
+Q_{Y\mid\boldsymbol{x}}(\tau)
+&amp;=m(\boldsymbol{x})+s(\boldsymbol{x})\Phi^{-1}(\tau)\\
+&amp;=1+\Phi^{-1}(\tau)x_1+\{\Phi^{-1}(\tau)-c\}x_2.
+\end{aligned}
+\tag{2.61}
+\]</span></p>
+<p>正尺度使 <span class="math inline">\(\Pr\{m+s\epsilon\le m+sz_\tau\mid\boldsymbol{x}\}=\Phi(z_\tau)=\tau\)</span>。 若尺度为负，不等号反向，便不能不加区分地沿用该推导。 若恰 <span class="math inline">\(s=0\)</span>，条件分布退化于 <span class="math inline">\(m\)</span>，其全部内部分位点仍为 <span class="math inline">\(m\)</span>。</p>
+<p>均值回归系数为 <span class="math inline">\((1,0,-c)\)</span>；中位回归在本正态对称例中与均值相同； <span class="math inline">\(0.75\)</span> 分位回归系数为 <span class="math inline">\((1,c,0)\)</span>。 在 <span class="math inline">\(0.75\)</span> 分位处 <span class="math inline">\(x_2\)</span> 系数为零，不代表 <span class="math inline">\(x_2\)</span> 与整个条件分布无关： 它同时改变位置和尺度，只是在这一水平恰好抵消。 原 <code>note.R</code> 还用 <span class="math inline">\(\tau=0.1\)</span>，相应的真实系数为 <span class="math inline">\((1,-1.28155157,-1.95604132)\)</span>。</p>
+</div>
+<div id="平滑后的条件分位点一般不再线性" class="section level3 hasAnchor" number="2.9.2">
+<h3><span class="header-section-number">2.9.2</span> 平滑后的条件分位点一般不再线性<a href="chapter02.html#平滑后的条件分位点一般不再线性" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>给定 <span class="math inline">\(\boldsymbol{x}\)</span>，加上独立标准正态噪声 <span class="math inline">\(hZ\)</span> 后，</p>
+<p><span id="eq-q-conditional-smoothed" class="equation-anchor"></span></p>
+<p><span class="math display">\[
+Q_{Y+hZ\mid\boldsymbol{x}}(\tau)
+=m(\boldsymbol{x})+\sqrt{s(\boldsymbol{x})^2+h^2}\,\Phi^{-1}(\tau).
+\tag{2.62}
+\]</span></p>
+<p>这一般不是 <span class="math inline">\(\boldsymbol{x}\)</span> 的线性函数。因此即使未平滑的线性分位模型正确， 固定正带宽的总体线性平滑拟合也不必具有原来的系数。 对固定 <span class="math inline">\(s&gt;0\)</span>，分位偏差首项为 <span class="math inline">\(h^2 z_\tau/(2s)\)</span>； 但本设计允许 <span class="math inline">\(s\)</span> 任意接近零，不能据此声称该条件展开对所有协变量一致， 也不能跳过积分条件就给总体回归系数作相同阶数保证。</p>
+</div>
+<div id="小样本基础-r-拟合和实际输出" class="section level3 hasAnchor" number="2.9.3">
+<h3><span class="header-section-number">2.9.3</span> 小样本基础 R 拟合和实际输出<a href="chapter02.html#小样本基础-r-拟合和实际输出" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>原脚本取 <span class="math inline">\(n=50000\)</span>，调用 <code>conquer.cv.reg</code>，还尝试了 带 SCAD 惩罚的 <code>cv.ncvreg</code>。后者的高斯均值回归目标与分位损失不同， 不能当成平滑分位算法的同目标核验。 本章保留它的数据机制，缩小为 <span class="math inline">\(n=600\)</span>，固定种子 <code>20261210</code>， 取 <span class="math inline">\(\tau=0.75,h=0.15\)</span>；算法用前节自写梯度下降，不依赖这些扩展包。 另用基础 R 的 <code>optim</code> 对<em>同一个平滑目标</em>作数值对照，它不参与自写更新。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="chapter02.html#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># eq:q-location-scale [2.59]：保留原 note.R 的数据机制，仅缩小 n；使用自写算法。</span></span>
+<span id="cb17-2"><a href="chapter02.html#cb17-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">600</span></span>
+<span id="cb17-3"><a href="chapter02.html#cb17-3" aria-hidden="true" tabindex="-1"></a>x1 <span class="ot">&lt;-</span> <span class="fu">abs</span>(<span class="fu">rnorm</span>(n))</span>
+<span id="cb17-4"><a href="chapter02.html#cb17-4" aria-hidden="true" tabindex="-1"></a>x2 <span class="ot">&lt;-</span> <span class="fu">runif</span>(n)</span>
+<span id="cb17-5"><a href="chapter02.html#cb17-5" aria-hidden="true" tabindex="-1"></a>eps <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n)</span>
+<span id="cb17-6"><a href="chapter02.html#cb17-6" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">+</span> x1 <span class="sc">*</span> eps <span class="sc">+</span> x2 <span class="sc">*</span> (eps <span class="sc">-</span> <span class="fu">qnorm</span>(<span class="fl">0.75</span>))</span>
+<span id="cb17-7"><a href="chapter02.html#cb17-7" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="at">intercept =</span> <span class="dv">1</span>, <span class="at">x1 =</span> x1, <span class="at">x2 =</span> x2)</span>
+<span id="cb17-8"><a href="chapter02.html#cb17-8" aria-hidden="true" tabindex="-1"></a>tau_fit <span class="ot">&lt;-</span> <span class="fl">0.75</span></span>
+<span id="cb17-9"><a href="chapter02.html#cb17-9" aria-hidden="true" tabindex="-1"></a>h_fit <span class="ot">&lt;-</span> <span class="fl">0.15</span></span>
+<span id="cb17-10"><a href="chapter02.html#cb17-10" aria-hidden="true" tabindex="-1"></a>truth <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="fu">qnorm</span>(tau_fit), <span class="fu">qnorm</span>(tau_fit) <span class="sc">-</span> <span class="fu">qnorm</span>(<span class="fl">0.75</span>))</span>
+<span id="cb17-11"><a href="chapter02.html#cb17-11" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">smooth_qr</span>(X, y, tau_fit, h_fit)</span>
+<span id="cb17-12"><a href="chapter02.html#cb17-12" aria-hidden="true" tabindex="-1"></a><span class="co"># optim 只作同目标数值基准，自写拟合不调用它。</span></span>
+<span id="cb17-13"><a href="chapter02.html#cb17-13" aria-hidden="true" tabindex="-1"></a>benchmark <span class="ot">&lt;-</span> <span class="fu">optim</span>(<span class="fu">rep</span>(<span class="dv">0</span>, <span class="fu">ncol</span>(X)), qr_objective, qr_gradient,</span>
+<span id="cb17-14"><a href="chapter02.html#cb17-14" aria-hidden="true" tabindex="-1"></a>                   <span class="at">X =</span> X, <span class="at">y =</span> y, <span class="at">tau =</span> tau_fit, <span class="at">h =</span> h_fit,</span>
+<span id="cb17-15"><a href="chapter02.html#cb17-15" aria-hidden="true" tabindex="-1"></a>                   <span class="at">method =</span> <span class="st">&quot;BFGS&quot;</span>, <span class="at">control =</span> <span class="fu">list</span>(<span class="at">reltol =</span> <span class="fl">1e-15</span>, <span class="at">maxit =</span> <span class="dv">1000</span>))</span>
+<span id="cb17-16"><a href="chapter02.html#cb17-16" aria-hidden="true" tabindex="-1"></a>coefficients <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">term =</span> <span class="fu">colnames</span>(X), <span class="at">population_unsmoothed =</span> truth,</span>
+<span id="cb17-17"><a href="chapter02.html#cb17-17" aria-hidden="true" tabindex="-1"></a>                           <span class="at">hand_GD =</span> fit<span class="sc">$</span>beta, <span class="at">same_objective_BFGS =</span> benchmark<span class="sc">$</span>par)</span>
+<span id="cb17-18"><a href="chapter02.html#cb17-18" aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(coefficients, <span class="fu">file.path</span>(res_dir, <span class="st">&quot;qr_coefficients.csv&quot;</span>), <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+</details>
+<p>本次运行的全局上界 <span class="math inline">\(L=5.3515394\)</span>，步长 <span class="math inline">\(\alpha=0.18686212\)</span>， 3696 次更新后梯度范数为 <span class="math inline">\(9.97495\times10^{-9}\)</span>，平均损失由 <span class="math inline">\(0.82917553\)</span> 降到 <span class="math inline">\(0.40118245\)</span>。结果为</p>
+<div class="center">
+<table>
+<thead>
+<tr class="header">
+<th align="left">项</th>
+<th align="center">未平滑总体系数</th>
+<th align="center">自写平滑 GD</th>
+<th align="center">同目标 BFGS</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">截距</td>
+<td align="center">1.00000000</td>
+<td align="center">1.00471290</td>
+<td align="center">1.00471329</td>
+</tr>
+<tr class="even">
+<td align="left"><span class="math inline">\(x_1\)</span></td>
+<td align="center">0.67448975</td>
+<td align="center">0.73954475</td>
+<td align="center">0.73954481</td>
+</tr>
+<tr class="odd">
+<td align="left"><span class="math inline">\(x_2\)</span></td>
+<td align="center">0.00000000</td>
+<td align="center"><span class="math inline">\(-0.01403674\)</span></td>
+<td align="center"><span class="math inline">\(-0.01403776\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>两种优化方法均从零向量开始。最大系数差约 <span class="math inline">\(1.02\times10^{-6}\)</span>，目标值绝对差约 <span class="math inline">\(8.33\times10^{-16}\)</span>。 它们与未平滑总体真值的差异同时包含抽样误差和平滑目标改变，不能全部解释为算法没收敛。 计算机上的极小正增量（本次约 <span class="math inline">\(5.6\times10^{-17}\)</span>）属于浮点舍入，不是可见的目标上升。</p>
+<figure id="fig-q-descent" class="lecture-figure">
+<img src="figures/fig-q-descent.png" alt="图 2.8">
+<figcaption>
+图 2.8：自写梯度下降的实际平均平滑损失轨迹。固定步长使用式 <a class="source-ref" href="chapter02.html#eq-q-curvature-bound">(2.56)</a>
+的全局上界；图中 <span class="math inline">\(h\)</span>
+固定，展示优化收敛而非带宽趋零的统计结论。
+</figcaption>
+</figure>
+</div>
+</div>
+<div id="独立复现与逐式核验" class="section level2 hasAnchor" number="2.10">
+<h2><span class="header-section-number">2.10</span> 独立复现与逐式核验<a href="chapter02.html#独立复现与逐式核验" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>从项目根目录运行：</p>
+<blockquote>
+<p>Rscript lecture/R/chapter02.R</p>
+</blockquote>
+<p>或进入 <code>lecture/</code> 后运行：</p>
+<blockquote>
+<p>Rscript R/chapter02.R</p>
+</blockquote>
+<p>脚本只调用基础 R，不读取第一章函数。 图形保存在本章的 ； 数值核验保存在 。 正文摘录直接来自同一个脚本，不维护第二份算法代码。</p>
+<p>数值核验分三层。第一层把式 <a class="source-ref" href="chapter02.html#eq-q-convolution">(2.26)</a> 在折点处分为两个积分， 与高斯闭式比较；最大误差约 <span class="math inline">\(2.22\times10^{-16}\)</span>。 中心差分分别检验损失的一、二阶导数，误差约 <span class="math inline">\(2.64\times10^{-11}\)</span> 和 <span class="math inline">\(1.02\times10^{-10}\)</span>。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="chapter02.html#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># eq:q-convolution [2.26]：数值积分检验闭式；非算法循环中逐次积分。</span></span>
+<span id="cb18-2"><a href="chapter02.html#cb18-2" aria-hidden="true" tabindex="-1"></a>u_test <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">2</span>, <span class="sc">-</span><span class="fl">0.4</span>, <span class="dv">0</span>, <span class="fl">0.7</span>, <span class="dv">2</span>)</span>
+<span id="cb18-3"><a href="chapter02.html#cb18-3" aria-hidden="true" tabindex="-1"></a>tau_test <span class="ot">&lt;-</span> <span class="fl">0.75</span></span>
+<span id="cb18-4"><a href="chapter02.html#cb18-4" aria-hidden="true" tabindex="-1"></a>h_test <span class="ot">&lt;-</span> <span class="fl">0.4</span></span>
+<span id="cb18-5"><a href="chapter02.html#cb18-5" aria-hidden="true" tabindex="-1"></a>by_integral <span class="ot">&lt;-</span> <span class="fu">vapply</span>(u_test, <span class="cf">function</span>(u) {</span>
+<span id="cb18-6"><a href="chapter02.html#cb18-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">integrate</span>(<span class="cf">function</span>(z) <span class="fu">rho</span>(u <span class="sc">+</span> h_test <span class="sc">*</span> z, tau_test) <span class="sc">*</span> <span class="fu">dnorm</span>(z),</span>
+<span id="cb18-7"><a href="chapter02.html#cb18-7" aria-hidden="true" tabindex="-1"></a>            <span class="sc">-</span><span class="cn">Inf</span>, <span class="sc">-</span>u <span class="sc">/</span> h_test, <span class="at">rel.tol =</span> <span class="fl">1e-10</span>)<span class="sc">$</span>value <span class="sc">+</span></span>
+<span id="cb18-8"><a href="chapter02.html#cb18-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">integrate</span>(<span class="cf">function</span>(z) <span class="fu">rho</span>(u <span class="sc">+</span> h_test <span class="sc">*</span> z, tau_test) <span class="sc">*</span> <span class="fu">dnorm</span>(z),</span>
+<span id="cb18-9"><a href="chapter02.html#cb18-9" aria-hidden="true" tabindex="-1"></a>              <span class="sc">-</span>u <span class="sc">/</span> h_test, <span class="cn">Inf</span>, <span class="at">rel.tol =</span> <span class="fl">1e-10</span>)<span class="sc">$</span>value</span>
+<span id="cb18-10"><a href="chapter02.html#cb18-10" aria-hidden="true" tabindex="-1"></a>}, <span class="fu">numeric</span>(<span class="dv">1</span>))</span>
+<span id="cb18-11"><a href="chapter02.html#cb18-11" aria-hidden="true" tabindex="-1"></a>closed_error <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="fu">abs</span>(by_integral <span class="sc">-</span> <span class="fu">ell</span>(u_test, tau_test, h_test)))</span>
+<span id="cb18-12"><a href="chapter02.html#cb18-12" aria-hidden="true" tabindex="-1"></a>delta <span class="ot">&lt;-</span> <span class="fl">1e-5</span></span>
+<span id="cb18-13"><a href="chapter02.html#cb18-13" aria-hidden="true" tabindex="-1"></a>first_fd <span class="ot">&lt;-</span> (<span class="fu">ell</span>(u_test <span class="sc">+</span> delta, tau_test, h_test) <span class="sc">-</span></span>
+<span id="cb18-14"><a href="chapter02.html#cb18-14" aria-hidden="true" tabindex="-1"></a>               <span class="fu">ell</span>(u_test <span class="sc">-</span> delta, tau_test, h_test)) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> delta)</span>
+<span id="cb18-15"><a href="chapter02.html#cb18-15" aria-hidden="true" tabindex="-1"></a>second_fd <span class="ot">&lt;-</span> (<span class="fu">ell_prime</span>(u_test <span class="sc">+</span> delta, tau_test, h_test) <span class="sc">-</span></span>
+<span id="cb18-16"><a href="chapter02.html#cb18-16" aria-hidden="true" tabindex="-1"></a>                <span class="fu">ell_prime</span>(u_test <span class="sc">-</span> delta, tau_test, h_test)) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> delta)</span>
+<span id="cb18-17"><a href="chapter02.html#cb18-17" aria-hidden="true" tabindex="-1"></a>first_error <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="fu">abs</span>(first_fd <span class="sc">-</span> <span class="fu">ell_prime</span>(u_test, tau_test, h_test)))</span>
+<span id="cb18-18"><a href="chapter02.html#cb18-18" aria-hidden="true" tabindex="-1"></a>second_error <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="fu">abs</span>(second_fd <span class="sc">-</span> <span class="fu">ell_second</span>(u_test, h_test)))</span></code></pre></div>
+</details>
+<p>第二层在非最优参数 <span class="math inline">\((0.6,0.2,-0.3)\)</span> 逐坐标中心差分，核验完整矩阵梯度和 Hessian， 防止截距、<span class="math inline">\(1/n\)</span> 或残差符号写反。最大误差分别约 <span class="math inline">\(1.34\times10^{-11}\)</span>、 <span class="math inline">\(7.23\times10^{-11}\)</span>。同时检查 Hessian 半正定及不超过全局上界。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="chapter02.html#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 矩阵梯度及 Hessian 的中心差分检验，使用非最优点避免偶然抵消。</span></span>
+<span id="cb19-2"><a href="chapter02.html#cb19-2" aria-hidden="true" tabindex="-1"></a>beta_test <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.6</span>, <span class="fl">0.2</span>, <span class="sc">-</span><span class="fl">0.3</span>)</span>
+<span id="cb19-3"><a href="chapter02.html#cb19-3" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">ncol</span>(X)</span>
+<span id="cb19-4"><a href="chapter02.html#cb19-4" aria-hidden="true" tabindex="-1"></a>g_fd <span class="ot">&lt;-</span> <span class="fu">numeric</span>(p)</span>
+<span id="cb19-5"><a href="chapter02.html#cb19-5" aria-hidden="true" tabindex="-1"></a>H_fd <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, p, p)</span>
+<span id="cb19-6"><a href="chapter02.html#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (j <span class="cf">in</span> <span class="fu">seq_len</span>(p)) {</span>
+<span id="cb19-7"><a href="chapter02.html#cb19-7" aria-hidden="true" tabindex="-1"></a>  step <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">0</span>, p)</span>
+<span id="cb19-8"><a href="chapter02.html#cb19-8" aria-hidden="true" tabindex="-1"></a>  step[j] <span class="ot">&lt;-</span> delta</span>
+<span id="cb19-9"><a href="chapter02.html#cb19-9" aria-hidden="true" tabindex="-1"></a>  g_fd[j] <span class="ot">&lt;-</span> (<span class="fu">qr_objective</span>(beta_test <span class="sc">+</span> step, X, y, tau_fit, h_fit) <span class="sc">-</span></span>
+<span id="cb19-10"><a href="chapter02.html#cb19-10" aria-hidden="true" tabindex="-1"></a>                <span class="fu">qr_objective</span>(beta_test <span class="sc">-</span> step, X, y, tau_fit, h_fit)) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> delta)</span>
+<span id="cb19-11"><a href="chapter02.html#cb19-11" aria-hidden="true" tabindex="-1"></a>  H_fd[, j] <span class="ot">&lt;-</span> (<span class="fu">qr_gradient</span>(beta_test <span class="sc">+</span> step, X, y, tau_fit, h_fit) <span class="sc">-</span></span>
+<span id="cb19-12"><a href="chapter02.html#cb19-12" aria-hidden="true" tabindex="-1"></a>                  <span class="fu">qr_gradient</span>(beta_test <span class="sc">-</span> step, X, y, tau_fit, h_fit)) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> delta)</span>
+<span id="cb19-13"><a href="chapter02.html#cb19-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb19-14"><a href="chapter02.html#cb19-14" aria-hidden="true" tabindex="-1"></a>gradient_error <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="fu">abs</span>(g_fd <span class="sc">-</span> <span class="fu">qr_gradient</span>(beta_test, X, y, tau_fit, h_fit)))</span>
+<span id="cb19-15"><a href="chapter02.html#cb19-15" aria-hidden="true" tabindex="-1"></a>hessian_error <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="fu">abs</span>(H_fd <span class="sc">-</span> <span class="fu">qr_hessian</span>(beta_test, X, y, h_fit)))</span>
+<span id="cb19-16"><a href="chapter02.html#cb19-16" aria-hidden="true" tabindex="-1"></a>H <span class="ot">&lt;-</span> <span class="fu">qr_hessian</span>(beta_test, X, y, h_fit)</span>
+<span id="cb19-17"><a href="chapter02.html#cb19-17" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(closed_error <span class="sc">&lt;</span> <span class="fl">1e-7</span>, first_error <span class="sc">&lt;</span> <span class="fl">1e-7</span>, second_error <span class="sc">&lt;</span> <span class="fl">1e-7</span>,</span>
+<span id="cb19-18"><a href="chapter02.html#cb19-18" aria-hidden="true" tabindex="-1"></a>          gradient_error <span class="sc">&lt;</span> <span class="fl">1e-7</span>, hessian_error <span class="sc">&lt;</span> <span class="fl">1e-7</span>,</span>
+<span id="cb19-19"><a href="chapter02.html#cb19-19" aria-hidden="true" tabindex="-1"></a>          pop_integral_error <span class="sc">&lt;</span> <span class="fl">1e-9</span>, fit<span class="sc">$</span>converged,</span>
+<span id="cb19-20"><a href="chapter02.html#cb19-20" aria-hidden="true" tabindex="-1"></a>          <span class="fu">max</span>(<span class="fu">diff</span>(fit<span class="sc">$</span>path)) <span class="sc">&lt;</span> <span class="fl">1e-10</span>,</span>
+<span id="cb19-21"><a href="chapter02.html#cb19-21" aria-hidden="true" tabindex="-1"></a>          <span class="fu">min</span>(<span class="fu">eigen</span>(H, <span class="at">symmetric =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>values) <span class="sc">&gt;</span> <span class="sc">-</span><span class="fl">1e-12</span>,</span>
+<span id="cb19-22"><a href="chapter02.html#cb19-22" aria-hidden="true" tabindex="-1"></a>          <span class="fu">max</span>(<span class="fu">eigen</span>(H, <span class="at">symmetric =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>values) <span class="sc">&lt;=</span> fit<span class="sc">$</span>L <span class="sc">+</span> <span class="fl">1e-12</span>,</span>
+<span id="cb19-23"><a href="chapter02.html#cb19-23" aria-hidden="true" tabindex="-1"></a>          <span class="fu">abs</span>(<span class="fu">tail</span>(fit<span class="sc">$</span>path, <span class="dv">1</span>) <span class="sc">-</span> benchmark<span class="sc">$</span>value) <span class="sc">&lt;</span> <span class="fl">1e-8</span>, benchmark<span class="sc">$</span>convergence <span class="sc">==</span> <span class="dv">0</span>)</span></code></pre></div>
+</details>
+<p>第三层用正态总体精确卷积检验带符号的 <span class="math inline">\(h^2\)</span> 系数，并检查 式 <a class="source-ref" href="chapter02.html#eq-q-score-bound">(2.40)</a> 的非渐近界。结果文件均位于本章结果目录：</p>
+<div class="center">
+<table>
+<thead>
+<tr class="header">
+<th align="left">文件</th>
+<th align="left">内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">数值误差与优化诊断</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">未平滑风险的计数与左右导数</td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">逐观测损失与左右斜率贡献</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">两个分位水平的最小集端点</td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">原子分布的单侧导数核验</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">正文计数结果表</td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">四行平滑手算例</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">总体带符号偏差</td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">回归系数对照</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">完整输出与 R 会话</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>这组检查验证公式与实现的一致性，不把单次模拟包装为一般统计定理。</p>
+</div>
+<div id="来源对应与阅读检查" class="section level2 hasAnchor" number="2.11">
+<h2><span class="header-section-number">2.11</span> 来源对应与阅读检查<a href="chapter02.html#来源对应与阅读检查" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>原 <code>smoothed quantile loss.tex</code> 第一节的风险分段积分与 <span class="math inline">\(R&#39;(\theta)=F(\theta)-\tau\)</span>，对应本章式 <a class="source-ref" href="chapter02.html#eq-q-risk-split">(2.5)</a>–<a class="source-ref" href="chapter02.html#eq-q-risk-derivative">(2.6)</a>； 第二节的核卷积、指标代换和损失分解，对应式 <a class="source-ref" href="chapter02.html#eq-q-convolution">(2.26)</a>、 <a class="source-ref" href="chapter02.html#eq-q-indicator">(2.27)</a>、<a class="source-ref" href="chapter02.html#eq-q-loss-split">(2.28)</a>；原稿的一阶导数与总体交换积分， 对应式 <a class="source-ref" href="chapter02.html#eq-q-derivatives">(2.30)</a>、<a class="source-ref" href="chapter02.html#eq-q-pop-score">(2.35)</a>。 原 PDF 的 <span class="math inline">\(h^2\)</span> 讨论由式 <a class="source-ref" href="chapter02.html#eq-q-taylor-bound">(2.39)</a>–<a class="source-ref" href="chapter02.html#eq-q-quantile-derivative">(2.46)</a> 给出修订后的条件、余项、系数和符号。原 <code>smooth.pdf</code> 原样引用于图 <a class="source-ref" href="chapter02.html#fig-q-original">2.4</a>， 原 <code>note.R</code> 的正态绝对值、均匀协变量和响应机制见式 <a class="source-ref" href="chapter02.html#eq-q-location-scale">(2.59)</a>。 来源文件只读；本章的展开证明、反例和自写算法为教学补充。</p>
+<p>读完本章，应能不借助优化软件完成三项计算：从左右导数说明带原子分布的分位条件； 从 <span class="math inline">\(v=u+hs\)</span> 的代换推到高斯闭式并解释边界项为何消失；从单观测链式法则推到 <span class="math inline">\(X^{\mathsf T}WX/n\)</span>，据此算出安全步长。 还应能区分四种量：损失一致误差 <span class="math inline">\(O(h)\)</span>，满足条件的总体 score 误差 <span class="math inline">\(O(h^2)\)</span>， 满足正密度条件的总体 root 偏差 <span class="math inline">\(O(h^2)\)</span>，以及独立的有限样本优化误差。</p>
+
+</div>
+</div>
+
+
+
+            </section>
+
+          </div>
+        </div>
+      </div>
+<a href="chapter01.html" class="navigation navigation-prev " aria-label="Previous page"><i class="fa fa-angle-left"></i></a>
+<a href="chapter03.html" class="navigation navigation-next " aria-label="Next page"><i class="fa fa-angle-right"></i></a>
+    </div>
+  </div>
+<script src="libs/gitbook-2.6.7/js/app.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/clipboard.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-search.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-sharing.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-fontsettings.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-bookdown.js"></script>
+<script src="libs/gitbook-2.6.7/js/jquery.highlight.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-clipboard.js"></script>
+<script>
+gitbook.require(["gitbook"], function(gitbook) {
+gitbook.start({
+  "sharing": null,
+  "fontsettings": {
+    "theme": "white",
+    "family": "sans",
+    "size": 2
+  },
+  "edit": {
+    "link": null,
+    "text": null
+  },
+  "history": {
+    "link": null,
+    "text": null
+  },
+  "view": {
+    "link": null,
+    "text": null
+  },
+  "download": null,
+  "search": {
+    "engine": "fuse",
+    "options": null
+  },
+  "toc": {
+    "collapse": "section"
+  },
+  "toolbar": {
+    "position": "fixed"
+  }
+});
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    var src = "mathjax/tex-chtml.js";
+    if (src === "" || src === "true") src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/latest.js?config=TeX-MML-AM_CHTML";
+    if (location.protocol !== "file:")
+      if (/^https?:/.test(src))
+        src = src.replace(/^https?:/, '');
+    script.src = src;
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+<script src="iteration-demo.js"></script>
+</body>
+
+</html>
