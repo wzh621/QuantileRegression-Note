@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xml:lang="zh-CN">
+<head>
+
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>分位回归讲义</title>
+  <meta name="description" content="分位回归讲义" />
+  <meta name="generator" content="bookdown 0.47 and GitBook 2.6.7" />
+
+  <meta property="og:title" content="分位回归讲义" />
+  <meta property="og:type" content="book" />
+  
+  
+  
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="分位回归讲义" />
+  
+  
+  
+
+<meta name="author" content="Zhihao Wang" />
+
+
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  
+  
+
+<link rel="next" href="chapter01.html"/>
+<script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<script src="vendor/fuse.min.js"></script>
+<link href="libs/gitbook-2.6.7/css/style.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-table.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-bookdown.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-highlight.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-search.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-fontsettings.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-clipboard.css" rel="stylesheet" />
+
+
+
+
+
+
+
+
+<link href="libs/codefolding-lua-1.1/codefolding-lua.css" rel="stylesheet" />
+<link href="libs/anchor-sections-1.1.0/anchor-sections.css" rel="stylesheet" />
+<link href="libs/anchor-sections-1.1.0/anchor-sections-hash.css" rel="stylesheet" />
+<script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
+<script>
+window.MathJax = {
+  loader: {load: ['[tex]/boldsymbol']},
+  tex: {
+    packages: {'[+]': ['ams', 'boldsymbol']},
+    inlineMath: [['\\(', '\\)']],
+    displayMath: [['\\[', '\\]']],
+    tags: 'ams',
+    tagSide: 'right'
+  },
+  chtml: {
+    fontURL: 'mathjax/output/chtml/fonts/woff-v2',
+    matchFontHeight: false,
+    displayAlign: 'center'
+  },
+  options: {skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']}
+};
+</script>
+
+
+<style type="text/css">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #c4a000; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #000000; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #000000; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #000000; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+
+<style type="text/css">
+  
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+</style>
+
+<link rel="stylesheet" href="styles.css" type="text/css" />
+</head>
+
+<body>
+
+
+
+  <div class="book without-animation with-summary font-size-2 font-family-1" data-basepath=".">
+
+    <div class="book-summary">
+      <nav role="navigation">
+
+<ul class="summary">
+<li class="course-brand"><a href="./">分位回归讲义</a></li>
+
+<li class="divider"></li>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html"><i class="fa fa-check"></i>阅读说明</a></li>
+<li class="chapter" data-level="1" data-path="chapter01.html"><a href="chapter01.html"><i class="fa fa-check"></i><b>1</b> 均值回归与梯度下降算法</a>
+<ul>
+<li class="chapter" data-level="1.1" data-path="chapter01.html"><a href="chapter01.html#风险函数用平均损失评价一个预测"><i class="fa fa-check"></i><b>1.1</b> 风险函数：用平均损失评价一个预测</a>
+<ul>
+<li class="chapter" data-level="1.1.1" data-path="chapter01.html"><a href="chapter01.html#损失总体风险与经验风险"><i class="fa fa-check"></i><b>1.1.1</b> 损失、总体风险与经验风险</a></li>
+<li class="chapter" data-level="1.1.2" data-path="chapter01.html"><a href="chapter01.html#条件均值与样本均值"><i class="fa fa-check"></i><b>1.1.2</b> 条件均值与样本均值</a></li>
+</ul></li>
+<li class="chapter" data-level="1.2" data-path="chapter01.html"><a href="chapter01.html#预备知识与二次上界"><i class="fa fa-check"></i><b>1.2</b> 预备知识与二次上界</a>
+<ul>
+<li class="chapter" data-level="1.2.1" data-path="chapter01.html"><a href="chapter01.html#多元函数的梯度hessian-与二阶-taylor-展开"><i class="fa fa-check"></i><b>1.2.1</b> 多元函数的梯度、Hessian 与二阶 Taylor 展开</a></li>
+<li class="chapter" data-level="1.2.2" data-path="chapter01.html"><a href="chapter01.html#二次型在单位球面上的最大值"><i class="fa fa-check"></i><b>1.2.2</b> 二次型在单位球面上的最大值</a></li>
+<li class="chapter" data-level="1.2.3" data-path="chapter01.html"><a href="chapter01.html#从二阶-taylor-展开推导-newtonraphson-迭代"><i class="fa fa-check"></i><b>1.2.3</b> 从二阶 Taylor 展开推导 Newton–Raphson 迭代</a></li>
+<li class="chapter" data-level="1.2.4" data-path="chapter01.html"><a href="chapter01.html#l-smooth梯度的-lipschitz-连续性"><i class="fa fa-check"></i><b>1.2.4</b> L-smooth：梯度的 Lipschitz 连续性</a></li>
+<li class="chapter" data-level="1.2.5" data-path="chapter01.html"><a href="chapter01.html#用-l-构造二次上界并得到梯度下降"><i class="fa fa-check"></i><b>1.2.5</b> 用 <span class="math inline">\(L\)</span> 构造二次上界并得到梯度下降</a></li>
+<li class="chapter" data-level="1.2.6" data-path="chapter01.html"><a href="chapter01.html#平方损失的精确上界与手算更新"><i class="fa fa-check"></i><b>1.2.6</b> 平方损失的精确上界与手算更新</a></li>
+<li class="chapter" data-level="1.2.7" data-path="chapter01.html"><a href="chapter01.html#步长与停止条件"><i class="fa fa-check"></i><b>1.2.7</b> 步长与停止条件</a></li>
+</ul></li>
+<li class="chapter" data-level="1.3" data-path="chapter01.html"><a href="chapter01.html#平方损失下的线性模型与梯度下降"><i class="fa fa-check"></i><b>1.3</b> 平方损失下的线性模型与梯度下降</a>
+<ul>
+<li class="chapter" data-level="1.3.1" data-path="chapter01.html"><a href="chapter01.html#线性模型与平方损失"><i class="fa fa-check"></i><b>1.3.1</b> 线性模型与平方损失</a></li>
+<li class="chapter" data-level="1.3.2" data-path="chapter01.html"><a href="chapter01.html#给定学习率的梯度下降"><i class="fa fa-check"></i><b>1.3.2</b> 给定学习率的梯度下降</a></li>
+<li class="chapter" data-level="1.3.3" data-path="chapter01.html"><a href="chapter01.html#小学习率下的多步迭代演示"><i class="fa fa-check"></i><b>1.3.3</b> 小学习率下的多步迭代演示</a></li>
+<li class="chapter" data-level="1.3.4" data-path="chapter01.html"><a href="chapter01.html#利用最大特征值选择步长"><i class="fa fa-check"></i><b>1.3.4</b> 利用最大特征值选择步长</a></li>
+<li class="chapter" data-level="1.3.5" data-path="chapter01.html"><a href="chapter01.html#最大特征值步长的代码与结果"><i class="fa fa-check"></i><b>1.3.5</b> 最大特征值步长的代码与结果</a></li>
+</ul></li>
+<li class="chapter" data-level="1.4" data-path="chapter01.html"><a href="chapter01.html#基于正态似然的梯度下降"><i class="fa fa-check"></i><b>1.4</b> 基于正态似然的梯度下降</a>
+<ul>
+<li class="chapter" data-level="1.4.1" data-path="chapter01.html"><a href="chapter01.html#从密度到平均负对数似然"><i class="fa fa-check"></i><b>1.4.1</b> 从密度到平均负对数似然</a></li>
+<li class="chapter" data-level="1.4.2" data-path="chapter01.html"><a href="chapter01.html#系数更新直接复用最小二乘算法"><i class="fa fa-check"></i><b>1.4.2</b> 系数更新：直接复用最小二乘算法</a></li>
+<li class="chapter" data-level="1.4.3" data-path="chapter01.html"><a href="chapter01.html#拟合后解析估计方差"><i class="fa fa-check"></i><b>1.4.3</b> 拟合后解析估计方差</a></li>
+</ul></li>
+<li class="chapter" data-level="1.5" data-path="chapter01.html"><a href="chapter01.html#logistic-回归的梯度下降"><i class="fa fa-check"></i><b>1.5</b> Logistic 回归的梯度下降</a>
+<ul>
+<li class="chapter" data-level="1.5.1" data-path="chapter01.html"><a href="chapter01.html#二元响应与条件概率"><i class="fa fa-check"></i><b>1.5.1</b> 二元响应与条件概率</a></li>
+<li class="chapter" data-level="1.5.2" data-path="chapter01.html"><a href="chapter01.html#从-bernoulli-似然到目标函数"><i class="fa fa-check"></i><b>1.5.2</b> 从 Bernoulli 似然到目标函数</a></li>
+<li class="chapter" data-level="1.5.3" data-path="chapter01.html"><a href="chapter01.html#链式求导和梯度更新"><i class="fa fa-check"></i><b>1.5.3</b> 链式求导和梯度更新</a></li>
+<li class="chapter" data-level="1.5.4" data-path="chapter01.html"><a href="chapter01.html#二元模拟数据与算法"><i class="fa fa-check"></i><b>1.5.4</b> 二元模拟数据与算法</a></li>
+</ul></li>
+<li class="chapter" data-level="1.6" data-path="chapter01.html"><a href="chapter01.html#poisson-回归的梯度下降"><i class="fa fa-check"></i><b>1.6</b> Poisson 回归的梯度下降</a>
+<ul>
+<li class="chapter" data-level="1.6.1" data-path="chapter01.html"><a href="chapter01.html#计数响应与对数连接"><i class="fa fa-check"></i><b>1.6.1</b> 计数响应与对数连接</a></li>
+<li class="chapter" data-level="1.6.2" data-path="chapter01.html"><a href="chapter01.html#从质量函数到目标函数"><i class="fa fa-check"></i><b>1.6.2</b> 从质量函数到目标函数</a></li>
+<li class="chapter" data-level="1.6.3" data-path="chapter01.html"><a href="chapter01.html#梯度曲率与回溯更新"><i class="fa fa-check"></i><b>1.6.3</b> 梯度、曲率与回溯更新</a></li>
+<li class="chapter" data-level="1.6.4" data-path="chapter01.html"><a href="chapter01.html#计数模拟数据与算法"><i class="fa fa-check"></i><b>1.6.4</b> 计数模拟数据与算法</a></li>
+</ul></li>
+<li class="chapter" data-level="1.7" data-path="chapter01.html"><a href="chapter01.html#四种计算的联系与核对"><i class="fa fa-check"></i><b>1.7</b> 四种计算的联系与核对</a>
+<ul>
+<li class="chapter" data-level="1.7.1" data-path="chapter01.html"><a href="chapter01.html#自测"><i class="fa fa-check"></i><b>1.7.1</b> 自测</a></li>
+</ul></li>
+<li class="chapter" data-level="1.8" data-path="chapter01.html"><a href="chapter01.html#进入分位回归之前"><i class="fa fa-check"></i><b>1.8</b> 进入分位回归之前</a></li>
+</ul></li>
+<li class="chapter" data-level="2" data-path="chapter02.html"><a href="chapter02.html"><i class="fa fa-check"></i><b>2</b> 分位回归与卷积光滑梯度下降算法</a>
+<ul>
+<li class="chapter" data-level="2.1" data-path="chapter02.html"><a href="chapter02.html#从-check-loss-到总体分位数"><i class="fa fa-check"></i><b>2.1</b> 从 check loss 到总体分位数</a>
+<ul>
+<li class="chapter" data-level="2.1.1" data-path="chapter02.html"><a href="chapter02.html#损失总体风险与分位数的定义"><i class="fa fa-check"></i><b>2.1.1</b> 损失、总体风险与分位数的定义</a></li>
+<li class="chapter" data-level="2.1.2" data-path="chapter02.html"><a href="chapter02.html#连续密度下的经典积分证明"><i class="fa fa-check"></i><b>2.1.2</b> 连续密度下的经典积分证明</a></li>
+</ul></li>
+<li class="chapter" data-level="2.2" data-path="chapter02.html"><a href="chapter02.html#用次梯度处理折点与原子分布atom"><i class="fa fa-check"></i><b>2.2</b> 用次梯度处理折点与原子分布（atom）</a>
+<ul>
+<li class="chapter" data-level="2.2.1" data-path="chapter02.html"><a href="chapter02.html#凸性支撑直线与最优条件"><i class="fa fa-check"></i><b>2.2.1</b> 凸性、支撑直线与最优条件</a></li>
+<li class="chapter" data-level="2.2.2" data-path="chapter02.html"><a href="chapter02.html#先求单个观测关于参数的次微分"><i class="fa fa-check"></i><b>2.2.2</b> 先求单个观测关于参数的次微分</a></li>
+<li class="chapter" data-level="2.2.3" data-path="chapter02.html"><a href="chapter02.html#严格推出总体次微分与分位点最优集合"><i class="fa fa-check"></i><b>2.2.3</b> 严格推出总体次微分与分位点最优集合</a></li>
+</ul></li>
+<li class="chapter" data-level="2.3" data-path="chapter02.html"><a href="chapter02.html#经验风险用逐观测计数求解"><i class="fa fa-check"></i><b>2.3</b> 经验风险：用逐观测计数求解</a>
+<ul>
+<li class="chapter" data-level="2.3.1" data-path="chapter02.html"><a href="chapter02.html#直接求经验分位损失的次微分"><i class="fa fa-check"></i><b>2.3.1</b> 直接求经验分位损失的次微分</a></li>
+<li class="chapter" data-level="2.3.2" data-path="chapter02.html"><a href="chapter02.html#四个观测的手算图形与代码"><i class="fa fa-check"></i><b>2.3.2</b> 四个观测的手算、图形与代码</a></li>
+</ul></li>
+<li class="chapter" data-level="2.4" data-path="chapter02.html"><a href="chapter02.html#用卷积平滑折点"><i class="fa fa-check"></i><b>2.4</b> 用卷积平滑折点</a>
+<ul>
+<li class="chapter" data-level="2.4.1" data-path="chapter02.html"><a href="chapter02.html#核带宽与变量代换"><i class="fa fa-check"></i><b>2.4.1</b> 核、带宽与变量代换</a></li>
+<li class="chapter" data-level="2.4.2" data-path="chapter02.html"><a href="chapter02.html#分段积分与-leibniz-边界项"><i class="fa fa-check"></i><b>2.4.2</b> 分段积分与 Leibniz 边界项</a></li>
+<li class="chapter" data-level="2.4.3" data-path="chapter02.html"><a href="chapter02.html#高斯核的闭式每一步都能直接计算"><i class="fa fa-check"></i><b>2.4.3</b> 高斯核的闭式：每一步都能直接计算</a></li>
+</ul></li>
+<li class="chapter" data-level="2.5" data-path="chapter02.html"><a href="chapter02.html#sec-q-smoothed-target"><i class="fa fa-check"></i><b>2.5</b> 平滑到底改变了什么目标</a>
+<ul>
+<li class="chapter" data-level="2.5.1" data-path="chapter02.html"><a href="chapter02.html#精确目标yhz-的分位点"><i class="fa fa-check"></i><b>2.5.1</b> 精确目标：<span class="math inline">\(Y+hZ\)</span> 的分位点</a></li>
+<li class="chapter" data-level="2.5.2" data-path="chapter02.html"><a href="chapter02.html#损失的非渐近近似界是-oh"><i class="fa fa-check"></i><b>2.5.2</b> 损失的非渐近近似界是 <span class="math inline">\(O(h)\)</span></a></li>
+</ul></li>
+<li class="chapter" data-level="2.6" data-path="chapter02.html"><a href="chapter02.html#sec-q-bias"><i class="fa fa-check"></i><b>2.6</b> 总体偏差：条件、系数与方向</a>
+<ul>
+<li class="chapter" data-level="2.6.1" data-path="chapter02.html"><a href="chapter02.html#先给非渐近-score-界再作展开"><i class="fa fa-check"></i><b>2.6.1</b> 先给非渐近 score 界，再作展开</a></li>
+<li class="chapter" data-level="2.6.2" data-path="chapter02.html"><a href="chapter02.html#从-score-误差推到-root-误差"><i class="fa fa-check"></i><b>2.6.2</b> 从 score 误差推到 root 误差</a></li>
+<li class="chapter" data-level="2.6.3" data-path="chapter02.html"><a href="chapter02.html#正态总体能精确算出方向和阶数"><i class="fa fa-check"></i><b>2.6.3</b> 正态总体：能精确算出方向和阶数</a></li>
+<li class="chapter" data-level="2.6.4" data-path="chapter02.html"><a href="chapter02.html#固定样本不能直接套用总体的-oh2"><i class="fa fa-check"></i><b>2.6.4</b> 固定样本不能直接套用总体的 <span class="math inline">\(O(h^2)\)</span></a></li>
+</ul></li>
+<li class="chapter" data-level="2.7" data-path="chapter02.html"><a href="chapter02.html#一个可以逐项复算的平滑例子"><i class="fa fa-check"></i><b>2.7</b> 一个可以逐项复算的平滑例子</a></li>
+<li class="chapter" data-level="2.8" data-path="chapter02.html"><a href="chapter02.html#从一维位置参数到分位回归"><i class="fa fa-check"></i><b>2.8</b> 从一维位置参数到分位回归</a>
+<ul>
+<li class="chapter" data-level="2.8.1" data-path="chapter02.html"><a href="chapter02.html#样本目标与矩阵链式求导"><i class="fa fa-check"></i><b>2.8.1</b> 样本目标与矩阵链式求导</a></li>
+<li class="chapter" data-level="2.8.2" data-path="chapter02.html"><a href="chapter02.html#从-hessian-上界推导固定步长"><i class="fa fa-check"></i><b>2.8.2</b> 从 Hessian 上界推导固定步长</a></li>
+</ul></li>
+<li class="chapter" data-level="2.9" data-path="chapter02.html"><a href="chapter02.html#原-note.r-的位置尺度教学例"><i class="fa fa-check"></i><b>2.9</b> 原 <code>note.R</code> 的位置尺度教学例</a>
+<ul>
+<li class="chapter" data-level="2.9.1" data-path="chapter02.html"><a href="chapter02.html#条件均值与条件分位函数的区别"><i class="fa fa-check"></i><b>2.9.1</b> 条件均值与条件分位函数的区别</a></li>
+<li class="chapter" data-level="2.9.2" data-path="chapter02.html"><a href="chapter02.html#平滑后的条件分位点一般不再线性"><i class="fa fa-check"></i><b>2.9.2</b> 平滑后的条件分位点一般不再线性</a></li>
+<li class="chapter" data-level="2.9.3" data-path="chapter02.html"><a href="chapter02.html#小样本基础-r-拟合和实际输出"><i class="fa fa-check"></i><b>2.9.3</b> 小样本基础 R 拟合和实际输出</a></li>
+</ul></li>
+<li class="chapter" data-level="2.10" data-path="chapter02.html"><a href="chapter02.html#独立复现与逐式核验"><i class="fa fa-check"></i><b>2.10</b> 独立复现与逐式核验</a></li>
+<li class="chapter" data-level="2.11" data-path="chapter02.html"><a href="chapter02.html#来源对应与阅读检查"><i class="fa fa-check"></i><b>2.11</b> 来源对应与阅读检查</a></li>
+</ul></li>
+<li class="appendix"><span><b>附录</b></span></li>
+<li class="chapter" data-level="A" data-path="chapter03.html"><a href="chapter03.html"><i class="fa fa-check"></i><b>A</b> 原始材料与订正记录</a>
+<ul>
+<li class="chapter" data-level="A.1" data-path="chapter03.html"><a href="chapter03.html#原始材料如何使用"><i class="fa fa-check"></i><b>A.1</b> 原始材料如何使用</a></li>
+<li class="chapter" data-level="A.2" data-path="chapter03.html"><a href="chapter03.html#原平滑笔记的逐项订正"><i class="fa fa-check"></i><b>A.2</b> 原平滑笔记的逐项订正</a></li>
+<li class="chapter" data-level="A.3" data-path="chapter03.html"><a href="chapter03.html#代码与模型解释的边界"><i class="fa fa-check"></i><b>A.3</b> 代码与模型解释的边界</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path="参考材料.html"><a href="参考材料.html"><i class="fa fa-check"></i>参考材料</a></li>
+</ul>
+
+      </nav>
+    </div>
+
+    <div class="book-body">
+      <div class="body-inner">
+        <div class="book-header" role="navigation">
+          <h1>
+            <i class="fa fa-circle-o-notch fa-spin"></i><a href="./">分位回归讲义</a>
+          </h1>
+        </div>
+
+        <div class="page-wrapper" tabindex="-1" role="main">
+          <div class="page-inner">
+
+            <section class="normal" id="section-">
+<div id="header">
+<h1 class="title">分位回归讲义</h1>
+<h2 class="subtitle"><em>从风险函数、似然与梯度下降到卷积平滑</em></h2>
+<p class="author"><em>Zhihao Wang</em></p>
+</div>
+<div id="阅读说明" class="section level1 unnumbered hasAnchor">
+<h1>阅读说明<a href="index.html#阅读说明" class="anchor-section" aria-label="Anchor link to header"></a></h1>
+<p>本讲义从风险函数出发，介绍回归模型的估计与优化。第一章依次讲解风险函数、平方损失、最小二乘、正态似然、Logistic 和 Poisson 梯度下降；第二章讲解 check loss、分位点、核卷积、平滑误差与分位回归。另附原始材料与订正记录。</p>
+<p>公式采用 MathJax 的 TeX／AMS 字体。正文保留全部推导、独立 R 代码摘录、模拟结果和图形。代码的注释标明所对应的公式；数值表图来自实际运行的 R 结果，二次上界过程图按精确函数用 LaTeX 绘制。</p>
+<ul>
+<li><a href="downloads/chapter01.R">第一章独立 R 代码</a></li>
+<li><a href="downloads/chapter02.R">第二章独立 R 代码</a></li>
+</ul>
+
+</div>
+            </section>
+
+          </div>
+        </div>
+      </div>
+
+<a href="chapter01.html" class="navigation navigation-next navigation-unique" aria-label="Next page"><i class="fa fa-angle-right"></i></a>
+    </div>
+  </div>
+<script src="libs/gitbook-2.6.7/js/app.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/clipboard.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-search.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-sharing.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-fontsettings.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-bookdown.js"></script>
+<script src="libs/gitbook-2.6.7/js/jquery.highlight.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-clipboard.js"></script>
+<script>
+gitbook.require(["gitbook"], function(gitbook) {
+gitbook.start({
+  "sharing": null,
+  "fontsettings": {
+    "theme": "white",
+    "family": "sans",
+    "size": 2
+  },
+  "edit": {
+    "link": null,
+    "text": null
+  },
+  "history": {
+    "link": null,
+    "text": null
+  },
+  "view": {
+    "link": null,
+    "text": null
+  },
+  "download": null,
+  "search": {
+    "engine": "fuse",
+    "options": null
+  },
+  "toc": {
+    "collapse": "section"
+  },
+  "toolbar": {
+    "position": "fixed"
+  }
+});
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    var src = "mathjax/tex-chtml.js";
+    if (src === "" || src === "true") src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/latest.js?config=TeX-MML-AM_CHTML";
+    if (location.protocol !== "file:")
+      if (/^https?:/.test(src))
+        src = src.replace(/^https?:/, '');
+    script.src = src;
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+<script src="iteration-demo.js"></script>
+</body>
+
+</html>

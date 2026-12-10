@@ -1,0 +1,16 @@
+---
+title: "分位回归讲义"
+subtitle: "从风险函数、似然与梯度下降到卷积平滑"
+author: "Zhihao Wang"
+lang: zh-CN
+site: bookdown::bookdown_site
+---
+
+# 阅读说明 {-}
+
+本讲义从风险函数出发，介绍回归模型的估计与优化。第一章依次讲解风险函数、平方损失、最小二乘、正态似然、Logistic 和 Poisson 梯度下降；第二章讲解 check loss、分位点、核卷积、平滑误差与分位回归。另附原始材料与订正记录。
+
+公式采用 MathJax 的 TeX／AMS 字体。正文保留全部推导、独立 R 代码摘录、模拟结果和图形。代码的注释标明所对应的公式；数值表图来自实际运行的 R 结果，二次上界过程图按精确函数用 LaTeX 绘制。
+
+- [第一章独立 R 代码](downloads/chapter01.R)
+- [第二章独立 R 代码](downloads/chapter02.R)

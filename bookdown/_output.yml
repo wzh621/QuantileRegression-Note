@@ -1,0 +1,20 @@
+bookdown::gitbook:
+  css: styles.css
+  split_by: chapter
+  toc_depth: 3
+  mathjax: null
+  pandoc_args: ["--mathjax=mathjax/tex-chtml.js"]
+  code_folding: show
+  includes:
+    in_header: mathjax-config.html
+  highlight: tango
+  config:
+    toc:
+      collapse: section
+      before: |
+        <li class="course-brand"><a href="./">分位回归讲义</a></li>
+    toolbar:
+      position: fixed
+    search: true
+    sharing: null
+    download: null

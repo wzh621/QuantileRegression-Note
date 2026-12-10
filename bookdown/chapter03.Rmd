@@ -1,0 +1,66 @@
+# (APPENDIX) 附录 {-}
+
+# 原始材料与订正记录 {#chapter03}
+
+## 原始材料如何使用
+
+**`smoothed quantile loss/smoothed quantile loss.tex`**
+
+作为第二章 check loss、指标函数卷积、平滑损失导数及总体分位点偏差的主要底稿。原 PDF 为它的历史排版版，不作为独立文献重复计数。
+
+**`smoothed quantile loss/smooth.pdf`**
+
+原指标函数及高斯核平滑图，在第二章注明来源后引用，同时用基础 R 重绘以核对带宽及零点的取值。
+
+**`smoothed quantile loss/note.R`**
+
+采用其中的指标函数绘图构思和位置尺度模拟模型；将依赖 conquer、SCAD 等包的拟合部分改写为手工梯度下降的低维示例。保留其统计问题，而不将一次模拟的变量选择结果推广成普遍结论。
+
+**`smoothed quantile loss/missfont.log`**
+
+历史字体编译日志，不是数学或统计证据；仅保留原文件，不收入正文论证。
+
+**`QR-model-note/QR_note.Rmd`**
+
+作为位置尺度模型、异方差与分位函数解释的背景材料。正文教学代码重新模拟，不执行原稿的大规模稀疏回归。
+
+**`GD-algrithm/SmoothQR.pdf` 与 `Talk_WNAR2021.pdf`**
+
+作为卷积平滑、梯度与 Hessian 的辅助核对。讲义的简单梯度下降不等同于论文完整的 BB 算法和高维统计推断实现。
+
+## 原平滑笔记的逐项订正
+
+1.  **零点的指标函数极限。** 原稿写 $\Phi(-u/h)\to\mathbf{1}(u<0)$，需要限定 $u\ne0$；在 $u=0$，左侧始终为 $1/2$，严格指标为 0。若只在连续分布期望中使用，单点不会影响积分，但逐点极限仍须准确说明。
+
+2.  **Taylor 二次项缺少 $1/2$。** 对 $F(\theta-ht)$ 的展开应为 $F(\theta)-htf(\theta)+h^2t^2f'(\theta)/2+\cdots$。 这一系数会直接进入平滑偏差主项。
+
+3.  **不能无条件写成正的常数 $ch^2$。** 二阶主项为 $\mu_2h^2f'(\theta)/2$，其中 $\mu_2$ 为第二章定义的核二阶矩。其符号随密度斜率改变，且通常依赖 $\theta$。不应将其写成固定 $c>0$ 的精确等式。
+
+4.  **分位函数展开缺少导数因子。** $Q(\tau+\Delta)-Q(\tau)=Q'(\tau)\Delta+o(\Delta)$，而 $Q'(\tau)=1/f(q_\tau)$。忽略该项会丢失尺度信息。第二章从得分方程直接推导 $-h^2\mu_2 f'(q_\tau)/(2f(q_\tau))$。
+
+5.  **总体目标与样本估计分开记号。** 原稿对总体风险最优点使用带帽记号。新稿用 $q_\tau$、$q_{\tau,h}$ 表示总体目标；样本系数用 $\widehat{\boldsymbol\beta}$。二阶总体偏差不是固定样本误差的无条件结论。
+
+6.  **收敛方向。** 应表述为 $q_{\tau,h}\to q_\tau$，随 $h\downarrow0$ 让平滑目标趋近原目标。
+
+## 代码与模型解释的边界
+
+记 $q_{.75}=\Phi^{-1}(0.75)$。原 note.R 的模拟式可写成 $$Y=1-q_{.75}x_2+(x_1+x_2)\varepsilon,\qquad
+x_1=|Z_1|\ge0,\quad x_2\sim U(0,1).$$ 尺度 $x_1+x_2$ 几乎处处为正。因而条件均值与分位函数能直接由位置尺度形式推导。原 note.R 未设随机种子，拟合调用还依赖外部包和交叉验证；新稿固定随机种子，使用基础 R，并对算法计算误差与抽样误差分别解释。
+
+QR_note.Rmd 中若使用正负皆有的 $x$ 作为尺度，正态对称噪声给出的分位项是 $|x|\Phi^{-1}(\tau)$，不能一律写成 $x\Phi^{-1}(\tau)$。多协变量模型的条件分位曲线需要固定其他变量后绘制；仅用截距和单个系数画直线不能代表完整模型。
+
+本讲义新增的第一章四类回归算法、正态解析偏差例、数值差分核对和新的小规模模拟属于教学扩写；不把它们表述为原材料已经给出的结论。
+
+# 参考材料 {-}
+
+1.  Bubeck, S. (2015). *Convex Optimization: Algorithms and Complexity*. 第 1.3 节命题 1.2 给出凸函数的最小化与零次梯度条件。第 3.2 节讨论 $\beta$-smooth 定义与光滑凸函数的二次界。 [arXiv:1405.4980](https://arxiv.org/abs/1405.4980)。
+
+2.  Boyd, S. and Vandenberghe, L. (2004). *Convex Optimization*. 第 9.5.1 节，Newton 步与二阶 Taylor 近似。 [作者公开教材网页](https://web.stanford.edu/~boyd/cvxbook/)。
+
+3.  Wang, Zhihao. *Notes on smoothed quantile loss*. 本地笔记，2023年3月16日。正文的主要平滑推导来源。
+
+4.  He, X., Pan, X., Tan, K. M., and Zhou, W.-X. *Smoothed quantile regression with large-scale inference*. 本地保存的 2021 年在线预刊版本，DOI: [10.1016/j.jeconom.2021.07.010](https://doi.org/10.1016/j.jeconom.2021.07.010)。本文不将其高维推断结论直接用于课堂小例。
+
+5.  Zhou, Wenxin. *conquer: Convolution Smoothed Quantile Regression*. 2021 WNAR Conference，本地讲稿。
+
+6.  Boyd, S., Duchi, J., Pilanci, M., and Vandenberghe, L. (2022). *Subgradients*. Stanford University EE364b 讲义。第 2.3 节给出零次梯度最优条件， 第 2.4 节讨论方向导数与次微分。 [Stanford 讲义原文](https://web.stanford.edu/class/ee364b/lectures/subgradients_notes.pdf)。

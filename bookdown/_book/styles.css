@@ -1,0 +1,36 @@
+:root { --navy:#12304a; --teal:#167c72; --gold:#d8a333; }
+.book .book-summary { background:#f2f7fa; border-right:1px solid #dce8ef; }
+.book .book-summary ul.summary li.active > a { color:var(--teal); font-weight:700; }
+.course-brand a { color:var(--navy)!important; font-weight:800!important; }
+.book .book-body .page-wrapper .page-inner { max-width:1040px; }
+.book .book-body .page-wrapper .page-inner section.normal {
+  font-family:"Songti SC","Noto Serif CJK SC","STSong",serif;
+  line-height:1.85; font-size:17px; color:#183042;
+}
+h1,h2,h3 { color:var(--navy); }
+h1 { border-bottom:3px solid var(--teal); padding-bottom:.3em; }
+h2 { border-left:4px solid var(--gold); padding-left:.6em; }
+.book .book-body .page-wrapper .page-inner section.normal pre {
+  font-family:"Menlo","Consolas",monospace; font-size:13px;
+  line-height:1.55; background:#f7f8fa; border:1px solid #e6e8eb;
+}
+.math.display { display:block; overflow:visible; padding:.7em 0; }
+.math.display mjx-container[display="true"] { overflow:visible; }
+.equation-anchor { display:block; scroll-margin-top:75px; }
+.lecture-figure { margin:2em auto; text-align:center; max-width:850px; }
+.lecture-figure img { max-width:100%; height:auto; }
+.lecture-figure figcaption { margin-top:.7em; font-size:.93em; line-height:1.65; }
+section.normal table { display:block; overflow-x:auto; margin:1.5em auto; }
+.source-ref { white-space:nowrap; }
+.lecture-example { margin:1.5em 0; padding:1em 1.25em; border-left:4px solid var(--teal); background:#f3faf8; border-radius:3px; }
+.example-title { color:var(--navy); font-weight:700; margin:-1em -1.25em 1em; padding:.6em 1.25em; background:#e3f1ee; }
+.lecture-definition, .lecture-theorem { margin:1.5em 0; padding:1em 1.25em; border-left:4px solid var(--navy); background:#f4f7fa; border-radius:3px; }
+.definition-title, .theorem-title { color:var(--navy); font-weight:700; margin:-1em -1.25em 1em; padding:.6em 1.25em; background:#e2ebf2; }
+.gd-demo { margin:1em 0; padding:1em; background:#f6fafc; border:1px solid #d5e4ea; border-radius:8px; text-align:left; font-family:system-ui,sans-serif; }
+.gd-demo svg, .gd-demo canvas { display:block; width:100%; height:auto; background:white; }
+.gd-demo button { cursor:pointer; padding:.4em .8em; margin:.3em; color:var(--navy); background:white; border:1px solid #9eb9c8; border-radius:4px; }
+.gd-demo input[type="range"] { width:min(420px,100%); vertical-align:middle; }
+.gd-demo button:focus-visible, .gd-demo input:focus-visible { outline:3px solid #d8a333; }
+@media(max-width:760px) {
+ .book .book-body .page-wrapper .page-inner section.normal {font-size:16px;}
+}

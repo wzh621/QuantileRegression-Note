@@ -1,0 +1,18 @@
+<script>
+window.MathJax = {
+  loader: {load: ['[tex]/boldsymbol']},
+  tex: {
+    packages: {'[+]': ['ams', 'boldsymbol']},
+    inlineMath: [['\\(', '\\)']],
+    displayMath: [['\\[', '\\]']],
+    tags: 'ams',
+    tagSide: 'right'
+  },
+  chtml: {
+    fontURL: 'mathjax/output/chtml/fonts/woff-v2',
+    matchFontHeight: false,
+    displayAlign: 'center'
+  },
+  options: {skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']}
+};
+</script>

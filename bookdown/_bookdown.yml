@@ -1,0 +1,7 @@
+book_filename: "quantile-regression"
+output_dir: "_book"
+delete_merged_file: true
+rmd_files: ["index.Rmd", "chapter01.Rmd", "chapter02.Rmd", "chapter03.Rmd"]
+language:
+  ui:
+    chapter_name: ["第 ", " 章"]
