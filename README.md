@@ -5,6 +5,7 @@ Basic Principles and General Solution Procedure of Modern Quantile Regression
 
 第一章从风险函数与平方损失出发，讲解最小二乘、正态似然、Logistic 与 Poisson 回归的梯度下降。第二章讨论分位损失、次梯度、核卷积平滑及分位回归。
 
+- [在线讲义](https://wzh621.github.io/QuantileRegression-Note/)
 - [Bookdown 源文件](bookdown/)
 - [第一章 R 代码](bookdown/downloads/chapter01.R)
 - [第二章 R 代码](bookdown/downloads/chapter02.R)
