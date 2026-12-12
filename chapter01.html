@@ -245,11 +245,12 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <li class="chapter" data-level="2.6.3" data-path="chapter02.html"><a href="chapter02.html#正态总体能精确算出方向和阶数"><i class="fa fa-check"></i><b>2.6.3</b> 正态总体：能精确算出方向和阶数</a></li>
 <li class="chapter" data-level="2.6.4" data-path="chapter02.html"><a href="chapter02.html#固定样本不能直接套用总体的-oh2"><i class="fa fa-check"></i><b>2.6.4</b> 固定样本不能直接套用总体的 <span class="math inline">\(O(h^2)\)</span></a></li>
 </ul></li>
-<li class="chapter" data-level="2.7" data-path="chapter02.html"><a href="chapter02.html#一个可以逐项复算的平滑例子"><i class="fa fa-check"></i><b>2.7</b> 一个可以逐项复算的平滑例子</a></li>
+<li class="chapter" data-level="2.7" data-path="chapter02.html"><a href="chapter02.html#sec-q-smoothed-hand"><i class="fa fa-check"></i><b>2.7</b> 一个可以逐项复算的平滑例子</a></li>
 <li class="chapter" data-level="2.8" data-path="chapter02.html"><a href="chapter02.html#从一维位置参数到分位回归"><i class="fa fa-check"></i><b>2.8</b> 从一维位置参数到分位回归</a>
 <ul>
 <li class="chapter" data-level="2.8.1" data-path="chapter02.html"><a href="chapter02.html#样本目标与矩阵链式求导"><i class="fa fa-check"></i><b>2.8.1</b> 样本目标与矩阵链式求导</a></li>
 <li class="chapter" data-level="2.8.2" data-path="chapter02.html"><a href="chapter02.html#从-hessian-上界推导固定步长"><i class="fa fa-check"></i><b>2.8.2</b> 从 Hessian 上界推导固定步长</a></li>
+<li class="chapter" data-level="2.8.3" data-path="chapter02.html"><a href="chapter02.html#sec-q-robust-median-demo"><i class="fa fa-check"></i><b>2.8.3</b> 响应受强扰动时的中位数回归</a></li>
 </ul></li>
 <li class="chapter" data-level="2.9" data-path="chapter02.html"><a href="chapter02.html#原-note.r-的位置尺度教学例"><i class="fa fa-check"></i><b>2.9</b> 原 <code>note.R</code> 的位置尺度教学例</a>
 <ul>
@@ -396,7 +397,7 @@ m^*(\boldsymbol x)&amp;=\mathbb E(Y\mid\boldsymbol X=\boldsymbol x).
 <figure id="fig-c1-risk" class="lecture-figure">
 <img src="figures/fig-c1-risk.png" alt="图 1.1">
 <figcaption>
-图 1.1：在经验风险曲线上标出 <span class="math inline">\((y_i,\widehat R_2(y_i))\)</span>，其中 <span class="math inline"><span class="math inline">\(y_1=1,y_2=2,y_3=6\)</span></span>；最低点为 <span class="math inline"><span class="math inline">\(\widehat\theta=\bar y=3\)</span></span>。
+图 1.1：在经验风险曲线上标出 <span class="math inline">\((y_i,\widehat R_2(y_i))\)</span>，其中 <span class="math inline">\(y_1=1,y_2=2,y_3=6\)</span>；最低点为 <span class="math inline">\(\widehat\theta=\bar y=3\)</span>。
 </figcaption>
 </figure>
 </div>
@@ -855,7 +856,7 @@ U_M(\theta\mid \theta_k)-R_2(\theta)&amp;=\frac{M-2}{2}(\theta-\theta_k)^2\ge0,\
 处相切的二次上界（<span class="math inline">\(M=4\)</span>）。 上界在
 <span class="math inline">\(\theta_1=4.5\)</span>
 处最小，而原风险在同一点更低；
-右：反复最小化上界，使位置估计逐步趋近均值 <span class="math inline"><span class="math inline">\(3\)</span></span>。曲线与更新由同一 R 脚本计算。
+右：反复最小化上界，使位置估计逐步趋近均值 <span class="math inline">\(3\)</span>。曲线与更新由同一 R 脚本计算。
 </figcaption>
 </figure>
 </div>

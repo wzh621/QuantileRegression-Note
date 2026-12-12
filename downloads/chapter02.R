@@ -60,8 +60,8 @@ emp_detail <- do.call(rbind, lapply(tau_emp, function(tau) {
 emp_counts <- do.call(rbind, lapply(tau_emp, function(tau) {
   do.call(rbind, lapply(c(0, 1, 1.5, 2, 4), function(theta) {
     interval <- emp_subgradient(theta, y_emp, tau)
-    data.frame(tau = tau, theta = theta, n_less = sum(y_emp < theta),
-               n_equal = sum(y_emp == theta), n_greater = sum(y_emp > theta),
+    data.frame(tau = tau, theta = theta, F_left = mean(y_emp < theta),
+               F_at = mean(y_emp <= theta),
                risk = mean(rho(y_emp - theta, tau)),
                left = unname(interval[1]), right = unname(interval[2]))
   }))
@@ -70,10 +70,10 @@ write.csv(emp_detail, file.path(res_dir, "empirical_contributions.csv"), row.nam
 write.csv(emp_counts, file.path(res_dir, "empirical_counts.csv"), row.names = FALSE)
 write.csv(data.frame(tau = tau_emp, lower = emp_sets[, 1], upper = emp_sets[, 2]),
           file.path(res_dir, "empirical_minimizers.csv"), row.names = FALSE)
-emp_rows <- with(emp_counts, sprintf("%.1f & %.1f & %d & %d & %.3f & %.2f & %.2f \\\\",
-                                     tau, theta, n_less, n_less + n_equal, risk, left, right))
+emp_rows <- with(emp_counts, sprintf("%.1f & %.1f & %.2f & %.2f & %.3f & %.2f & %.2f \\\\",
+                                     tau, theta, F_left, F_at, risk, left, right))
 writeLines(c("\\begin{center}", "\\begin{tabular}{rrrrrrr}", "\\toprule",
-             "$\\tau$ & $\\theta$ & $\\sum_i\\ind(y_i<\\theta)$ & $\\sum_i\\ind(y_i\\le\\theta)$ & $Q_n$ & $Q'_{n,-}$ & $Q'_{n,+}$ \\\\",
+             "$\\tau$ & $\\theta$ & $F_n(\\theta-)$ & $F_n(\\theta)$ & $Q_n$ & $Q'_{n,-}$ & $Q'_{n,+}$ \\\\",
              "\\midrule", emp_rows, "\\bottomrule", "\\end{tabular}", "\\end{center}"),
            file.path(res_dir, "empirical_counts.tex"))
 print(emp_counts, row.names = FALSE)
@@ -110,30 +110,57 @@ legend("top", expression(partialdiff * phi[0](0) == group("[", list(-.6, .4), "]
 dev.off()
 
 ## ---- c2-empirical-risk-plot
-pdf(file.path(fig_dir, "empirical-check-loss.pdf"), width = 10, height = 4.5)
-par(mfrow = c(1, 2), mar = c(4.2, 4.8, 2.2, 1))
+# eq:q-empirical-loss [2.20]、eq:q-gaussian [2.33]：两图使用同样本、分位水平与坐标轴。
+h_emp <- 0.7
 theta_emp <- sort(unique(c(seq(-1, 5, length.out = 601), y_emp)))
-for (j in seq_along(tau_emp)) {
-  tau_now <- tau_emp[j]
-  values <- vapply(theta_emp, function(theta) mean(rho(y_emp - theta, tau_now)), numeric(1))
-  plot(theta_emp, values, type = "l", lwd = 2, col = "#2f6f9f", ylim = c(.4, 1.75),
-       xlab = expression(theta), ylab = expression(Q[n](theta)),
-       main = bquote(tau == .(tau_now)))
-  points(y_emp, vapply(y_emp, function(theta) mean(rho(y_emp - theta, tau_now)), numeric(1)),
-         pch = 19, col = "#2f6f9f")
-  if (tau_now == .5) {
-    segments(1, .625, 2, .625, col = "#167c72", lwd = 5)
-    text(1.5, .625, expression(argmin * Q[n] == group("[", list(1, 2), "]")), pos = 1, cex = .8)
-    text(1, .625, expression(0 %in% partialdiff * Q[n](1)), pos = 3, cex = .75)
-    text(2, .625, expression(0 %in% partialdiff * Q[n](2)), pos = 4, cex = .75)
-  } else {
-    points(2, .6, pch = 19, col = "#167c72", cex = 1.3)
-    text(2, .95, expression(partialdiff * Q[n](2) == group("[", list(-.1, .15), "]")),
-         cex = .8)
-    text(2, .6, expression(0 %in% partialdiff * Q[n](2)), pos = 1, cex = .8)
+emp_risk <- function(theta, tau) mean(rho(y_emp - theta, tau))
+emp_smooth_risk <- function(theta, tau) mean(ell(y_emp - theta, tau, h_emp))
+emp_smooth_score <- function(theta, tau) mean(pnorm((theta - y_emp) / h_emp)) - tau
+emp_smooth_roots <- vapply(tau_emp, function(tau) {
+  uniroot(emp_smooth_score, range(y_emp) + c(-5, 5), tau = tau, tol = 1e-12)$root
+}, numeric(1))
+emp_comparison <- data.frame(
+  tau = tau_emp, h = h_emp, original_left = emp_sets[, 1], original_right = emp_sets[, 2],
+  original_loss = mapply(emp_risk, emp_sets[, 1], tau_emp), smoothed_root = emp_smooth_roots,
+  smoothed_loss = mapply(emp_smooth_risk, emp_smooth_roots, tau_emp))
+stopifnot(max(abs(mapply(emp_smooth_score, emp_smooth_roots, tau_emp))) < 1e-12)
+write.csv(emp_comparison, file.path(res_dir, "empirical_smoothing_comparison.csv"), row.names = FALSE)
+print(emp_comparison, digits = 12, row.names = FALSE)
+
+plot_empirical <- function(filename, compare) {
+  pdf(file.path(fig_dir, filename), width = 10, height = 4.5)
+  par(mfrow = c(1, 2), mar = c(4.2, 4.8, 2.2, 1))
+  for (j in seq_along(tau_emp)) {
+    tau_now <- tau_emp[j]
+    values <- vapply(theta_emp, emp_risk, numeric(1), tau = tau_now)
+    plot(theta_emp, values, type = "l", lwd = 2, col = "#2f6f9f",
+         xlim = c(-1, 5), ylim = c(.4, 1.75), xlab = expression(theta), ylab = "Average loss",
+         main = bquote(tau == .(tau_now)))
+    points(y_emp, vapply(y_emp, emp_risk, numeric(1), tau = tau_now),
+           pch = 19, col = "#2f6f9f")
+    best <- emp_sets[j, ]
+    best_loss <- emp_comparison$original_loss[j]
+    if (best[1] < best[2]) {
+      segments(best[1], best_loss, best[2], best_loss, col = "#167c72", lwd = 4)
+    }
+    points(best, rep(best_loss, 2), pch = 19, col = "#167c72")
+    if (compare) {
+      lines(theta_emp, vapply(theta_emp, emp_smooth_risk, numeric(1), tau = tau_now),
+            col = "#aa5028", lwd = 2, lty = 2)
+      points(emp_smooth_roots[j], emp_comparison$smoothed_loss[j],
+             pch = 18, col = "#aa5028", cex = 1.35)
+      legend("top", c("Check loss", "Gaussian smoothing (h = 0.7)", "Check loss minimum",
+                      "Smoothed minimum"), col = c("#2f6f9f", "#aa5028", "#167c72", "#aa5028"),
+             lty = c(1, 2, NA, NA), pch = c(NA, NA, 19, 18), lwd = 2, bty = "n", cex = .8)
+    } else {
+      legend("top", c("Check loss", "Check loss minimum"), col = c("#2f6f9f", "#167c72"),
+             lty = c(1, NA), pch = c(NA, 19), lwd = 2, bty = "n", cex = .8)
+    }
   }
+  invisible(dev.off())
 }
-dev.off()
+plot_empirical("empirical-check-loss.pdf", compare = FALSE)
+plot_empirical("empirical-smoothing-comparison.pdf", compare = TRUE)
 
 ## ---- c2-empirical-checks
 # 差商与逐观测贡献的均值独立核对左右导数，不能在折点用中心差分替代。
@@ -148,7 +175,8 @@ for (row in seq_len(nrow(emp_counts))) {
             abs(mean(detail$left) - record$left) < 1e-12,
             abs(mean(detail$right) - record$right) < 1e-12,
             abs(mean(detail$loss) - record$risk) < 1e-12,
-            record$n_less + record$n_equal + record$n_greater == length(y_emp))
+            abs(record$F_left - record$tau - record$left) < 1e-12,
+            abs(record$F_at - record$tau - record$right) < 1e-12)
 }
 stopifnot(abs(mean(rho(y_emp - 1.5, .5)) - .625) < 1e-12,
           abs(mean(rho(y_emp - 2, .6)) - .6) < 1e-12,
@@ -171,10 +199,10 @@ write.csv(atom_checks, file.path(res_dir, "atomic_subgradients.csv"), row.names 
 
 ## ---- c2-smoothed-hand
 # eq:q-empirical-set [2.23]：样本最小化集合与 R 默认 type=7 插值不同。
-y_small <- c(0, 1, 2, 4)
-tau_small <- 0.5
-sample_set <- c(lower = 1, upper = 2)
-h_small <- 1
+y_small <- y_emp
+tau_small <- tau_emp[1]
+sample_set <- emp_min_set(y_small, tau_small)
+h_small <- h_emp
 theta0 <- 1.5
 u_small <- y_small - theta0
 hand <- data.frame(y = y_small, residual = u_small,
@@ -184,8 +212,7 @@ hand <- data.frame(y = y_small, residual = u_small,
 hand_score <- mean(hand$score)
 hand_L <- dnorm(0) / h_small
 hand_next <- theta0 - hand_score / hand_L
-hand_root <- uniroot(function(a) mean(pnorm((a - y_small) / h_small)) -
-                       tau_small, range(y_small) + c(-5, 5), tol = 1e-12)$root
+hand_root <- emp_smooth_roots[1]
 write.csv(hand, file.path(res_dir, "hand_example.csv"), row.names = FALSE)
 
 ## ---- c2-scalar-checks
@@ -330,10 +357,11 @@ plot(NA, xlim = c(-1, 1), ylim = c(0, 1), xlab = "Residual u",
      ylab = "Indicator / smoothed indicator")
 segments(-1, 1, 0, 1, lwd = 3, col = "grey50")
 segments(0, 0, 1, 0, lwd = 3, col = "grey50")
-points(0, 1, pch = 1, col = "grey50")
-points(0, 0, pch = 16, col = "grey50")
+segments(0, 0, 0, 1, lty = 2, col = "grey50")
 cols <- c("steelblue", "purple", "firebrick")
 for (j in 1:3) lines(u, pnorm(-u / c(0.05, 0.1, 0.2)[j]), col = cols[j], lwd = 2)
+points(0, 1, pch = 21, bg = "white", col = "grey50")
+points(0, 0, pch = 16, col = "grey50")
 legend("topright", c("h = 0 (strict indicator)", "h = 0.05", "h = 0.1", "h = 0.2"),
        col = c("grey50", cols), lwd = c(3, 2, 2, 2), bty = "n", cex = 0.8)
 dev.off()
@@ -368,8 +396,10 @@ dev.off()
 checks <- c(closed_form_max_error = closed_error, scalar_first_error = first_error,
             scalar_second_error = second_error, matrix_gradient_error = gradient_error,
             matrix_hessian_error = hessian_error, population_integral_error = pop_integral_error,
-            hand_score = hand_score, hand_L = hand_L, hand_next = hand_next,
-            hand_root = hand_root, gd_iterations = fit$iterations, gd_L = fit$L,
+            hand_loss = mean(hand$loss), hand_score = hand_score,
+            hand_curvature = mean(hand$curvature), hand_L = hand_L, hand_next = hand_next,
+            hand_root = hand_root, hand_loss_next = emp_smooth_risk(hand_next, tau_small),
+            gd_iterations = fit$iterations, gd_L = fit$L,
             gd_step = fit$alpha, gd_gradient_norm = fit$grad_norm,
             gd_initial_loss = fit$path[1], gd_final_loss = tail(fit$path, 1),
             max_loss_increment = max(diff(fit$path)),
@@ -388,3 +418,146 @@ capture.output({
 }, file = file.path(res_dir, "verification.txt"))
 print(checks, digits = 8)
 print(coefficients, digits = 8)
+
+## ---- c2-robust-median-demo
+set.seed(20261211)
+n_demo <- 240
+x_demo <- runif(n_demo, -2, 2)
+X_demo <- cbind(1, x_demo)
+beta_true <- c(1, 2)
+y_clean <- drop(X_demo %*% beta_true) + 0.5 * rnorm(n_demo)
+outlier_indices <- head(which(x_demo > 1), 24)
+stopifnot(length(outlier_indices) == 24)
+is_outlier <- seq_len(n_demo) %in% outlier_indices
+y_demo <- y_clean + 20 * is_outlier
+tau_demo <- 0.5
+h_demo <- 0.7
+tol_demo <- 1e-6
+
+# eq:q-curvature-bound [2.56]：最大特征值给出全局曲率上界。
+lambda_demo <- max(eigen(crossprod(X_demo) / n_demo,
+                         symmetric = TRUE, only.values = TRUE)$values)
+L_demo <- dnorm(0) / h_demo * lambda_demo
+
+median_gd <- function(y, alpha, maxit = 20000) {
+  beta <- c(0, 0)
+  beta_path <- matrix(0, maxit + 1, 2)
+  loss_path <- numeric(maxit + 1)
+  for (k in 0:maxit) {
+    beta_path[k + 1, ] <- beta
+    loss_path[k + 1] <- qr_objective(beta, X_demo, y, tau_demo, h_demo)
+    # eq:q-matrix-gradient [2.53]、eq:q-gd [2.57]：先检查梯度，再更新。
+    g <- qr_gradient(beta, X_demo, y, tau_demo, h_demo)
+    grad_norm <- sqrt(sum(g^2))
+    if (grad_norm <= tol_demo || k == maxit) break
+    beta <- beta - alpha * g
+  }
+  list(alpha = alpha, beta = beta_path[seq_len(k + 1), , drop = FALSE],
+       loss = loss_path[seq_len(k + 1)], iterations = k, grad_norm = grad_norm)
+}
+
+median_small <- median_gd(y_demo, 0.01)
+median_spectral <- median_gd(y_demo, 1 / L_demo)
+median_clean <- median_gd(y_clean, 1 / L_demo)
+beta_small <- drop(tail(median_small$beta, 1))
+beta_spectral <- drop(tail(median_spectral$beta, 1))
+beta_clean <- drop(tail(median_clean$beta, 1))
+ols_demo <- unname(coef(lm(y_demo ~ x_demo)))
+ols_clean <- unname(coef(lm(y_clean ~ x_demo)))
+
+# 同一无噪声网格相对真值的预测 RMSE，隔离拟合直线本身的偏差。
+x_eval <- seq(-2, 2, length.out = 1001)
+prediction_rmse <- function(beta) {
+  error <- drop(cbind(1, x_eval) %*% (beta - beta_true))
+  sqrt(mean(error^2))
+}
+stopifnot(
+  median_small$grad_norm <= tol_demo, median_spectral$grad_norm <= tol_demo,
+  median_clean$grad_norm <= tol_demo,
+  all(diff(median_small$loss) <= 1e-12), all(diff(median_spectral$loss) <= 1e-12),
+  all(diff(median_clean$loss) <= 1e-12),
+  max(abs(beta_small - beta_spectral)) < 1e-5,
+  abs(tail(median_small$loss, 1) - tail(median_spectral$loss, 1)) < 1e-10,
+  prediction_rmse(beta_spectral) < prediction_rmse(ols_demo),
+  median_spectral$iterations < median_small$iterations
+)
+## ---- c2-robust-median-output
+demo_beta <- rbind(beta_small, beta_spectral, ols_demo, beta_clean, ols_clean)
+demo_summary <- data.frame(
+  sample = c("Contaminated", "Contaminated", "Contaminated", "Clean", "Clean"),
+  fit = c("Median (small step)", "Median (spectral step)", "OLS",
+          "Median (spectral step)", "OLS"),
+  alpha = c(median_small$alpha, median_spectral$alpha, NA, median_clean$alpha, NA),
+  updates = c(median_small$iterations, median_spectral$iterations, NA, median_clean$iterations, NA),
+  intercept = demo_beta[, 1], slope = demo_beta[, 2],
+  rmse = apply(demo_beta, 1, prediction_rmse),
+  grad_norm = c(median_small$grad_norm, median_spectral$grad_norm, NA, median_clean$grad_norm, NA)
+)
+demo_rows <- with(demo_summary, sprintf("%s & %s & %s & %.4f & %.4f & %.4f \\\\",
+  c("污染", "污染", "污染", "干净", "干净"),
+  c("中位数（小步长）", "中位数（特征值步长）", "最小二乘",
+    "中位数（特征值步长）", "最小二乘"),
+  ifelse(is.na(updates), "--", as.character(updates)), intercept, slope, rmse))
+writeLines(enc2utf8(c("\\begin{center}", "\\begin{tabular}{llrrrr}", "\\toprule",
+  "样本 & 拟合 & 更新次数 & 截距 & 斜率 & 预测 RMSE \\\\",
+  "\\midrule", demo_rows, "\\bottomrule", "\\end{tabular}", "\\end{center}")),
+  file.path(res_dir, "median-robust-demo.tex"), useBytes = TRUE)
+print(demo_summary, digits = 10, row.names = FALSE)
+print(c(lambda_max = lambda_demo, L = L_demo, initial_loss = median_small$loss[1],
+        final_loss_small = tail(median_small$loss, 1),
+        final_loss_spectral = tail(median_spectral$loss, 1),
+        max_coefficient_gap = max(abs(beta_small - beta_spectral)),
+        max_loss_increment_small = max(diff(median_small$loss)),
+        max_loss_increment_spectral = max(diff(median_spectral$loss))), digits = 12)
+
+demo_xlim <- range(x_demo)
+demo_ylim <- range(y_demo, 0,
+  median_small$beta[, 1] + outer(median_small$beta[, 2], demo_xlim),
+  median_spectral$beta[, 1] + outer(median_spectral$beta[, 2], demo_xlim),
+  drop(cbind(1, demo_xlim) %*% t(rbind(beta_true, ols_demo))))
+pdf(file.path(fig_dir, "median-robust-demo.pdf"), width = 10, height = 4.6)
+par(mfrow = c(1, 2), mar = c(4.4, 4.7, 1.2, 0.8))
+plot(x_demo, y_demo, pch = 16, cex = .64, col = ifelse(is_outlier, "#c45b28", "grey60"),
+     xlim = demo_xlim, ylim = demo_ylim, xlab = "x", ylab = "y")
+abline(beta_true, col = "#167c72", lty = 3, lwd = 2.3)
+abline(ols_demo, col = "#6e597a", lty = 2, lwd = 2)
+abline(beta_spectral, col = "#2f6f9f", lwd = 1.5)
+legend("topleft", c("Simulated truth", "Contaminated OLS", "Smoothed median", "Contaminated points"),
+       col = c("#167c72", "#6e597a", "#2f6f9f", "#c45b28"),
+       lty = c(3, 2, 1, NA), pch = c(NA, NA, NA, 16), lwd = 2, bty = "n", cex = .78)
+updates_small <- 0:median_small$iterations
+updates_spectral <- 0:median_spectral$iterations
+plot(log1p(updates_small), median_small$loss, type = "l", col = "#c45b28", lwd = 2,
+     xaxt = "n", xlab = "Gradient updates (log spacing)", ylab = "Mean smoothed check loss")
+update_ticks <- c(0, 1, 10, 100, 1000)
+axis(1, at = log1p(update_ticks), labels = update_ticks)
+lines(log1p(updates_spectral), median_spectral$loss, col = "#2f6f9f", lwd = 2)
+points(log1p(c(median_small$iterations, median_spectral$iterations)),
+       c(tail(median_small$loss, 1), tail(median_spectral$loss, 1)), pch = 16,
+       col = c("#c45b28", "#2f6f9f"))
+legend("topright", c("Small step", "Spectral step"),
+       col = c("#c45b28", "#2f6f9f"), lty = 1, lwd = 2, bty = "n", cex = .85)
+dev.off()
+
+# 沿用第一章轨迹结构。轨迹每一行都与同一帧的损失对应，第一帧为 k = 0。
+json_numbers <- function(z) {
+  stopifnot(all(is.finite(z)))
+  paste0("[", paste(sprintf("%.17g", z), collapse = ","), "]")
+}
+json_path <- function(run) {
+  stopifnot(nrow(run$beta) == length(run$loss), all(run$beta[1, ] == 0))
+  beta_rows <- apply(run$beta, 1, json_numbers)
+  paste0('{"alpha":', sprintf("%.17g", run$alpha), ',"beta":[',
+         paste(beta_rows, collapse = ","), '],"loss":', json_numbers(run$loss), '}')
+}
+demo_json <- paste0(
+  '{"x":', json_numbers(x_demo), ',"y":', json_numbers(y_demo),
+  ',"xlim":', json_numbers(demo_xlim), ',"ylim":', json_numbers(demo_ylim),
+  ',"tolerance":', sprintf("%.17g", tol_demo),
+  ',"small":', json_path(median_small), ',"spectral":', json_path(median_spectral),
+  ',"lossLabel":"平滑分位损失","iterationScale":"log1p","outliers":[',
+  paste(ifelse(is_outlier, "true", "false"), collapse = ","),
+  '],"references":[{"name":"模拟真值","beta":', json_numbers(beta_true), ',"color":"#167c72"},',
+  '{"name":"污染样本最小二乘","beta":', json_numbers(ols_demo), ',"color":"#6e597a"}]}'
+)
+writeLines(enc2utf8(demo_json), file.path(res_dir, "median-robust-demo.json"), useBytes = TRUE)
