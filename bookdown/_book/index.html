@@ -245,11 +245,12 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <li class="chapter" data-level="2.6.3" data-path="chapter02.html"><a href="chapter02.html#正态总体能精确算出方向和阶数"><i class="fa fa-check"></i><b>2.6.3</b> 正态总体：能精确算出方向和阶数</a></li>
 <li class="chapter" data-level="2.6.4" data-path="chapter02.html"><a href="chapter02.html#固定样本不能直接套用总体的-oh2"><i class="fa fa-check"></i><b>2.6.4</b> 固定样本不能直接套用总体的 <span class="math inline">\(O(h^2)\)</span></a></li>
 </ul></li>
-<li class="chapter" data-level="2.7" data-path="chapter02.html"><a href="chapter02.html#一个可以逐项复算的平滑例子"><i class="fa fa-check"></i><b>2.7</b> 一个可以逐项复算的平滑例子</a></li>
+<li class="chapter" data-level="2.7" data-path="chapter02.html"><a href="chapter02.html#sec-q-smoothed-hand"><i class="fa fa-check"></i><b>2.7</b> 一个可以逐项复算的平滑例子</a></li>
 <li class="chapter" data-level="2.8" data-path="chapter02.html"><a href="chapter02.html#从一维位置参数到分位回归"><i class="fa fa-check"></i><b>2.8</b> 从一维位置参数到分位回归</a>
 <ul>
 <li class="chapter" data-level="2.8.1" data-path="chapter02.html"><a href="chapter02.html#样本目标与矩阵链式求导"><i class="fa fa-check"></i><b>2.8.1</b> 样本目标与矩阵链式求导</a></li>
 <li class="chapter" data-level="2.8.2" data-path="chapter02.html"><a href="chapter02.html#从-hessian-上界推导固定步长"><i class="fa fa-check"></i><b>2.8.2</b> 从 Hessian 上界推导固定步长</a></li>
+<li class="chapter" data-level="2.8.3" data-path="chapter02.html"><a href="chapter02.html#sec-q-robust-median-demo"><i class="fa fa-check"></i><b>2.8.3</b> 响应受强扰动时的中位数回归</a></li>
 </ul></li>
 <li class="chapter" data-level="2.9" data-path="chapter02.html"><a href="chapter02.html#原-note.r-的位置尺度教学例"><i class="fa fa-check"></i><b>2.9</b> 原 <code>note.R</code> 的位置尺度教学例</a>
 <ul>
@@ -292,12 +293,14 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 </div>
 <div id="阅读说明" class="section level1 unnumbered hasAnchor">
 <h1>阅读说明<a href="index.html#阅读说明" class="anchor-section" aria-label="Anchor link to header"></a></h1>
-<p>本讲义从风险函数出发，介绍回归模型的估计与优化。第一章依次讲解风险函数、平方损失、最小二乘、正态似然、Logistic 和 Poisson 梯度下降；第二章讲解 check loss、分位点、核卷积、平滑误差与分位回归。另附原始材料与订正记录。</p>
-<p>公式采用 MathJax 的 TeX／AMS 字体。正文保留全部推导、独立 R 代码摘录、模拟结果和图形。代码的注释标明所对应的公式；数值表图来自实际运行的 R 结果，二次上界过程图按精确函数用 LaTeX 绘制。</p>
+<p><a href="https://wzh621.github.io/QuantileRegression-Note/">在线讲义</a></p>
+<p>本网页完整同步当前 LaTeX 定稿。第一章依次讲解风险函数、平方损失、最小二乘、正态似然、Logistic 和 Poisson 梯度下降；第二章讲解 check loss、分位点、核卷积、平滑误差与分位回归。另附原始材料与订正记录。</p>
+<p>公式采用 MathJax 的 TeX／AMS 字体，与 PDF 保持相同的公式编号。正文保留全部推导、独立 R 代码摘录、模拟结果和图形。代码的注释标明所对应的公式；数值表图来自实际运行的 R 结果，二次上界过程图按精确函数用 LaTeX 绘制。</p>
 <ul>
 <li><a href="downloads/chapter01.R">第一章独立 R 代码</a></li>
 <li><a href="downloads/chapter02.R">第二章独立 R 代码</a></li>
 </ul>
+<p>编辑时以 lecture/chapters/ 中的 LaTeX 和 lecture/R/ 中的代码为源。在 bookdown/ 内运行 Rscript build.R，会先复算并编译 LaTeX，再同步网页并完成构建。生成的 chapterNN.Rmd 不需要手工重复编辑。</p>
 
 </div>
             </section>

@@ -10,7 +10,7 @@
 
 **`smoothed quantile loss/smooth.pdf`**
 
-原指标函数及高斯核平滑图，在第二章注明来源后引用，同时用基础 R 重绘以核对带宽及零点的取值。
+原示性函数及高斯核光滑图。第二章使用基础 R 的重绘版本，并用虚线标出零点的跳跃。
 
 **`smoothed quantile loss/note.R`**
 
