@@ -47,7 +47,14 @@ chapter02
 用卷积平滑折点
 核带宽与变量代换
 分段积分与-leibniz-边界项
-高斯核的闭式每一步都能直接计算
+六种核的闭式截断矩损失与两阶导数
+统一计算步骤
+高斯核gaussian
+均匀核uniform
+三角核triangular
+epanechnikov-核
+双权四次核biweight-quartic
+logistic-核
 sec-q-smoothed-target
 精确目标yhz-的分位点
 损失的非渐近近似界是-oh

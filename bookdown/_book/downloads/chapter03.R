@@ -1,4 +1,4 @@
-# 第三章：高维最小二乘与高斯光滑中位数 Lasso（仅用基础 R）。
+# 第三章：高维最小二乘与高斯光滑中位数 Lasso（显式 R 算法；稀疏例用 Matrix 存储及乘法）。
 # 可直接 Rscript 运行，也可由 lecture/build.R 用 source() 执行。
 # 在 lecture/R 中输出到 lecture；单独下载时输出到脚本所在目录。
 local({
@@ -26,6 +26,7 @@ local({
   ## ---- end c3-data
 
   ## ---- c3-losses
+  ## ---- c3-demo-losses
   ls_loss <- function(beta) {
     u <- y - drop(X %*% beta)
     mean(u^2) / 2
@@ -35,6 +36,7 @@ local({
     u <- y - drop(X %*% beta)
     drop(crossprod(X, -u)) / n
   }
+  ## ---- end c3-demo-losses
   # eq:c3-quantile-loss [3.42]
   quantile_loss <- function(beta) {
     u <- y - drop(X %*% beta)
@@ -77,9 +79,9 @@ local({
   proximal_gradient <- function(beta, loss, gradient, lambda, alpha,
                                 backtracking = FALSE, tol = 1e-8,
                                 maxit = 10000L, record_selection = FALSE) {
-    f <- loss(beta)
+    current_loss <- loss(beta)
     objective <- numeric(maxit + 1L)
-    objective[1] <- f + lambda * sum(abs(beta[-1]))
+    objective[1] <- current_loss + lambda * sum(abs(beta[-1]))
     selection <- if (record_selection) vector("list", maxit + 1L) else NULL
     if (record_selection) selection[[1L]] <- sparse_slopes(beta)
     previous_alpha <- NA_real_
@@ -93,10 +95,10 @@ local({
         z <- beta - alpha * g
         candidate <- c(z[1], soft(z[-1], alpha * lambda))  # eq:c3-soft-piecewise [3.23]
         step <- candidate - beta
-        next_f <- loss(candidate)
-        upper <- f + sum(g * step) + sum(step^2) / (2 * alpha)
-        rounding <- 8 * .Machine$double.eps * max(1, abs(f))
-        if (!backtracking || next_f <= upper + rounding) break
+        candidate_loss <- loss(candidate)
+        upper <- current_loss + sum(g * step) + sum(step^2) / (2 * alpha)
+        rounding <- 8 * .Machine$double.eps * max(1, abs(current_loss))
+        if (!backtracking || candidate_loss <= upper + rounding) break
         alpha <- alpha / 2
         rejected <- rejected + 1L
         if (alpha < .Machine$double.eps) stop("Backtracking step underflow")
@@ -111,9 +113,9 @@ local({
       }
       if (k > maxit) break
       beta <- candidate
-      f <- next_f
+      current_loss <- candidate_loss
       previous_alpha <- alpha
-      objective[k + 1L] <- f + lambda * sum(abs(beta[-1]))
+      objective[k + 1L] <- current_loss + lambda * sum(abs(beta[-1]))
       if (record_selection) selection[[k + 1L]] <- sparse_slopes(beta)
     }
     stop("Proximal gradient did not converge within ", maxit, " updates")
@@ -304,14 +306,26 @@ local({
   ## ---- end c3-orthogonal-lasso
 
   ## ---- c3-lasso-step-comparison
+  ## ---- c3-demo-tuning
+  L_ls <- max(eigen(tcrossprod(X) / n, symmetric = TRUE, only.values = TRUE)$values)
+  ls_null <- c(mean(y), numeric(p))
+  lambda_ls <- 0.2 * max(abs(ls_gradient(ls_null)[-1]))
+  beta_initial <- numeric(p + 1L)
+  ## ---- end c3-demo-tuning
+
+  ## ---- c3-demo-fits
   small_alpha <- 0.01
   step_tolerance <- 1e-8
   # eq:c3-mapping [3.31]  两种步长均以 ||(beta - candidate) / alpha||_inf 停止。
   step_fits <- list(
     small = proximal_gradient(beta_initial, ls_loss, ls_gradient, lambda_ls,
                               small_alpha, tol = step_tolerance, record_selection = TRUE),
-    spectral = fits$LS$Spectral
+    spectral = proximal_gradient(beta_initial, ls_loss, ls_gradient, lambda_ls,
+                                 1 / L_ls, tol = step_tolerance, record_selection = TRUE)
   )
+  ## ---- end c3-demo-fits
+  stopifnot(identical(step_fits$spectral, fits$LS$Spectral),
+            step_fits$spectral$iterations == 444L)
   stopifnot(small_alpha < 1 / L_ls, step_fits$spectral$alpha == 1 / L_ls,
             step_fits$small$objective[1] == step_fits$spectral$objective[1],
             max(abs(step_fits$small$beta - step_fits$spectral$beta)) < 1e-6,
@@ -422,26 +436,100 @@ local({
   invisible(dev.off())
   ## ---- end c3-lasso-step-selection-snapshot
 
-  ## ---- c3-curvature-preprocessing
-  # eq:c3-dual-gram [3.34]  计时同时包含形成 XX'/n 及其特征值分解。
-  spectral_curvature <- function() {
-    max(eigen(tcrossprod(X) / n, symmetric = TRUE, only.values = TRUE)$values)
-  }
-  # eq:c3-trace-bound [3.35]  sum(X*X) 包括截距列及全部 p 个候选列。
-  # 数学列下标 j=0,...,p 对应 R 列位置 1,...,p+1，i 是观测下标。
-  trace_curvature <- function() sum(X * X) / n
-  # eq:c3-trace-standardized [3.41]  标准化斜率列的平方和各为 n-1，截距平方和为 n。
-  M_ls <- trace_curvature()
-  stopifnot(abs(spectral_curvature() - L_ls) < 1e-12,
-            abs(M_ls - (1 + p * (n - 1) / n)) < 1e-10,
-            abs(M_ls - 1090) < 1e-10, M_ls >= L_ls)
+  ## ---- c3-sparse-data
+  # 例 3.4：独立新样本；不覆盖例 3.2 的 n、p、X、y 或 lambda。
+  stopifnot(requireNamespace("Matrix", quietly = TRUE))
+  sparse_seed <- 20261215L
+  set.seed(sparse_seed, kind = "Mersenne-Twister", normal.kind = "Inversion")
+  sparse_n <- 300L
+  sparse_p <- 5000L
+  sparse_rows <- unlist(replicate(sparse_p, sample.int(sparse_n, 10L), simplify = FALSE))
+  sparse_values <- unlist(replicate(sparse_p, {
+    values <- rnorm(5L)
+    values <- c(values, -values)  # 每列严格保留 10 个非零值，配对保证列和为零。
+    values * sqrt(sparse_n / sum(values^2))
+  }, simplify = FALSE))
+  sparse_X <- Matrix::sparseMatrix(
+    i = c(seq_len(sparse_n), sparse_rows),
+    j = c(rep.int(1L, sparse_n), rep(seq_len(sparse_p) + 1L, each = 10L)),
+    x = c(rep.int(1, sparse_n), sparse_values), dims = c(sparse_n, sparse_p + 1L))
+  sparse_true_support <- c(3L, 121L, 1008L, 2507L, 4999L)
+  sparse_beta_true <- numeric(sparse_p + 1L)
+  sparse_beta_true[1] <- 1
+  sparse_beta_true[sparse_true_support + 1L] <- c(2, -1.7, 1.4, -1.1, 0.9)
+  sparse_y <- as.numeric(sparse_X %*% sparse_beta_true) + rnorm(sparse_n, sd = 0.65)
+  ## ---- end c3-sparse-data
 
-  # 先预热 3 次；每批重复小运算，避免计时分辨率导致显示为 0。
-  # 每项取 7 批“总毫秒/批内重复数”的中位数；不包含数据模拟或 lambda 选择。
-  timing_batches <- 7L
-  preprocessing_warmups <- 3L
-  preprocessing_repetitions <- c(Spectral = 100L, Trace = 1000L)
-  curvature_functions <- list(Spectral = spectral_curvature, Trace = trace_curvature)
+  ## ---- c3-sparse-losses
+  sparse_loss <- function(beta) {
+    u <- sparse_y - as.numeric(sparse_X %*% beta)
+    mean(u^2) / 2
+  }
+  sparse_gradient <- function(beta) {
+    u <- sparse_y - as.numeric(sparse_X %*% beta)
+    as.numeric(Matrix::crossprod(sparse_X, -u)) / sparse_n
+  }
+  ## ---- end c3-sparse-losses
+
+  ## ---- c3-sparse-curvature
+  # eq:c3-dual-gram [3.34]  仅将 300 x 300 的对偶 Gram 阵转为稠密阵。
+  sparse_spectral_curvature <- function() {
+    max(eigen(as.matrix(Matrix::tcrossprod(sparse_X) / sparse_n),
+              symmetric = TRUE, only.values = TRUE)$values)
+  }
+  # eq:c3-trace-bound [3.35]  包括截距列；Matrix 仅做存储及矩阵运算。
+  sparse_trace_curvature <- function() sum(sparse_X * sparse_X) / sparse_n
+  sparse_L <- sparse_spectral_curvature()
+  sparse_M <- sparse_trace_curvature()
+  sparse_null <- c(mean(sparse_y), numeric(sparse_p))
+  sparse_null_threshold <- max(abs(sparse_gradient(sparse_null)[-1]))
+  sparse_lambda <- 0.2 * sparse_null_threshold
+  sparse_initial <- numeric(sparse_p + 1L)
+  ## ---- end c3-sparse-curvature
+
+  # 独立检查 Gram 对角线之和、原始列平方和、列和与压缩存储密度。
+  sparse_gram <- as.matrix(Matrix::tcrossprod(sparse_X) / sparse_n)
+  sparse_column_squares <- c(sparse_n, colSums(matrix(sparse_values^2, nrow = 10L)))
+  sparse_column_sums <- colSums(matrix(sparse_values, nrow = 10L))
+  sparse_nnz <- length(sparse_X@x)
+  sparse_density <- sparse_nnz / prod(dim(sparse_X))
+  stopifnot(inherits(sparse_X, "dgCMatrix"),
+            identical(diff(sparse_X@p), c(sparse_n, rep.int(10L, sparse_p))),
+            all(sparse_X@x != 0), max(abs(sparse_column_sums)) < 1e-12,
+            max(abs(sparse_column_squares - sparse_n)) < 1e-10,
+            abs(sum(diag(sparse_gram)) - sparse_M) < 1e-9,
+            abs(sum(sparse_column_squares) / sparse_n - sparse_M) < 1e-9,
+            abs(sparse_M - 5001) < 1e-9, sparse_M >= sparse_L,
+            abs(sparse_gradient(sparse_null)[1]) < 1e-12)
+
+  ## ---- c3-sparse-fits
+  sparse_tolerance <- 1e-6
+  sparse_maxit <- 150000L
+  # 迭代核心见例 3.2；三次调用显式给出步长，均记录每次接受更新。
+  sparse_fits <- list(
+    Spectral = proximal_gradient(sparse_initial, sparse_loss, sparse_gradient,
+      sparse_lambda, 1 / sparse_L, tol = sparse_tolerance, maxit = sparse_maxit,
+      record_selection = TRUE),
+    Trace = proximal_gradient(sparse_initial, sparse_loss, sparse_gradient,
+      sparse_lambda, 1 / sparse_M, tol = sparse_tolerance, maxit = sparse_maxit,
+      record_selection = TRUE),
+    Backtracking = proximal_gradient(sparse_initial, sparse_loss, sparse_gradient,
+      sparse_lambda, 1, backtracking = TRUE, tol = sparse_tolerance, maxit = sparse_maxit,
+      record_selection = TRUE)
+  )
+  ## ---- end c3-sparse-fits
+  for (method in names(sparse_fits)) {
+    cat(sprintf("Sparse recorded %s: %d updates; mapping %.3g; alpha %.10g; rejected %d\n",
+                method, sparse_fits[[method]]$iterations, sparse_fits[[method]]$mapping,
+                sparse_fits[[method]]$alpha, sparse_fits[[method]]$rejected))
+  }
+
+  ## ---- c3-curvature-preprocessing
+  # 计时不包括数据生成、lambda 调参及上面的动画记录。
+  timing_batches <- 3L
+  preprocessing_warmups <- 1L
+  preprocessing_repetitions <- c(Spectral = 5L, Trace = 100L)
+  curvature_functions <- list(Spectral = sparse_spectral_curvature, Trace = sparse_trace_curvature)
   preprocessing_times <- lapply(names(curvature_functions), function(method) {
     calculate <- curvature_functions[[method]]
     for (i in seq_len(preprocessing_warmups)) invisible(calculate())
@@ -459,41 +547,32 @@ local({
   ## ---- end c3-curvature-preprocessing
 
   ## ---- c3-curvature-benchmark
-  benchmark_tolerance <- 1e-6
-  benchmark_maxit <- 100000L
-  benchmark_alpha <- c(Spectral = 1 / L_ls, Trace = 1 / M_ls, Backtracking = 1)
-  # 所有方法用同一 X、y、lambda_ls、零初值及梯度映射停止条件。
-  # 三种方法都不记录系数轨迹；均按求解器原有方式保存目标值历史。
+  benchmark_tolerance <- sparse_tolerance
+  benchmark_maxit <- sparse_maxit
+  benchmark_alpha <- c(Spectral = 1 / sparse_L, Trace = 1 / sparse_M, Backtracking = 1)
   benchmark_solve <- function(method) {
-    proximal_gradient(beta_initial, ls_loss, ls_gradient, lambda_ls,
+    proximal_gradient(sparse_initial, sparse_loss, sparse_gradient, sparse_lambda,
                       benchmark_alpha[[method]], backtracking = method == "Backtracking",
-                      tol = benchmark_tolerance, maxit = benchmark_maxit,
-                      record_selection = FALSE)
+                      tol = sparse_tolerance, maxit = sparse_maxit, record_selection = FALSE)
   }
-  # 每种方法完整预热一次，再独立计时三次；表中报告实际求解毫秒的中位数。
   solver_warmups <- 1L
   solver_repetitions <- 3L
   benchmark_fits <- list()
   solver_times <- list()
   for (method in names(benchmark_alpha)) {
-    cat("Curvature benchmark:", method, "(warmup and 3 timed solves)\n")
+    cat("Sparse curvature benchmark:", method, "(warmup and 3 timed solves)\n")
     for (i in seq_len(solver_warmups)) invisible(benchmark_solve(method))
-    timed_fits <- vector("list", solver_repetitions)
     for (batch in seq_len(solver_repetitions)) {
-      elapsed <- system.time({
-        fit <- benchmark_solve(method)
-      }, gcFirst = FALSE)[["elapsed"]]
-      timed_fits[[batch]] <- fit
+      elapsed <- system.time({ fit <- benchmark_solve(method) }, gcFirst = FALSE)[["elapsed"]]
+      stopifnot(identical(fit$beta, sparse_fits[[method]]$beta),
+                identical(fit$objective, sparse_fits[[method]]$objective),
+                identical(fit$iterations, sparse_fits[[method]]$iterations),
+                is.null(fit$selection))
       solver_times[[length(solver_times) + 1L]] <- data.frame(
         phase = "solver", method = method, batch = batch, repetitions = 1L,
-        elapsed_ms = elapsed * 1000, ms_per_run = elapsed * 1000
-      )
+        elapsed_ms = elapsed * 1000, ms_per_run = elapsed * 1000)
     }
-    stopifnot(all(vapply(timed_fits, function(fit) {
-      identical(fit$beta, timed_fits[[1]]$beta) &&
-        identical(fit$iterations, timed_fits[[1]]$iterations)
-    }, logical(1))))
-    benchmark_fits[[method]] <- timed_fits[[1]]
+    benchmark_fits[[method]] <- sparse_fits[[method]]
   }
   solver_times <- do.call(rbind, solver_times)
   timing_raw <- rbind(preprocessing_times, solver_times)
@@ -502,24 +581,30 @@ local({
   ## ---- c3-curvature-validation
   reference <- benchmark_fits$Spectral
   for (fit in benchmark_fits) {
-    stopifnot(is.null(fit$selection),
-              length(fit$objective) == fit$iterations + 1L,
+    stopifnot(length(fit$objective) == fit$iterations + 1L,
+              length(fit$selection) == length(fit$objective),
+              nrow(fit$selection[[1L]]) == 0L,
+              identical(tail(fit$selection, 1)[[1]], sparse_slopes(fit$beta)),
               fit$objective[1] == reference$objective[1],
               all(is.finite(fit$objective)),
               all(diff(fit$objective) <= 1e-12 * max(1, fit$objective[1])),
-              fit$mapping <= benchmark_tolerance,
-              kkt_residual(fit$beta, ls_gradient, lambda_ls) <= 1.01 * benchmark_tolerance,
+              fit$mapping <= sparse_tolerance,
+              kkt_residual(fit$beta, sparse_gradient, sparse_lambda) <= 1.01 * sparse_tolerance,
               identical(support(fit$beta), support(reference$beta)),
-              identical(support(fit$beta), true_support),
               max(abs(fit$beta - reference$beta)) < 1e-4,
               abs(tail(fit$objective, 1) - tail(reference$objective, 1)) < 1e-10)
+    for (frame in fit$selection) {
+      stopifnot(ncol(frame) == 2L, all(frame[, 2] != 0),
+                all(frame[, 1] >= 1 & frame[, 1] <= sparse_p), !anyDuplicated(frame[, 1]))
+    }
   }
-  # 原有四个拟合的精度与迭代数不受新基准容差影响。
+  # 原有四个拟合与例 3.2 两步长演示仍使用原样本、原精度。
   stopifnot(fits$LS$Spectral$iterations == 444L,
             fits$LS$Backtracking$iterations == 193L,
             fits$Median$Spectral$iterations == 2838L,
             fits$Median$Backtracking$iterations == 548L,
-            step_fits$small$iterations == 2508L)
+            step_fits$small$iterations == 2508L,
+            identical(step_fits$spectral, fits$LS$Spectral))
   ## ---- end c3-curvature-validation
 
   ## ---- c3-curvature-exports
@@ -528,17 +613,21 @@ local({
     selected <- support(fit$beta)
     prep <- preprocessing_times$ms_per_run[preprocessing_times$method == method]
     solve <- solver_times$ms_per_run[solver_times$method == method]
-    data.frame(method = method, n = n, p = p, lambda = lambda_ls,
+    data.frame(method = method, n = sparse_n, p = sparse_p,
+               nonzeros_per_predictor = 10L, nnz = sparse_nnz, density = sparse_density,
+               selected_slopes = length(selected), model_density = length(selected) / sparse_p,
+               lambda = sparse_lambda,
                tolerance = benchmark_tolerance, maxit = benchmark_maxit,
-               L = L_ls, M = M_ls, alpha_initial = benchmark_alpha[[method]],
+               L = sparse_L, M = sparse_M, alpha_initial = benchmark_alpha[[method]],
                alpha_final = fit$alpha,
                preprocessing_ms = if (length(prep)) median(prep) else 0,
                updates = fit$iterations, solver_ms = median(solve),
+               total_ms = (if (length(prep)) median(prep) else 0) + median(solve),
                objective = tail(fit$objective, 1), mapping = fit$mapping,
-               kkt = kkt_residual(fit$beta, ls_gradient, lambda_ls), rejected = fit$rejected,
-               TP = length(intersect(selected, true_support)),
-               FP = length(setdiff(selected, true_support)),
-               FN = length(setdiff(true_support, selected)),
+               kkt = kkt_residual(fit$beta, sparse_gradient, sparse_lambda), rejected = fit$rejected,
+               TP = length(intersect(selected, sparse_true_support)),
+               FP = length(setdiff(selected, sparse_true_support)),
+               FN = length(setdiff(sparse_true_support, selected)),
                support = paste(selected, collapse = ", "))
   }))
   rownames(benchmark_results) <- NULL
@@ -558,7 +647,22 @@ local({
                 platform = R.version$platform, system = Sys.info()[["sysname"]],
                 release = Sys.info()[["release"]], architecture = Sys.info()[["machine"]],
                 R = R.version.string, BLAS = unname(extSoftVersion()["BLAS"]),
-                measuredAt = format(Sys.time(), "%Y-%m-%dT%H:%M:%S%z"))
+                measuredAt = format(Sys.time(), "%Y-%m-%dT%H:%M:%S%z"),
+                Matrix = as.character(utils::packageVersion("Matrix")),
+                seed = as.character(sparse_seed), RNG = paste(RNGkind(), collapse = ", "),
+                design = "300 x 5001 dgCMatrix including intercept; 10 nonzeros per predictor",
+                normalization = "paired +/- normal; shuffled distinct rows; squared column norms n",
+                nnz = as.character(sparse_nnz), density = sprintf("%.17g", sparse_density),
+                predictorDensity = sprintf("%.17g", 10 / sparse_n),
+                columnNormRange = paste(sprintf("%.17g", sqrt(range(sparse_column_squares))), collapse = ", "),
+                maxAbsColumnSum = sprintf("%.17g", max(abs(sparse_column_sums))),
+                diagonalTrace = sprintf("%.17g", sum(diag(sparse_gram))),
+                trueIntercept = "1", trueSupport = paste(sparse_true_support, collapse = ","),
+                trueBeta = "2,-1.7,1.4,-1.1,0.9", zeroSlopes = "4995", noiseSD = "0.65",
+                nullThreshold = sprintf("%.17g", sparse_null_threshold),
+                timingExclusions = "data generation; lambda tuning; validation; animation recording; exports",
+                totalTiming = "median preprocessing plus median solver, not paired end-to-end timing",
+                animationRecording = "one separate recorded solve per method; all accepted iterations")
   writeLines(c(paste(names(metadata), metadata, sep = ": "),
                sprintf("Preprocessing: %d warmups; %d batches; eigen %d or trace %d repetitions per batch.",
                        preprocessing_warmups, timing_batches, preprocessing_repetitions[1],
@@ -606,8 +710,8 @@ local({
     "规则 & 预处理/ms & 更新 & 求解/ms & 目标值 & TP & FP & FN \\\\",
     "\\midrule", benchmark_rows, "\\bottomrule", "\\end{tabular}",
     "\\end{center}",
-    sprintf("同一模拟样本 $n=%d,p=%d$，零初值，$\\lambda=%.8f$，映射容差 $10^{-6}$，最多 $%d$ 次更新。", n, p, lambda_ls, benchmark_maxit),
-    sprintf("计算得 $L=%.8f$、$M=%.0f$；谱计算包含形成 $\\mathbf{X}\\mathbf{X}^{\\mathsf T}/n$ 及其特征值分解。", L_ls, M_ls),
+    sprintf("同一模拟样本 $n=%d,p=%d$，零初值，$\\lambda=%.8f$，映射容差 $10^{-6}$，最多 $%d$ 次更新。", sparse_n, sparse_p, sparse_lambda, benchmark_maxit),
+    sprintf("计算得 $L=%.8f$、$M=%.0f$；谱计算包含形成 $\\mathbf{X}\\mathbf{X}^{\\mathsf T}/n$ 及其特征值分解。", sparse_L, sparse_M),
     sprintf("预处理先预热 $%d$ 次，再各计 $%d$ 批；谱计算每批重复 $%d$ 次，迹计算每批重复 $%d$ 次，报告每批总毫秒除以重复数后的中位数。",
             preprocessing_warmups, timing_batches, preprocessing_repetitions[1], preprocessing_repetitions[2]),
     sprintf("求解先完整预热 $%d$ 次，再计 $%d$ 次完整运行的毫秒中位数；三种方法均关闭系数轨迹记录，均保留目标值历史。回溯无需曲率预处理，试步成本计入求解。",
@@ -616,7 +720,25 @@ local({
            "。平台信息由本次运行读取；不同运行负载下耗时会变化。")),
     file.path(res_dir, "curvature-benchmark.tex"), useBytes = TRUE)
 
-  benchmark_colors <- c("#2268A3", "#B55328", "#387E5C")
+  benchmark_colors <- c("#2f6f9f", "#c45b28", "#167c72")
+  sparse_labels <- c("特征值步长", "迹步长", "回溯步长")
+  sparse_selection_limits <- extendrange(c(sparse_beta_true[-1],
+    unlist(lapply(sparse_fits, function(fit) {
+      unlist(lapply(fit$selection, function(frame) frame[, 2]))
+    }))), f = 0.08)
+  sparse_runs_json <- vapply(seq_along(sparse_fits), function(i) {
+    # fit_json 已包含 alpha、loss 和逐次更新的全部非零斜率。
+    paste0('{"name":', json_quote(sparse_labels[i]), ',"color":',
+           json_quote(benchmark_colors[i]), ',', substring(fit_json(sparse_fits[[i]]), 2L))
+  }, character(1))
+  writeLines(enc2utf8(paste0(
+    '{"runs":[', paste(sparse_runs_json, collapse = ","),
+    '],"tolerance":', number_json(sparse_tolerance),
+    ',"iterationScale":"log1p","lossLabel":"Lasso 目标值",',
+    '"selection":{"p":', sparse_p, ',"trueSupport":[', number_json(sparse_true_support),
+    '],"trueBeta":[', number_json(sparse_beta_true[sparse_true_support + 1L]),
+    '],"ylim":[', number_json(sparse_selection_limits), ']}}')),
+    file.path(res_dir, "curvature-step-demo.json"), useBytes = TRUE)
   max_benchmark_iteration <- max(vapply(benchmark_fits, function(fit) fit$iterations, integer(1)))
   benchmark_ticks <- c(0, 1, 10, 100, 1000, 10000, max_benchmark_iteration)
   benchmark_ticks <- unique(benchmark_ticks[benchmark_ticks <= max_benchmark_iteration])
@@ -639,6 +761,10 @@ local({
   mtext(sprintf("Final objective %.8f; mapping tolerance 1e-6", tail(reference$objective, 1)),
         side = 3, line = 0.05, cex = 0.75, adj = 0)
   invisible(dev.off())
+  cat(sprintf("Sparse design: %d x %d; nnz=%d; density=%.8f; column norms [%.12f, %.12f]; max |column sum|=%.3g\n",
+              sparse_n, sparse_p + 1L, sparse_nnz, sparse_density,
+              sqrt(min(sparse_column_squares)), sqrt(max(sparse_column_squares)),
+              max(abs(sparse_column_sums))))
   print(benchmark_results, row.names = FALSE)
   ## ---- end c3-curvature-exports
 })

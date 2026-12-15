@@ -16,13 +16,90 @@ dir.create(res_dir, recursive = TRUE, showWarnings = FALSE)
 set.seed(20261210)
 
 ## ---- c2-loss-functions
-# eq:q-check [2.1], eq:q-gaussian [2.33], eq:q-derivatives [2.30]：每个函数只处理一个数学对象。
+# eq:q-check [2.1], eq:q-gaussian [2.48], eq:q-derivatives [2.40]：每个函数只处理一个数学对象。
 rho <- function(u, tau) u * (tau - (u < 0))
 ell <- function(u, tau, h) {
   tau * u - u * pnorm(-u / h) + h * dnorm(u / h)
 }
 ell_prime <- function(u, tau, h) tau - pnorm(-u / h)
 ell_second <- function(u, h) dnorm(u / h) / h
+
+
+## ---- c2-uniform-functions
+# eq:q-uniform-stable [2.56], eq:q-uniform-loss [2.53], eq:q-uniform-first [2.54], eq:q-uniform-second [2.55].
+# q=(1-|u/h|)_+；写成 rho 加非负修正，避免端点附近相消。
+ell_uniform <- function(u, tau, h) {
+  q <- pmax(0, 1 - abs(u / h))
+  rho(u, tau) + h * q^2 / 4
+}
+prime_uniform <- function(u, tau, h) {
+  t <- u / h
+  q <- pmax(0, 1 - abs(t))
+  ifelse(t < 0, tau - 1 + q / 2, tau - q / 2)
+}
+second_uniform <- function(u, h) {
+  t <- abs(u / h)
+  ifelse(t == 1, NA_real_, ifelse(t < 1, 1 / (2 * h), 0))
+}
+
+## ---- c2-triangular-functions
+# eq:q-triangular-stable [2.62], eq:q-triangular-loss [2.59], eq:q-triangular-first [2.60], eq:q-triangular-second [2.61].
+ell_triangular <- function(u, tau, h) {
+  q <- pmax(0, 1 - abs(u / h))
+  rho(u, tau) + h * q^3 / 6
+}
+prime_triangular <- function(u, tau, h) {
+  t <- u / h
+  q <- pmax(0, 1 - abs(t))
+  tail <- q^2 / 2
+  ifelse(t < 0, tau - 1 + tail, tau - tail)
+}
+second_triangular <- function(u, h) pmax(0, 1 - abs(u / h)) / h
+
+## ---- c2-epanechnikov-functions
+# eq:q-epanechnikov-stable [2.68], eq:q-epanechnikov-loss [2.65], eq:q-epanechnikov-first [2.66], eq:q-epanechnikov-second [2.67].
+ell_epanechnikov <- function(u, tau, h) {
+  q <- pmax(0, 1 - abs(u / h))
+  rho(u, tau) + h * q^3 * (4 - q) / 16
+}
+prime_epanechnikov <- function(u, tau, h) {
+  t <- u / h
+  q <- pmax(0, 1 - abs(t))
+  tail <- q^2 * (3 - q) / 4
+  ifelse(t < 0, tau - 1 + tail, tau - tail)
+}
+second_epanechnikov <- function(u, h) {
+  q <- pmax(0, 1 - abs(u / h))
+  3 * q * (2 - q) / (4 * h)
+}
+
+## ---- c2-biweight-functions
+# eq:q-biweight-stable [2.74], eq:q-biweight-loss [2.71], eq:q-biweight-first [2.72], eq:q-biweight-second [2.73].
+ell_biweight <- function(u, tau, h) {
+  q <- pmax(0, 1 - abs(u / h))
+  rho(u, tau) + h * q^4 * (10 - 6 * q + q^2) / 32
+}
+prime_biweight <- function(u, tau, h) {
+  t <- u / h
+  q <- pmax(0, 1 - abs(t))
+  tail <- q^3 * (20 - 15 * q + 3 * q^2) / 16
+  ifelse(t < 0, tau - 1 + tail, tau - tail)
+}
+second_biweight <- function(u, h) {
+  q <- pmax(0, 1 - abs(u / h))
+  15 * (q * (2 - q))^2 / (16 * h)
+}
+
+## ---- c2-logistic-functions
+# eq:q-logistic-loss [2.76], eq:q-logistic-first [2.77], eq:q-logistic-second [2.78].
+ell_logistic <- function(u, tau, h) {
+  rho(u, tau) + h * log1p(exp(-abs(u / h)))
+}
+prime_logistic <- function(u, tau, h) tau - plogis(-u / h)
+second_logistic <- function(u, h) {
+  e <- exp(-abs(u / h))
+  e / (h * (1 + e)^2)
+}
 
 
 ## ---- c2-empirical-counts
@@ -110,7 +187,7 @@ legend("top", expression(partialdiff * phi[0](0) == group("[", list(-.6, .4), "]
 dev.off()
 
 ## ---- c2-empirical-risk-plot
-# eq:q-empirical-loss [2.20]、eq:q-gaussian [2.33]：两图使用同样本、分位水平与坐标轴。
+# eq:q-empirical-loss [2.20]、eq:q-gaussian [2.48]：两图使用同样本、分位水平与坐标轴。
 h_emp <- 0.7
 theta_emp <- sort(unique(c(seq(-1, 5, length.out = 601), y_emp)))
 emp_risk <- function(theta, tau) mean(rho(y_emp - theta, tau))
@@ -216,7 +293,7 @@ hand_root <- emp_smooth_roots[1]
 write.csv(hand, file.path(res_dir, "hand_example.csv"), row.names = FALSE)
 
 ## ---- c2-scalar-checks
-# eq:q-convolution [2.26]：数值积分检验闭式；非算法循环中逐次积分。
+# eq:q-convolution [2.36]：数值积分检验闭式；非算法循环中逐次积分。
 u_test <- c(-2, -0.4, 0, 0.7, 2)
 tau_test <- 0.75
 h_test <- 0.4
@@ -235,8 +312,101 @@ second_fd <- (ell_prime(u_test + delta, tau_test, h_test) -
 first_error <- max(abs(first_fd - ell_prime(u_test, tau_test, h_test)))
 second_error <- max(abs(second_fd - ell_second(u_test, h_test)))
 
+## ---- c2-kernel-checks
+# 独立原始密度；不使用闭式导数作积分被积函数。
+kernel_names <- c("Gaussian", "Uniform", "Triangular", "Epanechnikov", "Biweight", "Logistic")
+loss_functions <- list(ell, ell_uniform, ell_triangular, ell_epanechnikov, ell_biweight, ell_logistic)
+first_functions <- list(ell_prime, prime_uniform, prime_triangular,
+                        prime_epanechnikov, prime_biweight, prime_logistic)
+second_functions <- list(ell_second, second_uniform, second_triangular,
+                         second_epanechnikov, second_biweight, second_logistic)
+densities <- list(dnorm, function(z) as.numeric(abs(z) < 1) / 2,
+  function(z) pmax(0, 1 - abs(z)),
+  function(z) 3 / 4 * pmax(0, 1 - z^2),
+  function(z) 15 / 16 * pmax(0, 1 - z^2)^2,
+  function(z) { e <- exp(-abs(z))
+  e / (1 + e)^2 })
+# 分割积分含密度折点0、支撑端点和损失折点-u/h。
+# 在无穷区间也显式切出中心，避免极端残差将主要概率质量漏掉。
+split_integral <- function(f, lower, upper, extra = numeric()) {
+  cuts <- sort(unique(c(lower, upper, c(-40, -8, -1, 0, 1, 8, 40, extra)[
+    c(-40, -8, -1, 0, 1, 8, 40, extra) > lower & c(-40, -8, -1, 0, 1, 8, 40, extra) < upper])))
+  sum(vapply(seq_len(length(cuts) - 1), function(j) {
+    integrate(f, cuts[j], cuts[j + 1], rel.tol = 1e-10,
+              abs.tol = 1e-11, subdivisions = 1000)$value
+  }, numeric(1)))
+}
+h_kernel <- 0.4
+tau_kernel <- 0.75
+# 包括精确端点、两侧邻点、三角核零点、远尾与极远尾。
+t_kernel <- c(-1e4, -40, -8, -2, -1-1e-4, -1, -1+1e-4,
+              -.5, -1e-4, 0, 1e-4, .5, 1-1e-4, 1, 1+1e-4, 2, 8, 40, 1e4)
+expected_mu2 <- c(1, 1/3, 1/6, 1/5, 1/7, pi^2/3)
+expected_max <- c(dnorm(0), .5, 1, .75, 15/16, .25)
+kernel_checks <- do.call(rbind, lapply(seq_along(kernel_names), function(j) {
+  density <- densities[[j]]
+  loss <- loss_functions[[j]]
+  first <- first_functions[[j]]
+  second <- second_functions[[j]]
+  bound <- if (j %in% 2:5) 1 else Inf
+  mass <- split_integral(density, -bound, bound)
+  mu2 <- split_integral(function(z) z^2 * density(z), -bound, bound)
+  do.call(rbind, lapply(t_kernel, function(t) {
+    u <- h_kernel * t
+    quadrature <- split_integral(function(z) rho(u + h_kernel*z, tau_kernel) * density(z),
+                                 -bound, bound, -t)
+    cdf <- if (-t <= -bound) 0 else if (-t >= bound) 1 else
+      split_integral(density, -bound, -t)
+    # 相对局部步长在极远尾也保留有效数字，端点邻点则保持在同一光滑段。
+    d <- h_kernel * 1e-7 * max(1, abs(t))
+    fd1 <- (loss(u + d, tau_kernel, h_kernel) - loss(u - d, tau_kernel, h_kernel)) / (2*d)
+    fd2 <- (first(u + d, tau_kernel, h_kernel) - first(u - d, tau_kernel, h_kernel)) / (2*d)
+    s2 <- second(u, h_kernel)
+    undefined <- j == 2 && abs(t) == 1
+    stopifnot(is.na(s2) == undefined)
+    data.frame(kernel = kernel_names[j], t = t, loss_error = abs(quadrature-loss(u,tau_kernel,h_kernel)),
+      score_integral_error = abs(tau_kernel-cdf-first(u,tau_kernel,h_kernel)),
+      first_fd_error = abs(fd1-first(u,tau_kernel,h_kernel)),
+      second_fd_error = if (undefined) NA_real_ else abs(fd2-s2),
+      density_second_error = if (undefined) NA_real_ else abs(density(t)/h_kernel-s2),
+      mass_error = abs(mass-1), mu2_error = abs(mu2-expected_mu2[j]),
+      maximum_error = abs(density(0)-expected_max[j]))
+  }))
+}))
+# 均匀核端点只检验单侧差商；不可用中心差商定义二阶导数。
+knot_checks <- do.call(rbind, lapply(c(-1, 1), function(t) {
+  u <- h_kernel*t
+  d <- h_kernel*1e-6
+  first <- function(v) prime_uniform(v, tau_kernel, h_kernel)
+  data.frame(t = t, left = (first(u)-first(u-d))/d,
+             right = (first(u+d)-first(u))/d,
+             expected_left = if (t < 0) 0 else 1/(2*h_kernel),
+             expected_right = if (t < 0) 1/(2*h_kernel) else 0)
+}))
+stopifnot(max(kernel_checks$loss_error) < 1e-8,
+  max(kernel_checks$score_integral_error) < 1e-8,
+  max(kernel_checks$first_fd_error) < 1e-7,
+  max(kernel_checks$second_fd_error, na.rm = TRUE) < 3e-6,
+  max(kernel_checks$density_second_error, na.rm = TRUE) < 1e-12,
+  max(kernel_checks$mass_error) < 1e-9, max(kernel_checks$mu2_error) < 1e-9,
+  max(kernel_checks$maximum_error) < 1e-12,
+  max(abs(knot_checks$left-knot_checks$expected_left)) < 1e-8,
+  max(abs(knot_checks$right-knot_checks$expected_right)) < 1e-8)
+# 保留高斯函数数值，新增核不会更改后续回归目标。
+stopifnot(identical(ell(h_kernel*t_kernel, tau_kernel, h_kernel),
+  tau_kernel*(h_kernel*t_kernel) - (h_kernel*t_kernel)*pnorm(-(h_kernel*t_kernel)/h_kernel) + h_kernel*dnorm((h_kernel*t_kernel)/h_kernel)))
+write.csv(kernel_checks, file.path(res_dir, "kernel_closed_form_checks.csv"), row.names = FALSE)
+write.csv(knot_checks, file.path(res_dir, "uniform_knot_checks.csv"), row.names = FALSE)
+# NA 只表示均匀核端点二阶导数不存在；汇总时跳过这两个有意缺失的点。
+kernel_summary <- do.call(rbind, lapply(split(kernel_checks, kernel_checks$kernel), function(x) {
+  data.frame(kernel = x$kernel[1], lapply(x[-c(1,2)], max, na.rm = TRUE))
+}))
+write.csv(kernel_summary, file.path(res_dir, "kernel_check_summary.csv"), row.names = FALSE)
+print(kernel_summary, digits = 5, row.names = FALSE)
+
+
 ## ---- c2-population-bias
-# eq:q-normal-exact [2.47]：Y ~ N(0, sigma^2)，精确核卷积，不用 Monte Carlo 检验 O(h^2)。
+# eq:q-normal-exact [2.92]：Y ~ N(0, sigma^2)，精确核卷积，不用 Monte Carlo 检验 O(h^2)。
 sigma <- 1.5
 tau_pop <- 0.75
 q_pop <- sigma * qnorm(tau_pop)
@@ -252,7 +422,7 @@ population <- data.frame(h = h_grid, q = q_pop, q_h = q_h,
                          score = score_q,
                          score_over_h2 = score_q / h_grid^2,
                          score_limit = score_coefficient)
-# eq:q-score-bound [2.40]：全局 |f'| 的上界 M = phi(1)/sigma^2。
+# eq:q-score-bound [2.85]：全局 |f'| 的上界 M = phi(1)/sigma^2。
 M <- dnorm(1) / sigma^2
 stopifnot(all(abs(score_q) <= M * h_grid^2 / 2 + 1e-14),
           abs(tail(population$bias_over_h2, 1) / root_coefficient - 1) < 1e-3,
@@ -265,11 +435,11 @@ write.csv(population, file.path(res_dir, "population_bias.csv"), row.names = FAL
 
 u_dense <- seq(-5, 5, length.out = 2001)
 loss_gap <- ell(u_dense, tau_test, h_test) - rho(u_dense, tau_test)
-loss_bound <- h_test / sqrt(2 * pi)  # eq:q-loss-sharp-bound [2.38] (Gaussian)
+loss_bound <- h_test / sqrt(2 * pi)  # eq:q-loss-sharp-bound [2.83] (Gaussian)
 stopifnot(min(loss_gap) > -1e-12, max(loss_gap) <= loss_bound + 1e-12)
 
 ## ---- c2-matrix-functions
-# eq:q-matrix-gradient [2.68], eq:q-matrix-hessian [2.72]：显式设计矩阵含截距。
+# eq:q-matrix-gradient [2.112], eq:q-matrix-hessian [2.116]：显式设计矩阵含截距。
 qr_objective <- function(beta, X, y, tau, h) {
   mean(ell(y - drop(X %*% beta), tau, h))
 }
@@ -282,7 +452,7 @@ qr_hessian <- function(beta, X, y, h) {
   crossprod(X, X * (dnorm(r / h) / h)) / nrow(X)
 }
 ## ---- c2-smooth-gd
-# eq:q-gd [2.75]：alpha=1/L；没有外部 QR 优化包，没有隐藏线搜索。
+# eq:q-gd [2.119]：alpha=1/L；没有外部 QR 优化包，没有隐藏线搜索。
 smooth_qr <- function(X, y, tau, h, maxit = 60000, tol = 1e-8) {
   lambda_max <- max(eigen(crossprod(X) / nrow(X), symmetric = TRUE,
                           only.values = TRUE)$values)
@@ -305,7 +475,7 @@ smooth_qr <- function(X, y, tau, h, maxit = 60000, tol = 1e-8) {
 }
 
 ## ---- c2-location-scale
-# eq:q-location-scale [2.77]：保留原 note.R 的数据机制，仅缩小 n；使用自写算法。
+# eq:q-location-scale [2.121]：保留原 note.R 的数据机制，仅缩小 n；使用自写算法。
 n <- 600
 x1 <- abs(rnorm(n))
 x2 <- runif(n)
@@ -366,19 +536,43 @@ legend("topright", c("h = 0 (strict indicator)", "h = 0.05", "h = 0.1", "h = 0.2
        col = c("grey50", cols), lwd = c(3, 2, 2, 2), bty = "n", cex = 0.8)
 dev.off()
 
-pdf(file.path(fig_dir, "loss_derivatives.pdf"), width = 9, height = 3.4)
-par(mfrow = c(1, 3), mar = c(4, 4, 2, 1))
-u <- seq(-1, 1, length.out = 1001)
-plot(u, rho(u, 0.75), type = "l", lwd = 2, xlab = "u", ylab = "Loss", main = "tau = 0.75")
-lines(u, ell(u, 0.75, 0.15), col = "steelblue", lwd = 2)
-legend("topleft", c("Check", "Gaussian h=0.15"), col = c("black", "steelblue"),
-       lty = 1, bty = "n", cex = 0.7)
-plot(u, ell_prime(u, 0.75, 0.15), type = "l", col = "steelblue", lwd = 2,
-     xlab = "u", ylab = "First derivative")
-abline(h = 0, lty = 3)
-plot(u, ell_second(u, 0.15), type = "l", col = "steelblue", lwd = 2,
-     xlab = "u", ylab = "Second derivative")
+## ---- c2-kernel-comparison-plot
+pdf(file.path(fig_dir, "loss_derivatives.pdf"), width = 9, height = 4.8)
+layout(matrix(c(1,2,3,4,4,4), nrow = 2, byrow = TRUE), heights = c(4, .8))
+par(mar = c(4.2, 4.3, 2, .8))
+u <- sort(unique(c(seq(-.8, .8, length.out = 2401), -.15, 0, .15)))
+plot_tau <- .75
+plot_h <- .15
+kernel_colors <- c("#2166AC", "#B35806", "#1B7837", "#762A83", "#D73027", "#008B8B")
+for (panel in 1:3) {
+  functions <- list(loss_functions, first_functions, second_functions)[[panel]]
+  curves <- lapply(functions, function(f) {
+    if (panel == 3) f(u, plot_h) else f(u, plot_tau, plot_h)
+  })
+  plot(NA, xlim = range(u), ylim = range(unlist(curves), na.rm = TRUE), xlab = "Residual u",
+       ylab = c("Convolved loss", "First derivative", "Second derivative")[panel],
+       main = c("tau = 0.75, h = 0.15", "Same tau and h", "Same tau and h")[panel])
+  if (panel == 1) lines(u, rho(u, plot_tau), col = "grey55", lty = 2, lwd = 1.5)
+  abline(v = c(-plot_h, plot_h), col = "grey85", lty = 3)
+  for (j in seq_along(kernel_names)) {
+    if (panel == 3 && j == 2) next
+    lines(u, curves[[j]], col = kernel_colors[j], lty = j, lwd = 1.8)
+  }
+  if (panel == 3) {
+    # 三条独立水平线；端点没有函数值，四个空心点只标单侧极限。
+    segments(c(min(u), -plot_h, plot_h), c(0, 1/(2*plot_h), 0),
+             c(-plot_h, plot_h, max(u)), c(0, 1/(2*plot_h), 0),
+             col = kernel_colors[2], lwd = 1.8, lty = 2)
+    points(rep(c(-plot_h, plot_h), each = 2), rep(c(0, 1/(2*plot_h)), 2),
+           pch = 21, bg = "white", col = kernel_colors[2], cex = .9, lwd = 1.4)
+  }
+}
+par(mar = c(0,0,0,0))
+plot.new()
+legend("center", c(kernel_names, "Check loss"), col = c(kernel_colors, "grey55"),
+       lty = c(1:6, 2), lwd = 1.8, bty = "n", ncol = 4, cex = .9)
 dev.off()
+
 
 pdf(file.path(fig_dir, "population_bias.pdf"), width = 7, height = 4.6)
 plot(population$h, population$bias_over_h2, type = "b", pch = 16,
@@ -420,6 +614,7 @@ print(checks, digits = 8)
 print(coefficients, digits = 8)
 
 ## ---- c2-robust-median-demo
+## ---- c2-robust-median-data
 set.seed(20261211)
 n_demo <- 240
 x_demo <- runif(n_demo, -2, 2)
@@ -434,7 +629,8 @@ tau_demo <- 0.5
 h_demo <- 0.7
 tol_demo <- 1e-6
 
-# eq:q-curvature-bound [2.74]：最大特征值给出全局曲率上界。
+## ---- c2-robust-median-fit
+# eq:q-curvature-bound [2.118]：最大特征值给出全局曲率上界。
 lambda_demo <- max(eigen(crossprod(X_demo) / n_demo,
                          symmetric = TRUE, only.values = TRUE)$values)
 L_demo <- dnorm(0) / h_demo * lambda_demo
@@ -446,7 +642,7 @@ median_gd <- function(y, alpha, maxit = 20000) {
   for (k in 0:maxit) {
     beta_path[k + 1, ] <- beta
     loss_path[k + 1] <- qr_objective(beta, X_demo, y, tau_demo, h_demo)
-    # eq:q-matrix-gradient [2.68]、eq:q-gd [2.75]：先检查梯度，再更新。
+    # eq:q-matrix-gradient [2.112]、eq:q-gd [2.119]：先检查梯度，再更新。
     g <- qr_gradient(beta, X_demo, y, tau_demo, h_demo)
     grad_norm <- sqrt(sum(g^2))
     if (grad_norm <= tol_demo || k == maxit) break
@@ -456,6 +652,7 @@ median_gd <- function(y, alpha, maxit = 20000) {
        loss = loss_path[seq_len(k + 1)], iterations = k, grad_norm = grad_norm)
 }
 
+## ---- c2-robust-median-runs
 median_small <- median_gd(y_demo, 0.01)
 median_spectral <- median_gd(y_demo, 1 / L_demo)
 median_clean <- median_gd(y_clean, 1 / L_demo)
@@ -464,6 +661,7 @@ beta_spectral <- drop(tail(median_spectral$beta, 1))
 beta_clean <- drop(tail(median_clean$beta, 1))
 ols_demo <- unname(coef(lm(y_demo ~ x_demo)))
 ols_clean <- unname(coef(lm(y_clean ~ x_demo)))
+## ---- c2-robust-median-validation
 
 # 同一无噪声网格相对真值的预测 RMSE，隔离拟合直线本身的偏差。
 x_eval <- seq(-2, 2, length.out = 1001)

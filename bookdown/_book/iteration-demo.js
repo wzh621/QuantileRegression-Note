@@ -35,13 +35,18 @@
     const source = container.querySelector('script.gd-demo-data[type="application/json"]');
     if (!source) return;
     const {mode} = container.dataset;
-    const lossOnly = mode === "loss-comparison";
+    const multi = mode === "multi-comparison";
+    const lossOnly = mode === "loss-comparison" || multi;
     const smallOnly = mode === "small";
     let data;
+    let inputRuns;
     try {
       data = JSON.parse(source.textContent);
       const finiteArray = a => Array.isArray(a) && a.length > 0 && a.every(Number.isFinite);
-      const validRuns = [data.small, data.spectral].every(run =>
+      inputRuns = multi ? data.runs : [data.small, data.spectral];
+      const validRuns = Array.isArray(inputRuns) && (!multi || (inputRuns.length === 3 &&
+        inputRuns.every(run => run && typeof run.name === "string" && run.name.trim() &&
+          /^#[0-9a-f]{6}$/i.test(run.color)))) && inputRuns.every(run =>
         run && Number.isFinite(run.alpha) && run.alpha > 0 && finiteArray(run.loss) &&
         (lossOnly || (Array.isArray(run.beta) && run.beta.length === run.loss.length &&
           run.beta.every(b => finiteArray(b) && b.length === 2))));
@@ -49,8 +54,8 @@
           (data.lossLabel !== undefined && (typeof data.lossLabel !== "string" || !data.lossLabel.trim()))) {
         throw new Error("数据结构不完整");
       }
-      if (lossOnly && data.selection !== undefined &&
-          !validSelection(data.selection, [data.small, data.spectral])) {
+      if ((multi && (!data.selection || inputRuns.some(run => run.selection?.[0]?.length !== 0))) ||
+          (lossOnly && data.selection !== undefined && !validSelection(data.selection, inputRuns))) {
         throw new Error("变量选择轨迹数据结构不完整");
       }
       if (!lossOnly && (!finiteArray(data.x) || !finiteArray(data.y) || data.x.length !== data.y.length ||
@@ -70,7 +75,9 @@
       return;
     }
     container.dataset.gdDemoReady = "true";
-    const runs = smallOnly ? [data.small] : [data.small, data.spectral];
+    const runs = smallOnly ? [data.small] : inputRuns;
+    const runNames = multi ? runs.map(run => run.name) : names;
+    const runColors = multi ? runs.map(run => run.color) : colors;
     const selection = lossOnly ? data.selection : undefined;
     const lossLabel = data.lossLabel ?? "平方损失";
     const logIterations = data.iterationScale === "log1p";
@@ -81,18 +88,18 @@
     const last = Math.max(...runs.map(run => run.loss.length - 1));
     let k = 0;
     let timer = null;
-    const plotDescription = lossOnly ? `近端梯度下降步长比较。图中显示两种步长的${lossLabel}轨迹。` :
+    const plotDescription = lossOnly ? `近端梯度下降步长比较。图中显示${runs.length}种步长的${lossLabel}轨迹。` :
       `${smallOnly ? "小步长梯度下降" : "梯度下降比较"}。左图为散点与当前拟合线，右图为${lossLabel}轨迹。`;
-    const selectionDescription = selection ? "下方两图分别显示当前非零系数、真实系数及变量选择计数。" : "";
+    const selectionDescription = selection ? `下方${runs.length}图分别显示当前非零系数、真实系数及变量选择计数。` : "";
     const svg = svgNode("svg", {
-      viewBox: `0 0 ${lossOnly ? 680 : 1000} ${selection ? 668 : Math.max(390, 375 + 21 * leftLegendSize)}`,
+      viewBox: `0 0 ${lossOnly ? 680 : 1000} ${selection ? (multi ? 1348 : 668) : Math.max(390, 375 + 21 * leftLegendSize)}`,
       width: "100%", role: "img", tabindex: "0",
       "aria-label": `${plotDescription}${selectionDescription}左右方向键步进，Home 回到初值，End 到终点。`
     }, container);
-    svgNode("title", {}, svg, smallOnly ? "固定小步长的梯度下降过程" : "同一迭代次数下的小步长与特征值步长比较");
+    svgNode("title", {}, svg, multi ? "稀疏设计阵三种步长比较" : smallOnly ? "固定小步长的梯度下降过程" : "同一迭代次数下的小步长与特征值步长比较");
     const toleranceLabel = lossOnly ? "梯度映射范数容差" : "梯度范数容差";
     svgNode("desc", {}, svg, smallOnly ? "从零初值开始，以固定小步长更新，直到梯度范数小于容差。" :
-      `两种方法使用相同数据、零初值与${lossOnly ? toleranceLabel : "梯度容差"}。较快的方法收敛后保持终点。`);
+      `${runs.length}种方法使用相同数据、零初值与${lossOnly ? toleranceLabel : "梯度容差"}。较快的方法收敛后保持终点。`);
     const fitPanel = { x: 65, y: 65, w: 375, h: 235 };
     const lossPanel = lossOnly ? { x: 84, y: 65, w: 570, h: 235 } : { x: 575, y: 65, w: 375, h: 235 };
     const scale = (v, domain, start, span) => start + (v - domain[0]) / (domain[1] - domain[0]) * span;
@@ -178,18 +185,19 @@
     const lossPaths = [];
     const lossDots = [];
     runs.forEach((_, i) => {
-      const style = { stroke: colors[i], "stroke-width": 2.5, fill: "none" };
+      const style = { stroke: runColors[i], "stroke-width": 2.5, fill: "none" };
       if (i === 0) style["stroke-dasharray"] = "7 4";
       if (!lossOnly) fitLines.push(svgNode("line", { ...style, class: "gd-fit" }, svg));
       lossPaths.push(svgNode("path", { ...style, class: "gd-loss-path" }, lossGroup));
-      lossDots.push(svgNode("circle", { r: 4.5, fill: colors[i], stroke: "white", "stroke-width": 1 }, lossGroup));
-      legendLine(style, names[i], (lossOnly ? 165 : (leftLegendSize ? lossPanel.x : 285)) + i * 175, 380);
+      lossDots.push(svgNode("circle", { r: 4.5, fill: runColors[i], stroke: "white", "stroke-width": 1 }, lossGroup));
+      legendLine(style, runNames[i], (lossOnly ? (multi ? 105 : 165) : (leftLegendSize ? lossPanel.x : 285)) + i * 175, 380);
     });
 
     function selectionPanel(run, i) {
       const {p, trueSupport, trueBeta, ylim} = selection;
       const truth = new Set(trueSupport);
-      const panel = { x: 76 + i * 321, y: 482, w: 250, h: 106 };
+      const panel = multi ? { x: 84, y: 490 + i * 310, w: 570, h: 150 } :
+        { x: 76 + i * 321, y: 482, w: 250, h: 106 };
       const xDomain = [1, p];
       const xTicks = [...new Set([1, Math.round(p / 4), Math.round(p / 2), Math.round(p * 3 / 4), p])];
       // Use rounded ticks so the zero baseline is labeled on both panels.
@@ -199,7 +207,7 @@
       const first = Math.ceil(ylim[0] / step);
       const yTicks = Array.from({length: Math.floor(ylim[1] / step) - first + 1}, (_, idx) => (first + idx) * step);
       const group = svgNode("g", {class: "gd-selection-panel"}, svg);
-      axes(panel, xDomain, ylim, names[i], "变量序号 j", "系数 βⱼ", {xTicks, yTicks, group});
+      axes(panel, xDomain, ylim, runNames[i], "变量序号 j", "系数 βⱼ", {xTicks, yTicks, group});
       const zero = py(0, panel, ylim);
       svgNode("line", {x1: panel.x, x2: panel.x + panel.w, y1: zero, y2: zero, stroke: "#aaa"}, group);
       const estimates = svgNode("g", {class: "gd-selection-estimates"}, group);
@@ -212,7 +220,7 @@
         svgNode("title", {}, mark, `真实系数 β[${j}] = ${trueBeta[idx]}`);
       });
       const counts = svgNode("text", {class: "gd-selection-counts", x: panel.x + panel.w / 2,
-        y: 657, "text-anchor": "middle", "font-size": 15}, group);
+        y: multi ? panel.y + panel.h + 70 : 657, "text-anchor": "middle", "font-size": 15}, group);
       let renderedIndex;
       return index => {
         if (index === renderedIndex) return;
@@ -224,16 +232,16 @@
           if (truth.has(j)) tp++;
           const x = px(j, panel, xDomain);
           const y = py(value, panel, ylim);
-          svgNode("line", {x1: x, x2: x, y1: zero, y2: y, stroke: colors[i]}, marks);
+          svgNode("line", {x1: x, x2: x, y1: zero, y2: y, stroke: runColors[i]}, marks);
           const dot = svgNode("circle", {class: "gd-selection-estimate", "data-variable": j,
-            cx: x, cy: y, r: 2, fill: colors[i]}, marks);
+            cx: x, cy: y, r: 2, fill: runColors[i]}, marks);
           svgNode("title", {}, dot, `估计系数 β[${j}] = ${number(value)}`);
         }
         estimates.replaceChildren(marks);
         counts.textContent = `已选 ${frame.length} · TP ${tp} · FP ${frame.length - tp} · FN ${truth.size - tp}`;
       };
     }
-    if (selection) svgNode("text", {x: 340, y: 413, "text-anchor": "middle", "font-size": 15}, svg,
+    if (selection) svgNode("text", {x: 340, y: multi ? 418 : 413, "text-anchor": "middle", "font-size": 15}, svg,
       "◇ 真实系数　　● 非零估计");
     const renderSelection = selection ? runs.map(selectionPanel) : [];
 
@@ -280,7 +288,7 @@
         lossPaths[i].setAttribute("d", path.join(" "));
         lossDots[i].setAttribute("cx", iterationX(k));
         lossDots[i].setAttribute("cy", py(run.loss[index], lossPanel, lossDomain));
-        details.push(`${names[i]} α=${number(run.alpha)}，${lossLabel}=${number(run.loss[index])}${index === run.loss.length - 1 ? "（已收敛）" : ""}`);
+        details.push(`${runNames[i]} ${multi && run.name === "回溯步长" ? "末步 α" : "α"}=${number(run.alpha)}，${lossLabel}=${number(run.loss[index])}${index === run.loss.length - 1 ? "（已收敛）" : ""}`);
       });
       slider.value = String(k);
       slider.setAttribute("aria-valuetext", `第 ${k} 次迭代`);
