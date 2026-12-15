@@ -133,7 +133,7 @@ write.csv(data.frame(k = 0:12, theta = upper_path, risk = upper_risks),
           file.path(res_dir, "quadratic-upper-iterations.csv"), row.names = FALSE)
 
 ## ---- c1-ols-data
-# eq:linear-model [1.42]、eq:ols-gradient [1.43]、eq:ols-update [1.44]
+# eq:linear-model [1.46]、eq:ols-gradient [1.49]、eq:ols-update [1.51]
 set.seed(101)
 n <- 500
 x <- runif(n, -2, 2)
@@ -145,7 +145,7 @@ y <- as.vector(X %*% beta_true + rnorm(n, sd = sigma_true))
 ols_loss <- function(beta) mean((y - X %*% beta)^2) / 2
 
 ## ---- c1-small-rate
-# eq:ols-gradient [1.43]、eq:ols-update [1.44]：固定小步长、零初值和梯度范数容差，轨迹包含初值。
+# eq:ols-gradient [1.49]、eq:ols-update [1.51]：固定小步长、零初值和梯度范数容差，轨迹包含初值。
 small_alpha <- 0.01
 beta <- c(0, 0)
 small_beta_path <- matrix(beta, nrow = 1)
@@ -186,7 +186,7 @@ dev.off()
 
 ## ---- c1-ols
 beta <- c(0, 0)
-# eq:ols-step [1.46]：L 为 X'X/n 的最大特征值，alpha = 1/L
+# eq:ols-step [1.53]：L 为 X'X/n 的最大特征值，alpha = 1/L
 L <- max(eigen(crossprod(X) / n, symmetric = TRUE)$values)
 alpha <- 1 / L
 ols_alpha <- alpha
@@ -196,12 +196,12 @@ converged <- FALSE
 for (k in 1:10000) {
   eta <- as.vector(X %*% beta)
   r <- y - eta
-  gradient <- -as.vector(crossprod(X, r)) / n   # eq:ols-gradient [1.43]
+  gradient <- -as.vector(crossprod(X, r)) / n   # eq:ols-gradient [1.49]
   if (sqrt(sum(gradient^2)) < 1e-8) {
     converged <- TRUE
     break
   }
-  beta <- beta - alpha * gradient               # eq:ols-update [1.44]
+  beta <- beta - alpha * gradient               # eq:ols-update [1.51]
   ols_beta_path <- rbind(ols_beta_path, beta)
   history <- c(history, ols_loss(beta))
 }
@@ -301,15 +301,15 @@ demo_json <- paste0('{"x":', json_numbers(x), ',"y":', json_numbers(y),
 writeLines(demo_json, file.path(res_dir, "learning-rate-demo.json"))
 
 ## ---- c1-normal
-# eq:normal-gradient [1.50]、eq:normal-update [1.51]：固定方差下的系数 GD
-# 复用 set.seed(101) 生成的 OLS 数据；拟合后按 eq:normal-solution [1.52] 估计方差
+# eq:normal-gradient [1.57]、eq:normal-update [1.58]：固定方差下的系数 GD
+# 复用 set.seed(101) 生成的 OLS 数据；拟合后按 eq:normal-solution [1.59] 估计方差
 normal_loss <- function(beta, sigma2) {
   eta <- as.vector(X %*% beta)
   (log(2 * pi * sigma2) + mean((y - eta)^2) / sigma2) / 2
 }
 sigma2_fixed <- sigma_true^2
 beta <- c(0, 0)
-# eq:normal-update [1.51]：正态步长等于最小二乘步长乘以 sigma2_fixed。
+# eq:normal-update [1.58]：正态步长等于最小二乘步长乘以 sigma2_fixed。
 alpha <- sigma2_fixed / max(eigen(crossprod(X) / n, symmetric = TRUE)$values)
 history <- normal_loss(beta, sigma2_fixed)
 converged <- FALSE
@@ -342,7 +342,7 @@ legend("topleft", c("OLS GD", "Normal MLE GD"), lty = c(1, 2),
        col = c("#2f6f9f", "#18a999"), lwd = 2, bty = "n")
 
 ## ---- c1-logistic
-# eq:logistic-model [1.53]：Logistic 模型；响应取 0 或 1
+# eq:logistic-model [1.60]：Logistic 模型；响应取 0 或 1
 set.seed(102)
 n_b <- 800
 x_b <- runif(n_b, -2, 2)
@@ -353,23 +353,23 @@ y_b <- rbinom(n_b, size = 1, prob = p_true)
 
 logistic_loss <- function(beta) {
   eta <- as.vector(X_b %*% beta)
-  # eq:softplus-stable [1.56]：log(1+exp(eta)) 的数值稳定恒等式
+  # eq:softplus-stable [1.63]：log(1+exp(eta)) 的数值稳定恒等式
   mean(pmax(eta, 0) + log1p(exp(-abs(eta))) - y_b * eta)
 }
 beta <- c(0, 0)
 L <- max(eigen(crossprod(X_b) / n_b, symmetric = TRUE)$values) / 4
-alpha <- 1 / L                                  # eq:logistic-step [1.59]
+alpha <- 1 / L                                  # eq:logistic-step [1.69]
 history <- logistic_loss(beta)
 converged <- FALSE
 for (k in 1:10000) {
   eta <- as.vector(X_b %*% beta)
-  p_hat <- plogis(eta)      # eq:logistic-model [1.53]
-  gradient <- as.vector(crossprod(X_b, p_hat - y_b)) / n_b # eq:logistic-gradient [1.58]
+  p_hat <- plogis(eta)      # eq:logistic-model [1.60]
+  gradient <- as.vector(crossprod(X_b, p_hat - y_b)) / n_b # eq:logistic-gradient [1.67]
   if (sqrt(sum(gradient^2)) < 1e-8) {
     converged <- TRUE
     break
   }
-  beta <- beta - alpha * gradient               # eq:logistic-update [1.60]
+  beta <- beta - alpha * gradient               # eq:logistic-update [1.70]
   history <- c(history, logistic_loss(beta))
 }
 logistic_beta <- beta
@@ -391,7 +391,7 @@ plot(seq_along(history) - 1, history, type = "l", lwd = 2,
      xlab = "Iteration", ylab = "Bernoulli average negative log likelihood")
 
 ## ---- c1-poisson
-# eq:poisson-model [1.61]：Poisson 回归，响应是非负整数
+# eq:poisson-model [1.71]：Poisson 回归，响应是非负整数
 set.seed(103)
 n_p <- 800
 x_p <- runif(n_p, -1.5, 1.5)
@@ -402,22 +402,22 @@ y_p <- rpois(n_p, lambda = lambda_true)
 
 poisson_loss <- function(beta) {
   eta <- as.vector(X_p %*% beta)
-  mean(exp(eta) - y_p * eta)                      # eq:poisson-objective [1.64]，去掉常数
+  mean(exp(eta) - y_p * eta)                      # eq:poisson-objective [1.74]，去掉常数
 }
 beta <- c(0, 0)
 history <- poisson_loss(beta)
 converged <- FALSE
 for (k in 1:10000) {
   eta <- as.vector(X_p %*% beta)
-  lambda_hat <- exp(eta)   # eq:poisson-model [1.61]
-  gradient <- as.vector(crossprod(X_p, lambda_hat - y_p)) / n_p # eq:poisson-gradient [1.65]
+  lambda_hat <- exp(eta)   # eq:poisson-model [1.71]
+  gradient <- as.vector(crossprod(X_p, lambda_hat - y_p)) / n_p # eq:poisson-gradient [1.76]
   g2 <- sum(gradient^2)
   if (sqrt(g2) < 1e-8) {
     converged <- TRUE
     break
   }
-  # eq:armijo [1.68]、eq:poisson-update [1.69]：Poisson 曲率无全局上界，回溯选择步长
-  # eq:poisson-hessian [1.66]、eq:poisson-trial [1.67]：局部曲率只决定初始试探步
+  # eq:armijo [1.80]、eq:poisson-update [1.81]：Poisson 曲率无全局上界，回溯选择步长
+  # eq:poisson-hessian [1.78]、eq:poisson-trial [1.79]：局部曲率只决定初始试探步
   H <- crossprod(X_p, X_p * lambda_hat) / n_p
   L_local <- max(eigen(H, symmetric = TRUE)$values)
   alpha <- 1 / L_local
@@ -451,7 +451,7 @@ plot(seq_along(history) - 1, history, type = "l", lwd = 2,
      xlab = "Iteration", ylab = "Poisson objective (constant omitted)")
 
 ## ---- c1-checks
-# eq:ols-gradient [1.43]、eq:normal-gradient [1.50]、eq:logistic-gradient [1.58]、eq:poisson-gradient [1.65]
+# eq:ols-gradient [1.49]、eq:normal-gradient [1.57]、eq:logistic-gradient [1.67]、eq:poisson-gradient [1.76]
 # 数值核对只比较同一数据的解，不要求估计值等于模拟真值
 checks <- data.frame(
   model = c("OLS", "Normal MLE", "Logistic", "Poisson"),
