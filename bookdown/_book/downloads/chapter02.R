@@ -73,7 +73,7 @@ write.csv(data.frame(tau = tau_emp, lower = emp_sets[, 1], upper = emp_sets[, 2]
 emp_rows <- with(emp_counts, sprintf("%.1f & %.1f & %.2f & %.2f & %.3f & %.2f & %.2f \\\\",
                                      tau, theta, F_left, F_at, risk, left, right))
 writeLines(c("\\begin{center}", "\\begin{tabular}{rrrrrrr}", "\\toprule",
-             "$\\tau$ & $\\theta$ & $F_n(\\theta-)$ & $F_n(\\theta)$ & $Q_n$ & $Q'_{n,-}$ & $Q'_{n,+}$ \\\\",
+             "$\\tau$ & $\\theta$ & $F_n(\\theta-)$ & $F_n(\\theta)$ & $Q_\\tau$ & $Q'_{\\tau,-}$ & $Q'_{\\tau,+}$ \\\\",
              "\\midrule", emp_rows, "\\bottomrule", "\\end{tabular}", "\\end{center}"),
            file.path(res_dir, "empirical_counts.tex"))
 print(emp_counts, row.names = FALSE)
@@ -269,7 +269,7 @@ loss_bound <- h_test / sqrt(2 * pi)  # eq:q-loss-sharp-bound [2.38] (Gaussian)
 stopifnot(min(loss_gap) > -1e-12, max(loss_gap) <= loss_bound + 1e-12)
 
 ## ---- c2-matrix-functions
-# eq:q-matrix-gradient [2.53], eq:q-matrix-hessian [2.54]：显式设计矩阵含截距。
+# eq:q-matrix-gradient [2.68], eq:q-matrix-hessian [2.72]：显式设计矩阵含截距。
 qr_objective <- function(beta, X, y, tau, h) {
   mean(ell(y - drop(X %*% beta), tau, h))
 }
@@ -282,7 +282,7 @@ qr_hessian <- function(beta, X, y, h) {
   crossprod(X, X * (dnorm(r / h) / h)) / nrow(X)
 }
 ## ---- c2-smooth-gd
-# eq:q-gd [2.57]：alpha=1/L；没有外部 QR 优化包，没有隐藏线搜索。
+# eq:q-gd [2.75]：alpha=1/L；没有外部 QR 优化包，没有隐藏线搜索。
 smooth_qr <- function(X, y, tau, h, maxit = 60000, tol = 1e-8) {
   lambda_max <- max(eigen(crossprod(X) / nrow(X), symmetric = TRUE,
                           only.values = TRUE)$values)
@@ -305,7 +305,7 @@ smooth_qr <- function(X, y, tau, h, maxit = 60000, tol = 1e-8) {
 }
 
 ## ---- c2-location-scale
-# eq:q-location-scale [2.59]：保留原 note.R 的数据机制，仅缩小 n；使用自写算法。
+# eq:q-location-scale [2.77]：保留原 note.R 的数据机制，仅缩小 n；使用自写算法。
 n <- 600
 x1 <- abs(rnorm(n))
 x2 <- runif(n)
@@ -434,7 +434,7 @@ tau_demo <- 0.5
 h_demo <- 0.7
 tol_demo <- 1e-6
 
-# eq:q-curvature-bound [2.56]：最大特征值给出全局曲率上界。
+# eq:q-curvature-bound [2.74]：最大特征值给出全局曲率上界。
 lambda_demo <- max(eigen(crossprod(X_demo) / n_demo,
                          symmetric = TRUE, only.values = TRUE)$values)
 L_demo <- dnorm(0) / h_demo * lambda_demo
@@ -446,7 +446,7 @@ median_gd <- function(y, alpha, maxit = 20000) {
   for (k in 0:maxit) {
     beta_path[k + 1, ] <- beta
     loss_path[k + 1] <- qr_objective(beta, X_demo, y, tau_demo, h_demo)
-    # eq:q-matrix-gradient [2.53]、eq:q-gd [2.57]：先检查梯度，再更新。
+    # eq:q-matrix-gradient [2.68]、eq:q-gd [2.75]：先检查梯度，再更新。
     g <- qr_gradient(beta, X_demo, y, tau_demo, h_demo)
     grad_norm <- sqrt(sum(g^2))
     if (grad_norm <= tol_demo || k == maxit) break
