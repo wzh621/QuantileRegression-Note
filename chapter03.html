@@ -4,18 +4,18 @@
 
   <meta charset="utf-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <title>第 3 章 高维变量选择与近端梯度算法 | 分位回归讲义</title>
-  <meta name="description" content="第 3 章 高维变量选择与近端梯度算法 | 分位回归讲义" />
+  <title>第 3 章 均值回归的高维变量选择 | 分位回归讲义</title>
+  <meta name="description" content="第 3 章 均值回归的高维变量选择 | 分位回归讲义" />
   <meta name="generator" content="bookdown 0.47 and GitBook 2.6.7" />
 
-  <meta property="og:title" content="第 3 章 高维变量选择与近端梯度算法 | 分位回归讲义" />
+  <meta property="og:title" content="第 3 章 均值回归的高维变量选择 | 分位回归讲义" />
   <meta property="og:type" content="book" />
   
   
   
 
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="第 3 章 高维变量选择与近端梯度算法 | 分位回归讲义" />
+  <meta name="twitter:title" content="第 3 章 均值回归的高维变量选择 | 分位回归讲义" />
   
   
   
@@ -261,35 +261,53 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <li class="chapter" data-level="2.10" data-path="chapter02.html"><a href="chapter02.html#独立复现与逐式核验"><i class="fa fa-check"></i><b>2.10</b> 独立复现与逐式核验</a></li>
 <li class="chapter" data-level="2.11" data-path="chapter02.html"><a href="chapter02.html#来源对应与阅读检查"><i class="fa fa-check"></i><b>2.11</b> 来源对应与阅读检查</a></li>
 </ul></li>
-<li class="chapter" data-level="3" data-path="chapter03.html"><a href="chapter03.html"><i class="fa fa-check"></i><b>3</b> 高维变量选择与近端梯度算法</a>
+<li class="chapter" data-level="3" data-path="chapter03.html"><a href="chapter03.html"><i class="fa fa-check"></i><b>3</b> 均值回归的高维变量选择</a>
 <ul>
-<li class="chapter" data-level="3.1" data-path="chapter03.html"><a href="chapter03.html#从最小二乘到-lasso"><i class="fa fa-check"></i><b>3.1</b> 从最小二乘到 Lasso</a>
+<li class="chapter" data-level="3.1" data-path="chapter03.html"><a href="chapter03.html#lasso-回归"><i class="fa fa-check"></i><b>3.1</b> Lasso 回归</a>
 <ul>
 <li class="chapter" data-level="3.1.1" data-path="chapter03.html"><a href="chapter03.html#多大的惩罚会让所有斜率归零"><i class="fa fa-check"></i><b>3.1.1</b> 多大的惩罚会让所有斜率归零</a></li>
 </ul></li>
-<li class="chapter" data-level="3.2" data-path="chapter03.html"><a href="chapter03.html#最小化二次上界并更新系数"><i class="fa fa-check"></i><b>3.2</b> 最小化二次上界并更新系数</a>
+<li class="chapter" data-level="3.2" data-path="chapter03.html"><a href="chapter03.html#近端梯度下降算法"><i class="fa fa-check"></i><b>3.2</b> 近端梯度下降算法</a>
 <ul>
 <li class="chapter" data-level="3.2.1" data-path="chapter03.html"><a href="chapter03.html#为什么构造上界怎样求它的次微分"><i class="fa fa-check"></i><b>3.2.1</b> 为什么构造上界，怎样求它的次微分</a></li>
 <li class="chapter" data-level="3.2.2" data-path="chapter03.html"><a href="chapter03.html#由零次梯度条件算出软阈值"><i class="fa fa-check"></i><b>3.2.2</b> 由零次梯度条件算出软阈值</a></li>
 <li class="chapter" data-level="3.2.3" data-path="chapter03.html"><a href="chapter03.html#用梯度映射的范数判断何时停止"><i class="fa fa-check"></i><b>3.2.3</b> 用梯度映射的范数判断何时停止</a></li>
 </ul></li>
-<li class="chapter" data-level="3.3" data-path="chapter03.html"><a href="chapter03.html#高维时如何计算或替代最大特征值"><i class="fa fa-check"></i><b>3.3</b> 高维时如何计算或替代最大特征值</a>
+<li class="chapter" data-level="3.3" data-path="chapter03.html"><a href="chapter03.html#sec-c3-learning-rate"><i class="fa fa-check"></i><b>3.3</b> 学习率的选择方法</a>
 <ul>
-<li class="chapter" data-level="3.3.1" data-path="chapter03.html"><a href="chapter03.html#用较小的矩阵计算最大特征值"><i class="fa fa-check"></i><b>3.3.1</b> 用较小的矩阵计算最大特征值</a></li>
-<li class="chapter" data-level="3.3.2" data-path="chapter03.html"><a href="chapter03.html#计算迹的上界再用回溯检验试探步长"><i class="fa fa-check"></i><b>3.3.2</b> 计算迹的上界，再用回溯检验试探步长</a></li>
+<li class="chapter" data-level="3.3.1" data-path="chapter03.html"><a href="chapter03.html#最大特征值学习率"><i class="fa fa-check"></i><b>3.3.1</b> 最大特征值学习率</a></li>
+<li class="chapter" data-level="3.3.2" data-path="chapter03.html"><a href="chapter03.html#迹上界学习率"><i class="fa fa-check"></i><b>3.3.2</b> 迹上界学习率</a></li>
+<li class="chapter" data-level="3.3.3" data-path="chapter03.html"><a href="chapter03.html#回溯线搜索"><i class="fa fa-check"></i><b>3.3.3</b> 回溯线搜索</a></li>
 </ul></li>
-<li class="chapter" data-level="3.4" data-path="chapter03.html"><a href="chapter03.html#过渡到卷积光滑分位数-lasso"><i class="fa fa-check"></i><b>3.4</b> 过渡到卷积光滑分位数 Lasso</a></li>
-<li class="chapter" data-level="3.5" data-path="chapter03.html"><a href="chapter03.html#同一高维样本的模拟与基础-r-实现"><i class="fa fa-check"></i><b>3.5</b> 同一高维样本的模拟与基础 R 实现</a>
+</ul></li>
+<li class="chapter" data-level="4" data-path="chapter04.html"><a href="chapter04.html"><i class="fa fa-check"></i><b>4</b> 光滑分位回归的变量选择</a>
 <ul>
-<li class="chapter" data-level="3.5.1" data-path="chapter03.html"><a href="chapter03.html#收敛与变量选择分别看什么"><i class="fa fa-check"></i><b>3.5.1</b> 收敛与变量选择分别看什么</a></li>
+<li class="chapter" data-level="4.1" data-path="chapter04.html"><a href="chapter04.html#光滑分位数-lasso"><i class="fa fa-check"></i><b>4.1</b> 光滑分位数 Lasso</a></li>
+<li class="chapter" data-level="4.2" data-path="chapter04.html"><a href="chapter04.html#sec-c4-proximal"><i class="fa fa-check"></i><b>4.2</b> 近端梯度下降算法</a>
+<ul>
+<li class="chapter" data-level="4.2.1" data-path="chapter04.html"><a href="chapter04.html#软阈值回溯和共同停止准则"><i class="fa fa-check"></i><b>4.2.1</b> 软阈值、回溯和共同停止准则</a></li>
+</ul></li>
+<li class="chapter" data-level="4.3" data-path="chapter04.html"><a href="chapter04.html#sec-c4-learning-rate"><i class="fa fa-check"></i><b>4.3</b> 学习率的选择方法</a>
+<ul>
+<li class="chapter" data-level="4.3.1" data-path="chapter04.html"><a href="chapter04.html#谱学习率与迹上界学习率"><i class="fa fa-check"></i><b>4.3.1</b> 谱学习率与迹上界学习率</a></li>
+</ul></li>
+<li class="chapter" data-level="4.4" data-path="chapter04.html"><a href="chapter04.html#同一样本上的均值与分位变量选择"><i class="fa fa-check"></i><b>4.4</b> 同一样本上的均值与分位变量选择</a>
+<ul>
+<li class="chapter" data-level="4.4.1" data-path="chapter04.html"><a href="chapter04.html#收敛与变量选择分别看什么"><i class="fa fa-check"></i><b>4.4.1</b> 收敛与变量选择分别看什么</a></li>
+</ul></li>
+<li class="chapter" data-level="4.5" data-path="chapter04.html"><a href="chapter04.html#sec-c4-heteroscedastic-simulation"><i class="fa fa-check"></i><b>4.5</b> 异方差高维模型中的分位特有变量</a>
+<ul>
+<li class="chapter" data-level="4.5.1" data-path="chapter04.html"><a href="chapter04.html#实际变量选择及误差"><i class="fa fa-check"></i><b>4.5.1</b> 实际变量选择及误差</a></li>
+<li class="chapter" data-level="4.5.2" data-path="chapter04.html"><a href="chapter04.html#同一光滑分位-lasso-的三步长比较"><i class="fa fa-check"></i><b>4.5.2</b> 同一光滑分位 Lasso 的三步长比较</a></li>
+<li class="chapter" data-level="4.5.3" data-path="chapter04.html"><a href="chapter04.html#独立数值核验与复现"><i class="fa fa-check"></i><b>4.5.3</b> 独立数值核验与复现</a></li>
 </ul></li>
 </ul></li>
 <li class="appendix"><span><b>附录</b></span></li>
-<li class="chapter" data-level="A" data-path="chapter04.html"><a href="chapter04.html"><i class="fa fa-check"></i><b>A</b> 原始材料与订正记录</a>
+<li class="chapter" data-level="A" data-path="chapter05.html"><a href="chapter05.html"><i class="fa fa-check"></i><b>A</b> 原始材料与订正记录</a>
 <ul>
-<li class="chapter" data-level="A.1" data-path="chapter04.html"><a href="chapter04.html#原始材料如何使用"><i class="fa fa-check"></i><b>A.1</b> 原始材料如何使用</a></li>
-<li class="chapter" data-level="A.2" data-path="chapter04.html"><a href="chapter04.html#原平滑笔记的逐项订正"><i class="fa fa-check"></i><b>A.2</b> 原平滑笔记的逐项订正</a></li>
-<li class="chapter" data-level="A.3" data-path="chapter04.html"><a href="chapter04.html#代码与模型解释的边界"><i class="fa fa-check"></i><b>A.3</b> 代码与模型解释的边界</a></li>
+<li class="chapter" data-level="A.1" data-path="chapter05.html"><a href="chapter05.html#原始材料如何使用"><i class="fa fa-check"></i><b>A.1</b> 原始材料如何使用</a></li>
+<li class="chapter" data-level="A.2" data-path="chapter05.html"><a href="chapter05.html#原平滑笔记的逐项订正"><i class="fa fa-check"></i><b>A.2</b> 原平滑笔记的逐项订正</a></li>
+<li class="chapter" data-level="A.3" data-path="chapter05.html"><a href="chapter05.html#代码与模型解释的边界"><i class="fa fa-check"></i><b>A.3</b> 代码与模型解释的边界</a></li>
 </ul></li>
 <li class="chapter" data-level="" data-path="参考材料.html"><a href="参考材料.html"><i class="fa fa-check"></i>参考材料</a></li>
 </ul>
@@ -310,9 +328,9 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 
             <section class="normal" id="section-">
 <div id="chapter03" class="section level1 hasAnchor" number="3">
-<h1><span class="header-section-number">第 3 章</span> 高维变量选择与近端梯度算法<a href="chapter03.html#chapter03" class="anchor-section" aria-label="Anchor link to header"></a></h1>
-<div id="从最小二乘到-lasso" class="section level2 hasAnchor" number="3.1">
-<h2><span class="header-section-number">3.1</span> 从最小二乘到 Lasso<a href="chapter03.html#从最小二乘到-lasso" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<h1><span class="header-section-number">第 3 章</span> 均值回归的高维变量选择<a href="chapter03.html#chapter03" class="anchor-section" aria-label="Anchor link to header"></a></h1>
+<div id="lasso-回归" class="section level2 hasAnchor" number="3.1">
+<h2><span class="header-section-number">3.1</span> Lasso 回归<a href="chapter03.html#lasso-回归" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p>设有 <span class="math inline">\(n\)</span> 个观测、<span class="math inline">\(p\)</span> 个候选变量。第 <span class="math inline">\(i\)</span> 个观测的响应为 <span class="math inline">\(y_i\)</span>， 第 <span class="math inline">\(j\)</span> 个变量的取值为 <span class="math inline">\(x_{ij}\)</span>。含截距的线性模型（linear model）为 <span class="math display">\[y_i=\beta_0^*+\sum_{j=1}^p x_{ij}\beta_j^*+\varepsilon_i,
 \qquad i=1,\ldots,n.\]</span> <span class="math inline">\(\beta_0^*\)</span> 是真实截距，<span class="math inline">\(\beta_j^*\)</span> 是第 <span class="math inline">\(j\)</span> 个变量的真实斜率，<span class="math inline">\(\varepsilon_i\)</span> 是误差。 定义设计矩阵（design matrix）<span class="math inline">\(\mathbf{X}\)</span> 为 <span class="math display">\[\mathbf{X}=
 \begin{pmatrix}
@@ -321,7 +339,7 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
   1 &amp; x_{n1} &amp; \cdots &amp; x_{np}
 \end{pmatrix}
 \in\mathbb{R}^{n\times(p+1)}.\]</span> 每一行对应一个观测，记第 <span class="math inline">\(i\)</span> 行为 <span class="math inline">\(\boldsymbol{x}_i^{\mathsf T}=(1,x_{i1},\ldots,x_{ip})\)</span>。第一列全为 <span class="math inline">\(1\)</span>，对应截距。 将响应、误差和真实系数分别写成列向量 <span class="math inline">\(\boldsymbol{y}=(y_1,\ldots,y_n)^{\mathsf T}\)</span>、 <span class="math inline">\(\boldsymbol{\varepsilon}=(\varepsilon_1,\ldots,\varepsilon_n)^{\mathsf T}\)</span> 和 <span class="math inline">\(\boldsymbol{\beta}^*=(\beta_0^*,\beta_1^*,\ldots,\beta_p^*)^{\mathsf T}\)</span>， 模型的矩阵形式就是 <span class="math inline">\(\boldsymbol{y}=\mathbf{X}\boldsymbol{\beta}^*+\boldsymbol{\varepsilon}\)</span>。 记 <span class="math inline">\(\boldsymbol{\beta}=(\beta_0,\beta_1,\ldots,\beta_p)^{\mathsf T}\)</span> 为待估系数， 则拟合值向量为 <span class="math inline">\(\mathbf{X}\boldsymbol{\beta}\)</span>，残差向量（residual vector）为 <span class="math inline">\(\boldsymbol{r}=\boldsymbol{y}-\mathbf{X}\boldsymbol{\beta}\)</span>。</p>
-<p>当 <span class="math inline">\(p+1&gt;n\)</span> 时，设计矩阵的零空间（null space）含有非零向量，因而不同的系数向量可以给出相同的拟合值。 普通最小二乘（ordinary least squares, OLS）无法唯一确定全部系数。本章在平方损失（squared loss）中加入惩罚， 沿用第一章的二次上界计算每轮更新，再将同一算法用于光滑分位数回归。 实际计算时，通常先按训练样本中心化（centering）和缩放（scaling）各变量，使斜率在可比较的尺度上受惩罚。</p>
+<p>当 <span class="math inline">\(p+1&gt;n\)</span> 时，设计矩阵的零空间（null space）含有非零向量，因而不同的系数向量可以给出相同的拟合值。 普通最小二乘（ordinary least squares, OLS）无法唯一确定全部系数。本章在平方损失（squared loss）中加入惩罚， 沿用第一章的二次上界计算每轮更新，第四章再将同一算法用于光滑分位数回归。 实际计算时，通常先按训练样本中心化（centering）和缩放（scaling）各变量，使斜率在可比较的尺度上受惩罚。</p>
 <div id="def-c3-sparsity" class="lecture-definition">
 <div class="definition-title">
 定义 3.1　稀疏模型与支撑集
@@ -342,7 +360,7 @@ P(\boldsymbol{\beta})=\sum_{j=1}^p|\beta_j|.\]</span> 求和从 <span class="mat
 <p>由第一章式 <a class="source-ref" href="chapter01.html#eq-ols-gradient">(1.49)</a> 和式 <a class="source-ref" href="chapter01.html#eq-ols-hessian">(1.50)</a>，平方损失的梯度与 Hessian 分别为</p>
 <p><span id="eq-c3-ls-gradient" class="equation-anchor"></span></p>
 <p><span class="math display">\[
-\nabla\ell_n(\boldsymbol{\beta})=-\frac1n \mathbf{X}^{\mathsf T}\boldsymbol{r}.
+\nabla\ell_n(\boldsymbol{\beta})=\frac{\partial\ell_n(\boldsymbol{\beta})}{\partial\boldsymbol{\beta}}=-\frac1n \mathbf{X}^{\mathsf T}\boldsymbol{r}.
 \tag{3.2}
 \]</span></p>
 <p><span id="eq-c3-ls-hessian" class="equation-anchor"></span></p>
@@ -437,8 +455,8 @@ P(\boldsymbol{\beta})=\sum_{j=1}^p|\beta_j|.\]</span> 求和从 <span class="mat
 <p>给定 <span class="math inline">\(\lambda\)</span> 后进行迭代时，无需先求这个阈值。 它的用途是提供选择惩罚参数的起点：要考察 <span class="math inline">\(\lambda\)</span> 逐步减小时哪些变量会进入模型， 可以从全零斜率的解出发。本章的模拟也用它给两种损失的惩罚设定各自的尺度。</p>
 </div>
 </div>
-<div id="最小化二次上界并更新系数" class="section level2 hasAnchor" number="3.2">
-<h2><span class="header-section-number">3.2</span> 最小化二次上界并更新系数<a href="chapter03.html#最小化二次上界并更新系数" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="近端梯度下降算法" class="section level2 hasAnchor" number="3.2">
+<h2><span class="header-section-number">3.2</span> 近端梯度下降算法<a href="chapter03.html#近端梯度下降算法" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <div id="为什么构造上界怎样求它的次微分" class="section level3 hasAnchor" number="3.2.1">
 <h3><span class="header-section-number">3.2.1</span> 为什么构造上界，怎样求它的次微分<a href="chapter03.html#为什么构造上界怎样求它的次微分" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>第 3.1 节的最优条件可以检验一组系数是否已经最优。 但在原问题中，<span class="math inline">\(\nabla\ell_n(\boldsymbol{\beta})\)</span> 含有 <span class="math inline">\(\mathbf{X}^{\mathsf T}\mathbf{X}\boldsymbol{\beta}\)</span>， 各变量相关时，一个斜率的最优条件往往也含有其他未知系数。 要从当前点算出下一步，沿用第一章的办法：在当前点固定平方损失的梯度， 用欧氏距离（Euclidean distance）的平方构造损失的二次上界（quadratic upper bound），并把 <span class="math inline">\(L_1\)</span> 惩罚保留在子问题（subproblem）中。 这样每轮都能利用软阈值（soft thresholding）直接算出所有系数。上界在当前点等于原目标， 最小化它也能保证原目标不增。</p>
@@ -676,6 +694,18 @@ F_\lambda(\boldsymbol{\beta}^{(k+1)})
 \tag{3.31}
 \]</span></p>
 <p>其中 <span class="math inline">\(\varepsilon&gt;0\)</span> 为给定容差（tolerance），向量的无穷范数为各分量绝对值的最大值。 比较不同步长时固定同一容差。除以步长能避免仅因步长很小、系数变化很小而过早停止。</p>
+<div id="alg-c3-fixed" class="lecture-algorithm">
+<div class="algorithm-title">
+算法 3.1：固定学习率的最小二乘 Lasso 近端梯度下降
+</div>
+<ol style="list-style-type: decimal">
+<li><p>输入 <span class="math inline">\(\mathbf{X}\in\mathbb{R}^{n\times(p+1)}\)</span>、<span class="math inline">\(\boldsymbol{y}\)</span>、<span class="math inline">\(\lambda&gt;0\)</span>、<span class="math inline">\(0&lt;\alpha\le1/L_{\mathrm{LS}}\)</span>、容差 <span class="math inline">\(\varepsilon&gt;0\)</span> 与最大更新次数 <span class="math inline">\(K\)</span>。初始化 <span class="math inline">\(\boldsymbol{\beta}^{(0)}=\boldsymbol{0}\)</span>、<span class="math inline">\(k=0\)</span>。</p></li>
+<li><p>在当前点按式 <a class="source-ref" href="chapter03.html#eq-c3-ls-gradient">(3.2)</a> 计算列梯度，令 <span class="math inline">\(\boldsymbol{z}^{(k+1)}=\boldsymbol{\beta}^{(k)}-\alpha\,\partial\ell_n(\boldsymbol{\beta}^{(k)})/\partial\boldsymbol{\beta}\)</span>。</p></li>
+<li><p>截距取 <span class="math inline">\(\beta_0^{(k+1)}=z_0^{(k+1)}\)</span>；对 <span class="math inline">\(j=1,\ldots,p\)</span>，用式 <a class="source-ref" href="chapter03.html#eq-c3-soft">(3.24)</a> 以阈值 <span class="math inline">\(\alpha\lambda\)</span> 更新斜率。</p></li>
+<li><p>计算式 <a class="source-ref" href="chapter03.html#eq-c3-mapping">(3.31)</a>。若不超过 <span class="math inline">\(\varepsilon\)</span>，输出当前系数 <span class="math inline">\(\boldsymbol{\beta}^{(k)}\)</span>、更新次数 <span class="math inline">\(k\)</span> 及映射范数，结束；此处候选点只用于检验，与例题的 R 程序一致。</p></li>
+<li><p>若 <span class="math inline">\(k=K\)</span>，报告未达到容差；否则接受候选点，令 <span class="math inline">\(k\leftarrow k+1\)</span>，返回第2步。</p></li>
+</ol>
+</div>
 <div id="ex-c3-step-demo" class="lecture-example">
 <div class="example-title">
 例 3.2　高维稀疏模型中的收敛与变量选择
@@ -693,7 +723,7 @@ y_i=1+2x_{i,3}-1.7x_{i,21}+1.4x_{i,108}-1.1x_{i,507}+0.9x_{i,999}+\varepsilon_i.
 \tag{3.33}
 \]</span></p>
 <p>其余 <span class="math inline">\(1095\)</span> 个斜率全部为零，截距 <span class="math inline">\(\beta_0^*=1\)</span>。 因而 <span class="math inline">\(s=5\ll n=100\ll p=1100\)</span>，含截距的设计阵为 <span class="math inline">\(100\times1101\)</span>。 最小二乘 Lasso 取 <span class="math inline">\(\lambda=0.2\lambda_{\mathrm{zero}}\approx0.41996\)</span>， <span class="math inline">\(\lambda_{\mathrm{zero}}\)</span> 按式 <a class="source-ref" href="chapter03.html#eq-c3-lambda-zero">(3.10)</a> 计算。</p>
-<p>从同一个零向量出发，使用式 <a class="source-ref" href="chapter03.html#eq-c3-soft">(3.24)</a>，一组取固定小步长 <span class="math inline">\(\alpha=0.01\)</span>， 另一组取特征值步长（spectral step size）<span class="math inline">\(\alpha=1/L_{\mathrm{LS}}\)</span>。 两组均在式 <a class="source-ref" href="chapter03.html#eq-c3-mapping">(3.31)</a> 的梯度映射无穷范数不超过 <span class="math inline">\(10^{-8}\)</span> 时停止。 每次更新记录含惩罚的目标值和全部 <span class="math inline">\(1100\)</span> 个斜率。 本例 <span class="math inline">\(L_{\mathrm{LS}}\approx17.9713\)</span>，特征值步长约为 <span class="math inline">\(0.05564\)</span>，用了 <span class="math inline">\(444\)</span> 次更新； 小步长用了 <span class="math inline">\(2508\)</span> 次更新。两组的最终目标值均约为 <span class="math inline">\(2.781713\)</span>，最终恰好选中这五个真实变量。</p>
+<p>按算法 <a class="source-ref" href="chapter03.html#alg-c3-fixed">3.1</a>，从同一个零向量出发，使用式 <a class="source-ref" href="chapter03.html#eq-c3-soft">(3.24)</a>，一组取固定小步长 <span class="math inline">\(\alpha=0.01\)</span>， 另一组取特征值步长（spectral step size）<span class="math inline">\(\alpha=1/L_{\mathrm{LS}}\)</span>。 两组均在式 <a class="source-ref" href="chapter03.html#eq-c3-mapping">(3.31)</a> 的梯度映射无穷范数不超过 <span class="math inline">\(10^{-8}\)</span> 时停止。 每次更新记录含惩罚的目标值和全部 <span class="math inline">\(1100\)</span> 个斜率。 本例 <span class="math inline">\(L_{\mathrm{LS}}\approx17.9713\)</span>，特征值步长约为 <span class="math inline">\(0.05564\)</span>，用了 <span class="math inline">\(444\)</span> 次更新； 小步长用了 <span class="math inline">\(2508\)</span> 次更新。两组的最终目标值均约为 <span class="math inline">\(2.781713\)</span>，最终恰好选中这五个真实变量。</p>
 <p>Bookdown 中图 <a class="source-ref" href="chapter03.html#fig-c3-lasso-step-demo">3.2</a> 的动画同时显示目标下降和变量选择。 两个系数面板的横轴覆盖 <span class="math inline">\(j=1,\ldots,1100\)</span>，固定标出五个真系数，每一步显示所有非零估计。 入选集合是 <span class="math inline">\(\{j:\beta_j^{(k)}\ne0\}\)</span>；真阳性（true positives, TP）为其中的真实变量数， 假阳性（false positives, FP）为误选的零系数变量数，假阴性（false negatives, FN）为漏选的真实变量数。 计数使用全部 <span class="math inline">\(1100\)</span> 个斜率。先收敛的方法保留终点系数和目标值，另一方法继续迭代。 下面用基础 R 生成上述样本，第一列为截距列，<code>beta_true[j + 1]</code> 对应 <span class="math inline">\(\beta_j^*\)</span>。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="chapter03.html#cb28-1" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set.seed</span>(<span class="dv">20261214</span>, <span class="at">kind =</span> <span class="st">&quot;Mersenne-Twister&quot;</span>, <span class="at">normal.kind =</span> <span class="st">&quot;Inversion&quot;</span>)</span>
@@ -818,10 +848,11 @@ TP<span class="math inline">\(=5\)</span>、FP<span class="math inline">\(=0\)</
 </figure>
 </div>
 </div>
-<div id="高维时如何计算或替代最大特征值" class="section level2 hasAnchor" number="3.3">
-<h2><span class="header-section-number">3.3</span> 高维时如何计算或替代最大特征值<a href="chapter03.html#高维时如何计算或替代最大特征值" class="anchor-section" aria-label="Anchor link to header"></a></h2>
-<div id="用较小的矩阵计算最大特征值" class="section level3 hasAnchor" number="3.3.1">
-<h3><span class="header-section-number">3.3.1</span> 用较小的矩阵计算最大特征值<a href="chapter03.html#用较小的矩阵计算最大特征值" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="sec-c3-learning-rate" class="section level2 hasAnchor" number="3.3">
+<h2><span class="header-section-number">3.3</span> 学习率的选择方法<a href="chapter03.html#sec-c3-learning-rate" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>这里的 <span class="math inline">\(\alpha\)</span> 称为学习率（learning rate），在优化文献中也称步长（step size），表示沿负梯度方向移动的尺度。固定学习率写作 <span class="math inline">\(\alpha\)</span>，第 <span class="math inline">\(k\)</span> 轮回溯接受的值写作 <span class="math inline">\(\alpha_k\)</span>。它不同于决定惩罚强度的 <span class="math inline">\(\lambda\)</span>；学习率改变求解路径，<span class="math inline">\(\lambda\)</span> 改变所求目标。下面依次给出特征值规则、迹规则和回溯规则，前两者用于算法 <a class="source-ref" href="chapter03.html#alg-c3-fixed">3.1</a>。<span class="math inline">\(1/L\)</span> 是二次上界保证的固定学习率，不能无条件称为所有算法可接受的最大步长。</p>
+<div id="最大特征值学习率" class="section level3 hasAnchor" number="3.3.1">
+<h3><span class="header-section-number">3.3.1</span> 最大特征值学习率<a href="chapter03.html#最大特征值学习率" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p><span class="math inline">\(\mathbf{X}^{\mathsf T}\mathbf{X}/n\)</span> 在 <span class="math inline">\(p+1&gt;n\)</span> 时至少有 <span class="math inline">\(p+1-n\)</span> 个零特征值。 这些零特征值使它不可逆，但最大特征值仍然存在。 令 <span class="math inline">\(\mathbf{A}=\mathbf{X}/\sqrt n\)</span>。下面比较两个 Gram 矩阵（Gram matrices）： <span class="math inline">\(\mathbf{A}^{\mathsf T}\mathbf{A}=\mathbf{X}^{\mathsf T}\mathbf{X}/n\)</span>，<span class="math inline">\(\mathbf{A}\mathbf{A}^{\mathsf T}=\mathbf{X}\mathbf{X}^{\mathsf T}/n\)</span>。 若 <span class="math inline">\(\mathbf{A}^{\mathsf T}\mathbf{A}\boldsymbol{v}=\mu\boldsymbol{v}\)</span> 且 <span class="math inline">\(\mu&gt;0\)</span>，则 <span class="math inline">\(\mathbf{A}\boldsymbol{v}\ne\boldsymbol{0}\)</span>， 并且 <span class="math inline">\(\mathbf{A}\mathbf{A}^{\mathsf T}(\mathbf{A}\boldsymbol{v})=\mu(\mathbf{A}\boldsymbol{v})\)</span>。 反过来，若 <span class="math inline">\(\mathbf{A}\mathbf{A}^{\mathsf T}\boldsymbol{u}=\mu\boldsymbol{u}\)</span> 且 <span class="math inline">\(\mu&gt;0\)</span>， 左乘 <span class="math inline">\(\mathbf{A}^{\mathsf T}\)</span> 即得到 <span class="math inline">\(\mathbf{A}^{\mathsf T}\boldsymbol{u}\)</span> 对应同一个特征值。 因此两矩阵的最大特征值相同。由式 <a class="source-ref" href="chapter03.html#eq-c3-ls-gradient">(3.2)</a>，最小二乘可取</p>
 <p><span id="eq-c3-dual-gram" class="equation-anchor"></span></p>
 <p><span class="math display">\[
@@ -839,8 +870,8 @@ L_{\mathrm{LS}}
 </div>
 <p>真支撑集的大小 <span class="math inline">\(s\)</span> 描述数据生成机制，式 <a class="source-ref" href="chapter03.html#eq-c3-dual-gram">(3.34)</a> 描述全参数空间的曲率。 近端迭代的候选步可能同时改动多个坐标，也可能激活此前为零的坐标。 因此，只对当前非零坐标计算特征值，再直接当作全模型步长的依据，一般不安全。 若算法固定在某个变量子集上求解，可以使用该子集的曲率，求完后还须检查 零斜率条件 <a class="source-ref" href="chapter03.html#eq-c3-kkt-zero">(3.9)</a> 在所有未纳入坐标上是否成立。 即使优化已经收敛，恢复真支撑集也需要设计能够区分这些变量、真实信号足够强、惩罚水平合适。</p>
 </div>
-<div id="计算迹的上界再用回溯检验试探步长" class="section level3 hasAnchor" number="3.3.2">
-<h3><span class="header-section-number">3.3.2</span> 计算迹的上界，再用回溯检验试探步长<a href="chapter03.html#计算迹的上界再用回溯检验试探步长" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="迹上界学习率" class="section level3 hasAnchor" number="3.3.2">
+<h3><span class="header-section-number">3.3.2</span> 迹上界学习率<a href="chapter03.html#迹上界学习率" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>先比较两个可计算的量。式 <a class="source-ref" href="chapter03.html#eq-c3-dual-gram">(3.34)</a> 给出精确的光滑常数 <span class="math inline">\(L_{\mathrm{LS}}\)</span>。 对于半正定矩阵（positive semidefinite matrix），所有特征值非负， 迹（trace）等于特征值之和，因此其最大特征值不超过迹。 把容易计算的迹上界记为 <span class="math inline">\(M\)</span>：</p>
 <p><span id="eq-c3-trace-bound" class="equation-anchor"></span></p>
 <p><span class="math display">\[
@@ -851,6 +882,9 @@ L_{\mathrm{LS}}\le M
 \tag{3.35}
 \]</span></p>
 <p>这里 <span class="math inline">\(\operatorname{tr}\)</span> 是对角元素之和，最后一式中的 <span class="math inline">\(1\)</span> 来自截距列。 计算 <span class="math inline">\(M\)</span> 只需遍历设计阵的元素，运算量为 <span class="math inline">\(O(np)\)</span>。 计算 <span class="math inline">\(L_{\mathrm{LS}}\)</span> 可以先形成 <span class="math inline">\(n\times n\)</span> 的样本 Gram 矩阵，再求最大特征值， 相应运算量为 <span class="math inline">\(O(n^2p+n^3)\)</span>。 由 <span class="math inline">\(M\ge L_{\mathrm{LS}}\)</span>，固定步长 <span class="math inline">\(1/M\)</span> 满足第一章二次上界的条件， 所以可直接用于式 <a class="source-ref" href="chapter03.html#eq-c3-soft-piecewise">(3.23)</a>。 当 <span class="math inline">\(M\)</span> 明显大于 <span class="math inline">\(L_{\mathrm{LS}}\)</span> 时，这个步长也明显较小，迭代可能较慢。</p>
+</div>
+<div id="回溯线搜索" class="section level3 hasAnchor" number="3.3.3">
+<h3><span class="header-section-number">3.3.3</span> 回溯线搜索<a href="chapter03.html#回溯线搜索" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>回溯线搜索（backtracking line search）通过检验候选更新来选择步长。 它与迹上界的联系是：<span class="math inline">\(1/M\)</span> 提供一个保证能通过的固定步长， 回溯则允许从更大的试探步长出发，用实际损失检查是否可以接受。 若直接以 <span class="math inline">\(1/M\)</span> 为初始步长，检验会立即通过，单纯减半也无法把这个步长放大。 本章程序从 <span class="math inline">\(\alpha=1\)</span> 开始试步，随后每轮沿用最近接受的步长。</p>
 <p>在第 <span class="math inline">\(k\)</span> 轮，固定 <span class="math inline">\(\boldsymbol{\beta}^{(k)}\)</span> 和梯度 <span class="math inline">\(\boldsymbol{g}^{(k)}\)</span>，按下面的顺序计算。 先给定试探步长 <span class="math inline">\(\alpha\)</span>，用正文中已定义的梯度更新 <span class="math inline">\(\boldsymbol{z}^{(k+1)}\)</span> 及式 <a class="source-ref" href="chapter03.html#eq-c3-soft-piecewise">(3.23)</a> 算出候选系数 <span class="math inline">\(\boldsymbol{\beta}^{(k+1)}\)</span>。 在本轮检验通过前，这个 <span class="math inline">\(\boldsymbol{\beta}^{(k+1)}\)</span> 都是待接受的更新。 检查光滑损失在候选点是否不超过它的二次模型：</p>
 <p><span id="eq-c3-backtrack" class="equation-anchor"></span></p>
@@ -903,11 +937,23 @@ F_\lambda(\boldsymbol{\beta}^{(k+1)})
 \tag{3.40}
 \]</span></p>
 <p>这里 <span class="math inline">\(U_\alpha\)</span> 仍是第 3.2 节的同一二次模型。 当试探步长较大时，用式 <a class="source-ref" href="chapter03.html#eq-c3-backtrack">(3.36)</a> 确认它在当前候选点具有所需的上界性质。 这个步骤不要求预先把完整 Gram 矩阵构造出来。 参见 Beck 与 Teboulle（2009）的近端梯度回溯。</p>
+<div id="alg-c3-backtracking" class="lecture-algorithm">
+<div class="algorithm-title">
+算法 3.2：最小二乘 Lasso 的近端梯度回溯线搜索
+</div>
+<ol style="list-style-type: decimal">
+<li><p>输入与算法 <a class="source-ref" href="chapter03.html#alg-c3-fixed">3.1</a> 相同的数据、惩罚和停止参数，但不要求预先计算 <span class="math inline">\(L_{\mathrm{LS}}\)</span>。初始化 <span class="math inline">\(\boldsymbol{\beta}^{(0)}=\boldsymbol{0}\)</span>、试探学习率 <span class="math inline">\(\alpha=1\)</span>、<span class="math inline">\(k=0\)</span>。</p></li>
+<li><p>按式 <a class="source-ref" href="chapter03.html#eq-c3-ls-gradient">(3.2)</a> 计算当前梯度。保持当前点及该梯度不变，按算法 <a class="source-ref" href="chapter03.html#alg-c3-fixed">3.1</a> 第2、3步计算候选系数。</p></li>
+<li><p>检查式 <a class="source-ref" href="chapter03.html#eq-c3-backtrack">(3.36)</a>；若失败，令 <span class="math inline">\(\alpha\leftarrow\alpha/2\)</span>，重新计算普通梯度步、阈值 <span class="math inline">\(\alpha\lambda\)</span> 和候选系数，再检查；每次减半后若学习率下溢，立即报告数值失败并结束。通过后令 <span class="math inline">\(\alpha_k=\alpha\)</span>。</p></li>
+<li><p>用接受的 <span class="math inline">\(\alpha_k\)</span> 计算式 <a class="source-ref" href="chapter03.html#eq-c3-mapping">(3.31)</a>。若不超过 <span class="math inline">\(\varepsilon\)</span>，输出当前点、更新次数和映射范数并结束；否则若达到 <span class="math inline">\(K\)</span>，报告未收敛并结束。</p></li>
+<li><p>接受候选系数，令 <span class="math inline">\(k\leftarrow k+1\)</span>，下一轮沿用刚接受的学习率，返回第2步。</p></li>
+</ol>
+</div>
 <div id="ex-c3-curvature-benchmark" class="lecture-example">
 <div class="example-title">
 例 3.4　稀疏设计阵中的三种步长与变量选择
 </div>
-<p>先构造一个比前例更大的稀疏设计矩阵（sparse design matrix）。 取 <span class="math inline">\(n=300\)</span>、<span class="math inline">\(p=5000\)</span>。每个解释变量在 <span class="math inline">\(300\)</span> 个观测中随机选取 <span class="math inline">\(10\)</span> 个位置， 将五对互为相反数的正态值放在这些位置，其余元素设为零。 每列的和为零，再将每列的欧氏范数缩放为 <span class="math inline">\(\sqrt n\)</span>。 所以每个解释变量列恰有 <span class="math inline">\(10\)</span> 个非零元素，非零比例为 <span class="math inline">\(10/300\)</span>； 其余元素在缩放后仍为零。加入截距列后，<span class="math inline">\(\mathbf{X}\)</span> 的维度为 <span class="math inline">\(300\times5001\)</span>。 用 R 推荐包 <code>Matrix</code> 按非零元素存储这个设计阵，并计算矩阵乘法。 梯度、软阈值和回溯迭代仍由下面的 R 代码逐步计算。</p>
+<p>本例将特征值与迹学习率代入算法 <a class="source-ref" href="chapter03.html#alg-c3-fixed">3.1</a>，回溯使用算法 <a class="source-ref" href="chapter03.html#alg-c3-backtracking">3.2</a>。先构造一个比前例更大的稀疏设计矩阵（sparse design matrix）。 取 <span class="math inline">\(n=300\)</span>、<span class="math inline">\(p=5000\)</span>。每个解释变量在 <span class="math inline">\(300\)</span> 个观测中随机选取 <span class="math inline">\(10\)</span> 个位置， 将五对互为相反数的正态值放在这些位置，其余元素设为零。 每列的和为零，再将每列的欧氏范数缩放为 <span class="math inline">\(\sqrt n\)</span>。 所以每个解释变量列恰有 <span class="math inline">\(10\)</span> 个非零元素，非零比例为 <span class="math inline">\(10/300\)</span>； 其余元素在缩放后仍为零。加入截距列后，<span class="math inline">\(\mathbf{X}\)</span> 的维度为 <span class="math inline">\(300\times5001\)</span>。 用 R 推荐包 <code>Matrix</code> 按非零元素存储这个设计阵，并计算矩阵乘法。 梯度、软阈值和回溯迭代仍由下面的 R 代码逐步计算。</p>
 <p>截距为 <span class="math inline">\(1\)</span>，非零斜率的下标为 <span class="math inline">\(3,121,1008,2507,4999\)</span>，真值依次为 <span class="math inline">\(2,-1.7,1.4,-1.1,0.9\)</span>，其余 <span class="math inline">\(4995\)</span> 个斜率均为零。 误差相互独立、与设计阵独立，服从 <span class="math inline">\(N(0,0.65^2)\)</span>。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="chapter03.html#cb33-1" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 例 3.4：独立新样本；不覆盖例 3.2 的 n、p、X、y 或 lambda。</span></span>
@@ -982,7 +1028,7 @@ M=1+\frac1n\sum_{j=1}^p\sum_{i=1}^n x_{ij}^2=1+p=5001.
 <span id="cb36-13"><a href="chapter03.html#cb36-13" aria-hidden="true" tabindex="-1"></a>      <span class="at">record_selection =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb36-14"><a href="chapter03.html#cb36-14" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div>
 </details>
-<p>图 <a class="source-ref" href="chapter03.html#fig-c3-curvature-convergence">3.4</a> 的 Bookdown 动画与例 <a class="source-ref" href="chapter03.html#ex-c3-step-demo">3.2</a> 使用相同的操作方式。 上方比较三条目标值轨迹，下方分别显示三种方法的当前非零系数、真实系数和 TP、FP、FN。 所有方法使用同一个迭代计数器；某种方法收敛后保留自己的终点，其他方法继续更新。</p>
+<p>图 <a class="source-ref" href="chapter03.html#fig-c3-curvature-convergence">3.4</a> 的 Bookdown 动画与例 <a class="source-ref" href="chapter03.html#ex-c3-step-demo">3.2</a> 使用相同的操作方式。 左侧较大的图比较三条目标值轨迹，右侧三行一列依次显示三种方法的当前非零系数、真实系数和 TP、FP、FN。 所有方法使用同一个迭代计数器；某种方法收敛后保留自己的终点，其他方法继续更新。</p>
 </div>
 <div class="center">
 <table>
@@ -1001,9 +1047,9 @@ M=1+\frac1n\sum_{j=1}^p\sum_{i=1}^n x_{ij}^2=1+p=5001.
 <tbody>
 <tr class="odd">
 <td align="left">谱步长 <span class="math inline">\(1/L\)</span></td>
-<td align="center">10.400</td>
+<td align="center">10.200</td>
 <td align="center">458</td>
-<td align="center">102.0</td>
+<td align="center">100.0</td>
 <td align="center">2.55571192</td>
 <td align="right">5</td>
 <td align="right">0</td>
@@ -1011,9 +1057,9 @@ M=1+\frac1n\sum_{j=1}^p\sum_{i=1}^n x_{ij}^2=1+p=5001.
 </tr>
 <tr class="even">
 <td align="left">迹步长 <span class="math inline">\(1/M\)</span></td>
-<td align="center">3.310</td>
+<td align="center">2.500</td>
 <td align="center">87846</td>
-<td align="center">19757.0</td>
+<td align="center">19747.0</td>
 <td align="center">2.55571192</td>
 <td align="right">5</td>
 <td align="right">0</td>
@@ -1023,7 +1069,7 @@ M=1+\frac1n\sum_{j=1}^p\sum_{i=1}^n x_{ij}^2=1+p=5001.
 <td align="left">回溯（初试 <span class="math inline">\(1\)</span>）</td>
 <td align="center">0.000</td>
 <td align="center">276</td>
-<td align="center">61.0</td>
+<td align="center">62.0</td>
 <td align="center">2.55571192</td>
 <td align="right">5</td>
 <td align="right">0</td>
@@ -1045,219 +1091,11 @@ M=1+\frac1n\sum_{j=1}^p\sum_{i=1}^n x_{ij}^2=1+p=5001.
 </div>
 </figure>
 <p>预处理计时包含计算相应步长所需的运算，求解计时包括损失、梯度和回溯试步。 表中分别报告计算最大特征值与计算迹所用的实际时间， 以及三种规则在相同停止容差下的更新次数与求解时间。</p>
-</div>
-</div>
-<div id="过渡到卷积光滑分位数-lasso" class="section level2 hasAnchor" number="3.4">
-<h2><span class="header-section-number">3.4</span> 过渡到卷积光滑分位数 Lasso<a href="chapter03.html#过渡到卷积光滑分位数-lasso" class="anchor-section" aria-label="Anchor link to header"></a></h2>
-<div id="def-c3-quantile-lasso" class="lecture-definition">
-<div class="definition-title">
-定义 3.3　卷积光滑分位数 Lasso
-</div>
-<p>给定 <span class="math inline">\(0&lt;\tau&lt;1\)</span>、带宽（bandwidth）<span class="math inline">\(h&gt;0\)</span> 和惩罚系数 <span class="math inline">\(\lambda&gt;0\)</span>， 以第二章的高斯卷积光滑损失（Gaussian convolution-smoothed loss）替换半均方损失，最小化 <span class="math inline">\(F_\lambda(\boldsymbol{\beta})=Q_{\tau,h}(\boldsymbol{\beta})+\lambda P(\boldsymbol{\beta})\)</span>，其中</p>
-<p><span id="eq-c3-quantile-loss" class="equation-anchor"></span></p>
-<p><span class="math display">\[
-Q_{\tau,h}(\boldsymbol{\beta})=\frac1n\sum_{i=1}^n\ell_{\tau,h}(r_i).
-\tag{3.42}
-\]</span></p>
-<p>其中 <span class="math inline">\(r_i=y_i-\boldsymbol{x}_i^{\mathsf T}\boldsymbol{\beta}\)</span> 是第 <span class="math inline">\(i\)</span> 个残差，高斯光滑单观测损失为</p>
-<p><span id="eq-c3-gaussian-loss" class="equation-anchor"></span></p>
-<p><span class="math display">\[
-\ell_{\tau,h}(r_i)=r_i\{\tau-\Phi(-r_i/h)\}+h\phi(r_i/h).
-\tag{3.43}
-\]</span></p>
-<p><span class="math inline">\(\phi\)</span> 和 <span class="math inline">\(\Phi\)</span> 分别是标准正态密度与分布函数。</p>
-</div>
-<p>根据第二章的式 <a class="source-ref" href="chapter02.html#eq-q-matrix-gradient">(2.112)</a>，标量导数 <span class="math inline">\(\ell_{\tau,h}&#39;(r_i)=\tau-\Phi(-r_i/h)\)</span> 乘上残差对参数的梯度 <span class="math inline">\(-\boldsymbol{x}_i\)</span>，再取平均，得到</p>
-<p><span id="eq-c3-quantile-gradient" class="equation-anchor"></span></p>
-<p><span class="math display">\[
-\nabla Q_{\tau,h}(\boldsymbol{\beta})=\frac{\partial Q_{\tau,h}(\boldsymbol{\beta})}{\partial\boldsymbol{\beta}}
-=\frac1n\sum_{i=1}^n\boldsymbol{x}_i\{\Phi(-r_i/h)-\tau\}.
-\tag{3.44}
-\]</span></p>
-<p>构造梯度步 <span class="math inline">\(\boldsymbol{z}^{(k+1)}\)</span> 时，将 <span class="math inline">\(\boldsymbol{g}^{(k)}\)</span> 换成 <span class="math inline">\(\partial Q_{\tau,h}(\boldsymbol{\beta}^{(k)})/\partial\boldsymbol{\beta}\)</span>，再用式 <a class="source-ref" href="chapter03.html#eq-c3-soft-piecewise">(3.23)</a> 更新系数。 截距做普通梯度步，斜率施加软阈值。 一般回溯接受式 <a class="source-ref" href="chapter03.html#eq-c3-backtrack">(3.36)</a> 以 <span class="math inline">\(Q_{\tau,h}\)</span> 替换 <span class="math inline">\(\ell_n\)</span> 后继续适用， 其充分条件由下面的全局 Hessian 上界给出。 式 <a class="source-ref" href="chapter03.html#eq-c3-backtrack-exact">(3.37)</a> 和式 <a class="source-ref" href="chapter03.html#eq-c3-backtrack-direction">(3.38)</a> 的精确恒等推导使用了平方损失本身为二次函数这个条件。</p>
-<p>对光滑分位数回归，记仅截距解为 <span class="math inline">\(\widetilde\beta_0\)</span>。 将式 <a class="source-ref" href="chapter03.html#eq-c3-quantile-gradient">(3.44)</a> 的截距分量置零，得到</p>
-<p><span id="eq-c3-quantile-null" class="equation-anchor"></span></p>
-<p><span class="math display">\[
-\frac1n\sum_{i=1}^n\Phi\!\left(\frac{\widetilde\beta_0-y_i}{h}\right)=\tau.
-\tag{3.45}
-\]</span></p>
-<p>左侧的导数为 <span class="math inline">\(n^{-1}\sum_i\phi((\widetilde\beta_0-y_i)/h)/h&gt;0\)</span>，所以严格递增； 当截距从负无穷变到正无穷时，左侧从 <span class="math inline">\(0\)</span> 变到 <span class="math inline">\(1\)</span>。 因此 <span class="math inline">\(0&lt;\tau&lt;1\)</span> 保证有唯一根，可以用一元求根计算。 在该解处，截距的最优条件已经满足。 令 <span class="math inline">\(\widetilde{\boldsymbol{\beta}}=(\widetilde\beta_0,0,\ldots,0)^{\mathsf T}\)</span>， 与式 <a class="source-ref" href="chapter03.html#eq-c3-lambda-zero">(3.10)</a> 的推理相同，所有斜率保持为零所需的惩罚阈值是</p>
-<p><span id="eq-c3-quantile-lambda-zero" class="equation-anchor"></span></p>
-<p><span class="math display">\[
-\lambda_{\mathrm{zero}}
-=\max_{1\le j\le p}\left|
-\left.\frac{\partial Q_{\tau,h}(\boldsymbol{\beta})}{\partial\beta_j}
-\right|_{\boldsymbol{\beta}=\widetilde{\boldsymbol{\beta}}}\right|.
-\tag{3.46}
-\]</span></p>
-<p>步长也能沿用式 <a class="source-ref" href="chapter03.html#eq-c3-dual-gram">(3.34)</a> 的谱计算。 由第二章式 <a class="source-ref" href="chapter02.html#eq-q-matrix-hessian">(2.116)</a>，Hessian 是 <span class="math inline">\(\mathbf{X}^{\mathsf T}\mathbf{W}\mathbf{X}/n\)</span>， 其中 <span class="math inline">\(\mathbf{W}\)</span> 是 <span class="math inline">\(n\times n\)</span> 对角矩阵，第 <span class="math inline">\(i\)</span> 个对角元素为 <span class="math inline">\(\phi(r_i/h)/h\le\phi(0)/h\)</span>。 对任意 <span class="math inline">\(\boldsymbol{v}\)</span>，应用二次型上界可得</p>
-<p><span id="eq-c3-quantile-quadratic-bound" class="equation-anchor"></span></p>
-<p><span class="math display">\[
-\begin{aligned}
-\boldsymbol{v}^{\mathsf T}\nabla^2 Q_{\tau,h}(\boldsymbol{\beta})\boldsymbol{v}
-&amp;=\frac1n\sum_i \frac{\phi(r_i/h)}{h}(\boldsymbol{x}_i^{\mathsf T}\boldsymbol{v})^2\\
-&amp;\le\frac{\phi(0)}h\, L_{\mathrm{LS}}\left\lVert \boldsymbol{v}\right\rVert^2.
-\end{aligned}
-\tag{3.47}
-\]</span></p>
-<p>因此可选全局光滑常数</p>
-<p><span id="eq-c3-quantile-L" class="equation-anchor"></span></p>
-<p><span class="math display">\[
-L_{\mathrm{QR}}=\frac{\phi(0)}h\,L_{\mathrm{LS}}.
-\tag{3.48}
-\]</span></p>
-<p><span class="math inline">\(1/L_{\mathrm{QR}}\)</span> 是用全局曲率上界导出的固定步长。 随着 <span class="math inline">\(h\)</span> 减小，这个步长也会变小，因为残差为零附近的光滑损失曲率增大。 当很多残差远离零时，实际权重可能远低于 <span class="math inline">\(\phi(0)/h\)</span>， 这也是按式 <a class="source-ref" href="chapter03.html#eq-c3-backtrack">(3.36)</a> 回溯可能接受较大步长的原因。 选择带宽 <span class="math inline">\(h\)</span> 和惩罚强度 <span class="math inline">\(\lambda\)</span> 会改变拟合目标，选择 <span class="math inline">\(\alpha\)</span> 则改变求解的路径。</p>
-</div>
-<div id="同一高维样本的模拟与基础-r-实现" class="section level2 hasAnchor" number="3.5">
-<h2><span class="header-section-number">3.5</span> 同一高维样本的模拟与基础 R 实现<a href="chapter03.html#同一高维样本的模拟与基础-r-实现" class="anchor-section" aria-label="Anchor link to header"></a></h2>
-<div id="ex-c3-selection" class="lecture-example">
-<div class="example-title">
-例 3.5　用 100 个观测从 1100 个候选变量中筛选信号
-</div>
-<p>取 <span class="math inline">\(n=100\)</span>、<span class="math inline">\(p=1100\)</span>，从独立标准正态变量生成原始设计，再对各列做样本中心化和标准化。 给定标准化后的设计，截距取 <span class="math inline">\(1\)</span>，第 <span class="math inline">\(3,21,108,507,999\)</span> 个解释变量的斜率依次取 <span class="math inline">\(2,-1.7,1.4,-1.1,0.9\)</span>，其余斜率为零。给每个响应加入相互独立且与原始设计独立的 <span class="math inline">\(N(0,0.65^2)\)</span> 噪声，所以本例的条件均值与条件中位数都是真线性模型。 光滑中位数 Lasso 取 <span class="math inline">\(\tau=0.5\)</span>、<span class="math inline">\(h=0.7\)</span>。两个损失各用自己的 <span class="math inline">\(\lambda=0.2\lambda_{\mathrm{zero}}\)</span>，这个比例用于固定本次模拟的目标。 同一损失下，两种步长都从零向量开始，当式 <a class="source-ref" href="chapter03.html#eq-c3-mapping">(3.31)</a> 不超过 <span class="math inline">\(10^{-8}\)</span> 时停止。</p>
-</div>
-<p>数据生成代码见例 <a class="source-ref" href="chapter03.html#ex-c3-step-demo">3.2</a>。以下在同一样本上写出两个光滑损失及梯度。 R 中 <code>beta[j + 1]</code> 对应第 <span class="math inline">\(j\)</span> 个候选变量。</p>
-<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="chapter03.html#cb37-1" aria-hidden="true" tabindex="-1"></a>  <span class="do">## ---- c3-demo-losses</span></span>
-<span id="cb37-2"><a href="chapter03.html#cb37-2" aria-hidden="true" tabindex="-1"></a>  ls_loss <span class="ot">&lt;-</span> <span class="cf">function</span>(beta) {</span>
-<span id="cb37-3"><a href="chapter03.html#cb37-3" aria-hidden="true" tabindex="-1"></a>    u <span class="ot">&lt;-</span> y <span class="sc">-</span> <span class="fu">drop</span>(X <span class="sc">%*%</span> beta)</span>
-<span id="cb37-4"><a href="chapter03.html#cb37-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mean</span>(u<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="dv">2</span></span>
-<span id="cb37-5"><a href="chapter03.html#cb37-5" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb37-6"><a href="chapter03.html#cb37-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># eq:c3-ls-gradient [3.2]</span></span>
-<span id="cb37-7"><a href="chapter03.html#cb37-7" aria-hidden="true" tabindex="-1"></a>  ls_gradient <span class="ot">&lt;-</span> <span class="cf">function</span>(beta) {</span>
-<span id="cb37-8"><a href="chapter03.html#cb37-8" aria-hidden="true" tabindex="-1"></a>    u <span class="ot">&lt;-</span> y <span class="sc">-</span> <span class="fu">drop</span>(X <span class="sc">%*%</span> beta)</span>
-<span id="cb37-9"><a href="chapter03.html#cb37-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">drop</span>(<span class="fu">crossprod</span>(X, <span class="sc">-</span>u)) <span class="sc">/</span> n</span>
-<span id="cb37-10"><a href="chapter03.html#cb37-10" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb37-11"><a href="chapter03.html#cb37-11" aria-hidden="true" tabindex="-1"></a>  <span class="do">## ---- end c3-demo-losses</span></span>
-<span id="cb37-12"><a href="chapter03.html#cb37-12" aria-hidden="true" tabindex="-1"></a>  <span class="co"># eq:c3-quantile-loss [3.42]</span></span>
-<span id="cb37-13"><a href="chapter03.html#cb37-13" aria-hidden="true" tabindex="-1"></a>  quantile_loss <span class="ot">&lt;-</span> <span class="cf">function</span>(beta) {</span>
-<span id="cb37-14"><a href="chapter03.html#cb37-14" aria-hidden="true" tabindex="-1"></a>    u <span class="ot">&lt;-</span> y <span class="sc">-</span> <span class="fu">drop</span>(X <span class="sc">%*%</span> beta)</span>
-<span id="cb37-15"><a href="chapter03.html#cb37-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mean</span>(u <span class="sc">*</span> (tau <span class="sc">-</span> <span class="fu">pnorm</span>(<span class="sc">-</span>u <span class="sc">/</span> h)) <span class="sc">+</span> h <span class="sc">*</span> <span class="fu">dnorm</span>(u <span class="sc">/</span> h))</span>
-<span id="cb37-16"><a href="chapter03.html#cb37-16" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb37-17"><a href="chapter03.html#cb37-17" aria-hidden="true" tabindex="-1"></a>  <span class="co"># eq:c3-quantile-gradient [3.44]</span></span>
-<span id="cb37-18"><a href="chapter03.html#cb37-18" aria-hidden="true" tabindex="-1"></a>  quantile_gradient <span class="ot">&lt;-</span> <span class="cf">function</span>(beta) {</span>
-<span id="cb37-19"><a href="chapter03.html#cb37-19" aria-hidden="true" tabindex="-1"></a>    u <span class="ot">&lt;-</span> y <span class="sc">-</span> <span class="fu">drop</span>(X <span class="sc">%*%</span> beta)</span>
-<span id="cb37-20"><a href="chapter03.html#cb37-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">drop</span>(<span class="fu">crossprod</span>(X, <span class="fu">pnorm</span>(<span class="sc">-</span>u <span class="sc">/</span> h) <span class="sc">-</span> tau)) <span class="sc">/</span> n</span>
-<span id="cb37-21"><a href="chapter03.html#cb37-21" aria-hidden="true" tabindex="-1"></a>  }</span></code></pre></div>
-</details>
-<p>接着用 <code>tcrossprod(X)</code> 计算 <span class="math inline">\(\mathbf{X}\mathbf{X}^{\mathsf T}\)</span>，并按式 <a class="source-ref" href="chapter03.html#eq-c3-dual-gram">(3.34)</a> 与式 <a class="source-ref" href="chapter03.html#eq-c3-quantile-L">(3.48)</a> 计算两个曲率常数。 <code>uniroot()</code> 求光滑中位数回归的仅截距解，再按式 <a class="source-ref" href="chapter03.html#eq-c3-lambda-zero">(3.10)</a> 的方法计算惩罚阈值。</p>
-<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="chapter03.html#cb38-1" aria-hidden="true" tabindex="-1"></a>  <span class="co"># eq:c3-dual-gram [3.34]  用 n x n 的 XX&#39;/n 求最大特征值。</span></span>
-<span id="cb38-2"><a href="chapter03.html#cb38-2" aria-hidden="true" tabindex="-1"></a>  L_ls <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="fu">eigen</span>(<span class="fu">tcrossprod</span>(X) <span class="sc">/</span> n, <span class="at">symmetric =</span> <span class="cn">TRUE</span>, <span class="at">only.values =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>values)</span>
-<span id="cb38-3"><a href="chapter03.html#cb38-3" aria-hidden="true" tabindex="-1"></a>  <span class="co"># eq:c3-quantile-L [3.48]</span></span>
-<span id="cb38-4"><a href="chapter03.html#cb38-4" aria-hidden="true" tabindex="-1"></a>  L_quantile <span class="ot">&lt;-</span> <span class="fu">dnorm</span>(<span class="dv">0</span>) <span class="sc">/</span> h <span class="sc">*</span> L_ls</span>
-<span id="cb38-5"><a href="chapter03.html#cb38-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb38-6"><a href="chapter03.html#cb38-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># eq:c3-lambda-zero [3.10]  先拟合仅有截距的模型，再取斜率得分的最大绝对值。</span></span>
-<span id="cb38-7"><a href="chapter03.html#cb38-7" aria-hidden="true" tabindex="-1"></a>  ls_null <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">mean</span>(y), <span class="fu">numeric</span>(p))</span>
-<span id="cb38-8"><a href="chapter03.html#cb38-8" aria-hidden="true" tabindex="-1"></a>  quantile_intercept <span class="ot">&lt;-</span> <span class="fu">uniroot</span>(</span>
-<span id="cb38-9"><a href="chapter03.html#cb38-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">function</span>(a) <span class="fu">mean</span>(<span class="fu">pnorm</span>((a <span class="sc">-</span> y) <span class="sc">/</span> h)) <span class="sc">-</span> tau, <span class="fu">range</span>(y), <span class="at">tol =</span> <span class="fl">1e-12</span></span>
-<span id="cb38-10"><a href="chapter03.html#cb38-10" aria-hidden="true" tabindex="-1"></a>  )<span class="sc">$</span>root</span>
-<span id="cb38-11"><a href="chapter03.html#cb38-11" aria-hidden="true" tabindex="-1"></a>  quantile_null <span class="ot">&lt;-</span> <span class="fu">c</span>(quantile_intercept, <span class="fu">numeric</span>(p))</span>
-<span id="cb38-12"><a href="chapter03.html#cb38-12" aria-hidden="true" tabindex="-1"></a>  lambda_fraction <span class="ot">&lt;-</span> <span class="fl">0.20</span></span>
-<span id="cb38-13"><a href="chapter03.html#cb38-13" aria-hidden="true" tabindex="-1"></a>  lambda_ls <span class="ot">&lt;-</span> lambda_fraction <span class="sc">*</span> <span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">ls_gradient</span>(ls_null)[<span class="sc">-</span><span class="dv">1</span>]))</span>
-<span id="cb38-14"><a href="chapter03.html#cb38-14" aria-hidden="true" tabindex="-1"></a>  lambda_quantile <span class="ot">&lt;-</span> lambda_fraction <span class="sc">*</span> <span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">quantile_gradient</span>(quantile_null)[<span class="sc">-</span><span class="dv">1</span>]))</span></code></pre></div>
-</details>
-<p>迭代函数及其梯度、阈值、停止条件见例 <a class="source-ref" href="chapter03.html#ex-c3-step-demo">3.2</a>。在光滑中位数损失下调用同一个函数即可。</p>
-<p>把同一迭代程序分别用于两个损失。每个损失内部比较两种步长， 这样改变的只是步长，两次拟合的目标函数相同。</p>
-<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="chapter03.html#cb39-1" aria-hidden="true" tabindex="-1"></a>  models <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">LS =</span> <span class="fu">list</span>(<span class="at">loss =</span> ls_loss, <span class="at">gradient =</span> ls_gradient,</span>
-<span id="cb39-2"><a href="chapter03.html#cb39-2" aria-hidden="true" tabindex="-1"></a>                           <span class="at">lambda =</span> lambda_ls, <span class="at">L =</span> L_ls, <span class="at">null =</span> ls_null),</span>
-<span id="cb39-3"><a href="chapter03.html#cb39-3" aria-hidden="true" tabindex="-1"></a>                 <span class="at">Median =</span> <span class="fu">list</span>(<span class="at">loss =</span> quantile_loss, <span class="at">gradient =</span> quantile_gradient,</span>
-<span id="cb39-4"><a href="chapter03.html#cb39-4" aria-hidden="true" tabindex="-1"></a>                               <span class="at">lambda =</span> lambda_quantile, <span class="at">L =</span> L_quantile,</span>
-<span id="cb39-5"><a href="chapter03.html#cb39-5" aria-hidden="true" tabindex="-1"></a>                               <span class="at">null =</span> quantile_null))</span>
-<span id="cb39-6"><a href="chapter03.html#cb39-6" aria-hidden="true" tabindex="-1"></a>  beta_initial <span class="ot">&lt;-</span> <span class="fu">numeric</span>(p <span class="sc">+</span> 1L)</span>
-<span id="cb39-7"><a href="chapter03.html#cb39-7" aria-hidden="true" tabindex="-1"></a>  fits <span class="ot">&lt;-</span> <span class="fu">lapply</span>(models, <span class="cf">function</span>(model) {</span>
-<span id="cb39-8"><a href="chapter03.html#cb39-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="at">Spectral =</span> <span class="fu">proximal_gradient</span>(beta_initial, model<span class="sc">$</span>loss, model<span class="sc">$</span>gradient,</span>
-<span id="cb39-9"><a href="chapter03.html#cb39-9" aria-hidden="true" tabindex="-1"></a>                                      model<span class="sc">$</span>lambda, <span class="dv">1</span> <span class="sc">/</span> model<span class="sc">$</span>L,</span>
-<span id="cb39-10"><a href="chapter03.html#cb39-10" aria-hidden="true" tabindex="-1"></a>                                      <span class="at">record_selection =</span> <span class="fu">identical</span>(model, models<span class="sc">$</span>LS)),</span>
-<span id="cb39-11"><a href="chapter03.html#cb39-11" aria-hidden="true" tabindex="-1"></a>         <span class="at">Backtracking =</span> <span class="fu">proximal_gradient</span>(beta_initial, model<span class="sc">$</span>loss, model<span class="sc">$</span>gradient,</span>
-<span id="cb39-12"><a href="chapter03.html#cb39-12" aria-hidden="true" tabindex="-1"></a>                                          model<span class="sc">$</span>lambda, <span class="dv">1</span>, <span class="at">backtracking =</span> <span class="cn">TRUE</span>))</span>
-<span id="cb39-13"><a href="chapter03.html#cb39-13" aria-hidden="true" tabindex="-1"></a>  })</span></code></pre></div>
-</details>
-<div id="收敛与变量选择分别看什么" class="section level3 hasAnchor" number="3.5.1">
-<h3><span class="header-section-number">3.5.1</span> 收敛与变量选择分别看什么<a href="chapter03.html#收敛与变量选择分别看什么" class="anchor-section" aria-label="Anchor link to header"></a></h3>
-<p>本例从 <span class="math inline">\(100\times100\)</span> 的样本 Gram 矩阵算出 <span class="math inline">\(L_{\mathrm{LS}}\approx17.9713\)</span>， 由式 <a class="source-ref" href="chapter03.html#eq-c3-quantile-L">(3.48)</a> 得到 <span class="math inline">\(L_{\mathrm{QR}}\approx10.2422\)</span>。 下表中，KKT 残差是三个逐坐标最优条件的违约量在全部坐标上的最大值。 例如某个斜率为零时，最小二乘的违约量是 <span class="math inline">\(\max\{|\partial\ell_n(\boldsymbol{\beta})/\partial\beta_j|-\lambda,0\}\)</span>， 光滑分位数回归使用 <span class="math inline">\(Q_{\tau,h}\)</span> 的对应偏导。 FP（false positives）是入选的噪声变量数，FN（false negatives）是漏选的真实变量数。这里用模拟的真系数来计算这两列。</p>
-<div class="center">
-<table>
-<thead>
-<tr class="header">
-<th align="left">损失</th>
-<th align="left">步长规则</th>
-<th align="right"><span class="math inline">\(\lambda\)</span></th>
-<th align="center">末步 <span class="math inline">\(\alpha\)</span></th>
-<th align="center">更新</th>
-<th align="center">目标值</th>
-<th align="center">KKT 残差</th>
-<th align="right">FP</th>
-<th align="right">FN</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td align="left">最小二乘</td>
-<td align="left">谱步长</td>
-<td align="right">0.41996</td>
-<td align="center">0.0556</td>
-<td align="center">444</td>
-<td align="center">2.78171342</td>
-<td align="center"><span class="math inline">\(9.94\times 10^{-9}\)</span></td>
-<td align="right">0</td>
-<td align="right">0</td>
-</tr>
-<tr class="even">
-<td align="left">最小二乘</td>
-<td align="left">回溯</td>
-<td align="right">0.41996</td>
-<td align="center">0.1250</td>
-<td align="center">193</td>
-<td align="center">2.78171342</td>
-<td align="center"><span class="math inline">\(10.00\times 10^{-9}\)</span></td>
-<td align="right">0</td>
-<td align="right">0</td>
-</tr>
-<tr class="odd">
-<td align="left">光滑中位数</td>
-<td align="left">谱步长</td>
-<td align="right">0.04433</td>
-<td align="center">0.0976</td>
-<td align="center">2838</td>
-<td align="center">0.66593508</td>
-<td align="center"><span class="math inline">\(9.98\times 10^{-9}\)</span></td>
-<td align="right">37</td>
-<td align="right">0</td>
-</tr>
-<tr class="even">
-<td align="left">光滑中位数</td>
-<td align="left">回溯</td>
-<td align="right">0.04433</td>
-<td align="center">0.5000</td>
-<td align="center">548</td>
-<td align="center">0.66593508</td>
-<td align="center"><span class="math inline">\(9.90\times 10^{-9}\)</span></td>
-<td align="right">37</td>
-<td align="right">0</td>
-</tr>
-</tbody>
-</table>
-<p>真支撑集 <span class="math inline">\(\{3, 21, 108, 507, 999\}\)</span>（解释变量下标）。</p>
-</div>
-<p>固定谱步长和回溯在每个损失内得到相同的支撑集，最终目标值在表中精度下也相同。 本次模拟中，回溯使最小二乘的更新次数由 <span class="math inline">\(444\)</span> 降至 <span class="math inline">\(193\)</span>， 光滑中位数回归则由 <span class="math inline">\(2838\)</span> 降至 <span class="math inline">\(548\)</span>。 一次回溯失败会多计算一次候选点及其损失，因此表中直接比较的是接受的更新次数。</p>
-<figure id="fig-c3-lasso-selection" class="lecture-figure">
-<img src="figures/fig-c3-lasso-selection.png" alt="图 3.5">
-<figcaption>
-图 3.5：高维 Lasso
-的斜率估计。左图标出五个真实变量，右图标出按两种估计的最大绝对斜率挑出的前五个误选变量。两图纵轴尺度不同。
-同种损失内，空心圆为回溯估计，其中心与固定谱步长的实心标记重合。
-</figcaption>
-</figure>
-<p>两个模型都找到了五个真实变量。在所用的惩罚水平下，光滑中位数回归还选中了 <span class="math inline">\(37\)</span> 个噪声变量。 这说明在高维问题中，较小的 KKT 残差只能确认给定目标求得足够准，不能用来判断所选变量是否真实。 图 <a class="source-ref" href="chapter03.html#fig-c3-lasso-selection">3.5</a> 对照真实斜率和两种损失的估计值，也能看到惩罚造成的系数收缩。 对实际数据可按预测目标选择 <span class="math inline">\(\lambda\)</span>。如果目标是精确恢复支撑集，还要考虑设计相关性、 信号大小等条件。卷积光滑与高维分位回归的进阶讨论见 Tan、Wang 与 Zhou（2022）。</p>
+<p><a href="downloads/chapter03.R">本章独立 R 代码</a></p>
 
 </div>
 </div>
 </div>
-
-
-
 <div class="footnotes">
 <hr />
 <ol start="1">

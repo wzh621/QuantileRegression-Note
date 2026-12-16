@@ -22,6 +22,14 @@ h2 { border-left:4px solid var(--gold); padding-left:.6em; }
 .lecture-figure figcaption { margin-top:.7em; font-size:.93em; line-height:1.65; }
 section.normal table { display:block; overflow-x:auto; margin:1.5em auto; }
 .source-ref { white-space:nowrap; }
+.lecture-algorithm { margin:1.5em 0; padding:1em 1.25em; border-left:4px solid var(--teal); background:#f3faf8; scroll-margin-top:75px; }
+.algorithm-title { color:var(--navy); font-weight:700; margin-bottom:1em; }
+.algorithm-title p { margin:0; }
+.lecture-algorithm ol { padding-left:1.8em; }
+.lecture-algorithm li { margin:.6em 0; }
+.lecture-table { margin:1.5em 0; scroll-margin-top:75px; }
+.table-title { color:var(--navy); font-weight:700; text-align:center; }
+.lecture-table table { margin-top:.7em; }
 .lecture-example { margin:1.5em 0; padding:1em 1.25em; border-left:4px solid var(--teal); background:#f3faf8; border-radius:3px; }
 .example-title { color:var(--navy); font-weight:700; margin:-1em -1.25em 1em; padding:.6em 1.25em; background:#e3f1ee; }
 .lecture-definition, .lecture-theorem { margin:1.5em 0; padding:1em 1.25em; border-left:4px solid var(--navy); background:#f4f7fa; border-radius:3px; }
