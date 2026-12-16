@@ -90,9 +90,9 @@
     let timer = null;
     const plotDescription = lossOnly ? `近端梯度下降步长比较。图中显示${runs.length}种步长的${lossLabel}轨迹。` :
       `${smallOnly ? "小步长梯度下降" : "梯度下降比较"}。左图为散点与当前拟合线，右图为${lossLabel}轨迹。`;
-    const selectionDescription = selection ? `下方${runs.length}图分别显示当前非零系数、真实系数及变量选择计数。` : "";
+    const selectionDescription = selection ? `${multi ? "右侧三图" : "下方两图"}分别显示当前非零系数、真实系数及变量选择计数。` : "";
     const svg = svgNode("svg", {
-      viewBox: `0 0 ${lossOnly ? 680 : 1000} ${selection ? (multi ? 1348 : 668) : Math.max(390, 375 + 21 * leftLegendSize)}`,
+      viewBox: `0 0 ${multi ? 1120 : (lossOnly ? 680 : 1000)} ${selection ? (multi ? 590 : 668) : Math.max(390, 375 + 21 * leftLegendSize)}`,
       width: "100%", role: "img", tabindex: "0",
       "aria-label": `${plotDescription}${selectionDescription}左右方向键步进，Home 回到初值，End 到终点。`
     }, container);
@@ -101,7 +101,8 @@
     svgNode("desc", {}, svg, smallOnly ? "从零初值开始，以固定小步长更新，直到梯度范数小于容差。" :
       `${runs.length}种方法使用相同数据、零初值与${lossOnly ? toleranceLabel : "梯度容差"}。较快的方法收敛后保持终点。`);
     const fitPanel = { x: 65, y: 65, w: 375, h: 235 };
-    const lossPanel = lossOnly ? { x: 84, y: 65, w: 570, h: 235 } : { x: 575, y: 65, w: 375, h: 235 };
+    const lossPanel = multi ? { x: 75, y: 62, w: 610, h: 390 } :
+      lossOnly ? { x: 84, y: 65, w: 570, h: 235 } : { x: 575, y: 65, w: 375, h: 235 };
     const scale = (v, domain, start, span) => start + (v - domain[0]) / (domain[1] - domain[0]) * span;
     const px = (v, panel, domain) => scale(v, domain, panel.x, panel.w);
     const py = (v, panel, domain) => scale(v, domain, panel.y + panel.h, -panel.h);
@@ -130,24 +131,24 @@
       iterationTicks = [...new Set(Array.from({length: 5}, (_, i) => Math.round(i * last / 4)))];
     }
 
-    function axes(panel, xDomain, yDomain, title, xLabel, yLabel, {xTicks, yTicks, positionX, group = svg} = {}) {
-      svgNode("text", { x: panel.x + panel.w / 2, y: panel.y - 41, "text-anchor": "middle", "font-size": 17 }, group, title);
+    function axes(panel, xDomain, yDomain, title, xLabel, yLabel, {xTicks, yTicks, positionX, group = svg, compact = false} = {}) {
+      svgNode("text", { x: panel.x + panel.w / 2, y: panel.y - (compact ? 23 : 41), "text-anchor": "middle", "font-size": multi ? 20 : 17 }, group, title);
       svgNode("rect", { x: panel.x, y: panel.y, width: panel.w, height: panel.h, fill: "white", stroke: "#777" }, group);
       const regularTicks = domain => Array.from({length:5}, (_, i) =>
         domain[0] + i / 4 * (domain[1] - domain[0]));
       for (const xv of xTicks ?? regularTicks(xDomain)) {
         const tx = positionX ? positionX(xv) : px(xv, panel, xDomain);
         svgNode("line", { x1: tx, x2: tx, y1: panel.y + panel.h, y2: panel.y + panel.h + 5, stroke: "#777" }, group);
-        svgNode("text", { x: tx, y: panel.y + panel.h + 22, "text-anchor": "middle", "font-size": 12 }, group,
+        svgNode("text", { x: tx, y: panel.y + panel.h + (compact ? 17 : 22), "text-anchor": "middle", "font-size": multi ? 16 : 12 }, group,
           String(xTicks ? xv : Number(xv.toPrecision(3))));
       }
       for (const yv of yTicks ?? regularTicks(yDomain)) {
         const ty = py(yv, panel, yDomain);
         svgNode("line", { x1: panel.x - 5, x2: panel.x, y1: ty, y2: ty, stroke: "#777" }, group);
-        svgNode("text", { x: panel.x - 9, y: ty + 4, "text-anchor": "end", "font-size": 12 }, group, String(Number(yv.toPrecision(3))));
+        svgNode("text", { x: panel.x - 9, y: ty + 4, "text-anchor": "end", "font-size": multi ? 16 : 12 }, group, String(Number(yv.toPrecision(3))));
       }
-      svgNode("text", { x: panel.x + panel.w / 2, y: panel.y + panel.h + 50, "text-anchor": "middle", "font-size": 14 }, group, xLabel);
-      svgNode("text", { transform: `translate(${panel.x - 48} ${panel.y + panel.h / 2}) rotate(-90)`, "text-anchor": "middle", "font-size": 14 }, group, yLabel);
+      if (xLabel) svgNode("text", { x: panel.x + panel.w / 2, y: panel.y + panel.h + (compact ? 67 : 50), "text-anchor": "middle", "font-size": multi ? 18 : 14 }, group, xLabel);
+      svgNode("text", { transform: `translate(${panel.x - 48} ${panel.y + panel.h / 2}) rotate(-90)`, "text-anchor": "middle", "font-size": multi ? 18 : 14 }, group, yLabel);
     }
     if (!lossOnly) axes(fitPanel, data.xlim, data.ylim, "散点与当前拟合线", "x", "y");
     const lossGroup = svgNode("g", {class: "gd-loss-panel"}, svg);
@@ -168,7 +169,7 @@
     }
     const legendLine = (style, name, x, y) => {
       svgNode("line", { ...style, x1: x, x2: x + 30, y1: y, y2: y }, svg);
-      svgNode("text", { x: x + 37, y: y + 4, "font-size": 14, fill: style.stroke }, svg, name);
+      svgNode("text", { x: x + 37, y: y + 4, "font-size": multi ? 17 : 14, fill: style.stroke }, svg, name);
     };
     references.forEach((ref, i) => {
       const style = { stroke: ref.color, "stroke-width": 2, "stroke-dasharray": i % 2 ? "8 3 2 3" : "2 4" };
@@ -190,13 +191,13 @@
       if (!lossOnly) fitLines.push(svgNode("line", { ...style, class: "gd-fit" }, svg));
       lossPaths.push(svgNode("path", { ...style, class: "gd-loss-path" }, lossGroup));
       lossDots.push(svgNode("circle", { r: 4.5, fill: runColors[i], stroke: "white", "stroke-width": 1 }, lossGroup));
-      legendLine(style, runNames[i], (lossOnly ? (multi ? 105 : 165) : (leftLegendSize ? lossPanel.x : 285)) + i * 175, 380);
+      legendLine(style, runNames[i], multi ? 80 + i * 205 : (lossOnly ? 165 : (leftLegendSize ? lossPanel.x : 285)) + i * 175, multi ? 540 : 380);
     });
 
     function selectionPanel(run, i) {
       const {p, trueSupport, trueBeta, ylim} = selection;
       const truth = new Set(trueSupport);
-      const panel = multi ? { x: 84, y: 490 + i * 310, w: 570, h: 150 } :
+      const panel = multi ? { x: 800, y: 45 + i * 175, w: 290, h: 92 } :
         { x: 76 + i * 321, y: 482, w: 250, h: 106 };
       const xDomain = [1, p];
       const xTicks = [...new Set([1, Math.round(p / 4), Math.round(p / 2), Math.round(p * 3 / 4), p])];
@@ -207,7 +208,7 @@
       const first = Math.ceil(ylim[0] / step);
       const yTicks = Array.from({length: Math.floor(ylim[1] / step) - first + 1}, (_, idx) => (first + idx) * step);
       const group = svgNode("g", {class: "gd-selection-panel"}, svg);
-      axes(panel, xDomain, ylim, runNames[i], "变量序号 j", "系数 βⱼ", {xTicks, yTicks, group});
+      axes(panel, xDomain, ylim, runNames[i], multi && i < runs.length - 1 ? "" : "变量序号 j", "系数 βⱼ", {xTicks, yTicks, group, compact: multi});
       const zero = py(0, panel, ylim);
       svgNode("line", {x1: panel.x, x2: panel.x + panel.w, y1: zero, y2: zero, stroke: "#aaa"}, group);
       const estimates = svgNode("g", {class: "gd-selection-estimates"}, group);
@@ -220,7 +221,7 @@
         svgNode("title", {}, mark, `真实系数 β[${j}] = ${trueBeta[idx]}`);
       });
       const counts = svgNode("text", {class: "gd-selection-counts", x: panel.x + panel.w / 2,
-        y: multi ? panel.y + panel.h + 70 : 657, "text-anchor": "middle", "font-size": 15}, group);
+        y: multi ? panel.y + panel.h + 35 : 657, "text-anchor": "middle", "font-size": 15}, group);
       let renderedIndex;
       return index => {
         if (index === renderedIndex) return;
@@ -241,9 +242,10 @@
         counts.textContent = `已选 ${frame.length} · TP ${tp} · FP ${frame.length - tp} · FN ${truth.size - tp}`;
       };
     }
-    if (selection) svgNode("text", {x: 340, y: multi ? 418 : 413, "text-anchor": "middle", "font-size": 15}, svg,
+    if (selection) svgNode("text", {x: multi ? 380 : 340, y: multi ? 577 : 413, "text-anchor": "middle", "font-size": 15}, svg,
       "◇ 真实系数　　● 非零估计");
     const renderSelection = selection ? runs.map(selectionPanel) : [];
+    const iterationLabel = multi ? svgNode("text", {class: "gd-current-iteration", x: lossPanel.x, y: 47, "font-size": 17}, lossGroup) : null;
 
     const controls = document.createElement("div");
     controls.setAttribute("role", "group");
@@ -290,6 +292,7 @@
         lossDots[i].setAttribute("cy", py(run.loss[index], lossPanel, lossDomain));
         details.push(`${runNames[i]} ${multi && run.name === "回溯步长" ? "末步 α" : "α"}=${number(run.alpha)}，${lossLabel}=${number(run.loss[index])}${index === run.loss.length - 1 ? "（已收敛）" : ""}`);
       });
+      if (iterationLabel) iterationLabel.textContent = `k = ${k} / ${last}`;
       slider.value = String(k);
       slider.setAttribute("aria-valuetext", `第 ${k} 次迭代`);
       status.textContent = `k=${k} / ${last}；${details.join("；")}`;
