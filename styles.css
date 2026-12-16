@@ -31,6 +31,8 @@ section.normal table { display:block; overflow-x:auto; margin:1.5em auto; }
 .gd-demo button { cursor:pointer; padding:.4em .8em; margin:.3em; color:var(--navy); background:white; border:1px solid #9eb9c8; border-radius:4px; }
 .gd-demo input[type="range"] { width:min(420px,100%); vertical-align:middle; }
 .gd-demo button:focus-visible, .gd-demo input:focus-visible { outline:3px solid #d8a333; }
+.gd-demo[data-mode="multi-comparison"] { padding:.75em; }
+.gd-demo[data-mode="multi-comparison"] p { font-size:13px; line-height:1.5; margin:.45em 0; }
 @media(max-width:760px) {
  .book .book-body .page-wrapper .page-inner section.normal {font-size:16px;}
 }
