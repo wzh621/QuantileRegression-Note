@@ -1,4 +1,4 @@
-# 第三章：高维最小二乘与高斯光滑中位数 Lasso（显式 R 算法；稀疏例用 Matrix 存储及乘法）。
+# 第三章均值 Lasso 及第四章同一样本中位数对照；显式迭代，稀疏例用 Matrix。
 # 可直接 Rscript 运行，也可由 lecture/build.R 用 source() 执行。
 # 在 lecture/R 中输出到 lecture；单独下载时输出到脚本所在目录。
 local({
@@ -37,12 +37,12 @@ local({
     drop(crossprod(X, -u)) / n
   }
   ## ---- end c3-demo-losses
-  # eq:c3-quantile-loss [3.42]
+  # eq:c3-quantile-loss [4.1]
   quantile_loss <- function(beta) {
     u <- y - drop(X %*% beta)
     mean(u * (tau - pnorm(-u / h)) + h * dnorm(u / h))
   }
-  # eq:c3-quantile-gradient [3.44]
+  # eq:c3-quantile-gradient [4.3]
   quantile_gradient <- function(beta) {
     u <- y - drop(X %*% beta)
     drop(crossprod(X, pnorm(-u / h) - tau)) / n
@@ -52,7 +52,7 @@ local({
   ## ---- c3-tuning
   # eq:c3-dual-gram [3.34]  用 n x n 的 XX'/n 求最大特征值。
   L_ls <- max(eigen(tcrossprod(X) / n, symmetric = TRUE, only.values = TRUE)$values)
-  # eq:c3-quantile-L [3.48]
+  # eq:c3-quantile-L [4.14]
   L_quantile <- dnorm(0) / h * L_ls
 
   # eq:c3-lambda-zero [3.10]  先拟合仅有截距的模型，再取斜率得分的最大绝对值。

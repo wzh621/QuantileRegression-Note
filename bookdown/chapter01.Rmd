@@ -17,7 +17,6 @@ R(\theta)=\mathbb E\{\ell(Y,\theta)\}=\int\ell(y,\theta)\,dF_Y(y).
 \tag{1.1}
 $$
 
-
 这里 $\theta$ 是优化变量，$Y$ 是随机变量；求期望后，$R(\theta)$ 是 $\theta$ 的确定函数。风险越小，表示在该分布下重复预测时的平均代价越低。不同损失会选择不同的最优预测，这正是从均值走向分位数的入口。
 
 </div>
@@ -36,7 +35,6 @@ R_2(\theta)&=\mathbb E[(Y-\theta)^2]\\
 \tag{1.2}
 $$
 
-
 $\operatorname{Var}(Y)$ 不随 $\theta$ 改变；第二项非负，仅在 $\theta=\mu$ 时等于零。因此平方损失的唯一最优常数是均值。
 
 也可以先展开再求导：
@@ -51,7 +49,6 @@ R_2''(\theta)&=2>0,\qquad \theta^*=\mathbb E(Y).
 \end{aligned}
 \tag{1.3}
 $$
-
 
 <div id="ex-risk-threepoints" class="lecture-example"><div class="example-title">例 1.1　三点分布的平方风险</div>
 
@@ -75,7 +72,6 @@ m^*(\boldsymbol x)&=\mathbb E(Y\mid\boldsymbol X=\boldsymbol x).
 \tag{1.4}
 $$
 
-
 若限制预测必须为线性函数，则得到最佳线性平方损失预测；只有真实条件均值确实线性时，它才等于真实条件均值函数。
 
 <div id="def-c1-empirical-risk" class="lecture-definition"><div class="definition-title">定义 1.2　经验平方风险</div>
@@ -88,7 +84,6 @@ $$
 \widehat R_2(\theta)=\frac1n\sum_i(y_i-\theta)^2.
 \tag{1.5}
 $$
-
 
 </div>
 
@@ -156,7 +151,6 @@ $$
 \tag{1.6}
 $$
 
-
 Hessian 是由二阶偏导数组成的 $p\times p$ 对称矩阵：
 
 <span id="eq-hessian-definition" class="equation-anchor"></span>
@@ -172,7 +166,6 @@ $$
 \end{pmatrix}.
 \tag{1.7}
 $$
-
 
 </div>
 
@@ -192,7 +185,6 @@ f(\boldsymbol x)
 \tag{1.8}
 $$
 
-
 这里 $\boldsymbol x\to\boldsymbol x^{(k)}$；前两项给出函数值和一阶变化， 第三项通过 Hessian 描述二阶变化，最后一项是比距离平方更高阶的小量。
 
 <div id="ex-taylor-two-dimensional" class="lecture-example"><div class="example-title">例 1.2　二维 Taylor 展开</div>
@@ -210,7 +202,6 @@ f(1,-1)&=2,
 \end{aligned}
 \tag{1.9}
 $$
-
 
 代入 Taylor 公式，得到 $$\begin{aligned}
 f(x_1,x_2)={}&2+(x_1-1)-3(x_2+1)\\
@@ -240,7 +231,6 @@ $$
 \tag{1.10}
 $$
 
-
 这是不附加长度约束的一般形式。 理由是：在单位正交特征向量坐标系中，二次型等于各特征值乘对应坐标的平方再求和， 坐标平方之和就是 $\|\boldsymbol x\|_2^2$；每个特征值介于 $\lambda_p$ 和 $\lambda_1$ 之间。
 
 进一步加上单位长度约束 $\boldsymbol x^{\mathsf T}\boldsymbol x=1$，就得到特例
@@ -252,7 +242,6 @@ $$
 \boldsymbol x^{\mathsf T}A\boldsymbol x=\lambda_1=\lambda_{\max}(A).
 \tag{1.11}
 $$
-
 
 等号在最大特征值对应的单位特征向量处达到。 若最大特征值有重数，则其特征子空间中的任意单位向量都达到最大值。 没有长度约束时，若存在正特征值，沿对应方向放大向量就可以使二次型任意大。
 
@@ -268,7 +257,6 @@ A=\begin{pmatrix}2&1\\1&2\end{pmatrix},\qquad
 \boldsymbol x^{\mathsf T}A\boldsymbol x=2x_1^2+2x_1x_2+2x_2^2.
 \tag{1.12}
 $$
-
 
 求约束 $x_1^2+x_2^2=1$ 下的最大值。 特征方程为 $(2-\lambda)^2-1=0$，所以特征值为 $3$ 和 $1$， 最大值为 $3$，在 $\boldsymbol x=\pm(1,1)^{\mathsf T}/\sqrt2$ 处达到。 也可完全手算： $$2x_1^2+2x_1x_2+2x_2^2=2+2x_1x_2
 \le2+x_1^2+x_2^2=3.$$ 等号要求 $x_1=x_2$，与单位长度约束合起来，恰好给出上面的两个向量。 不加单位长度约束时，相应上界是 $2x_1^2+2x_1x_2+2x_2^2\le3(x_1^2+x_2^2)$。
@@ -292,7 +280,6 @@ f(\boldsymbol x)={}&f(\boldsymbol x^{(k)})
 \tag{1.13}
 $$
 
-
 略去高阶余项，右端就是当前点的二次近似函数。 为了找到这个二次函数的最小点，对 $\boldsymbol x$ 求导并令其为零：
 
 <span id="eq-newton-equation" class="equation-anchor"></span>
@@ -302,7 +289,6 @@ $$
 \nabla^2f(\boldsymbol x^{(k)})(\boldsymbol x^{(k+1)}-\boldsymbol x^{(k)})=0.
 \tag{1.14}
 $$
-
 
 若 $\nabla^2f(\boldsymbol x^{(k)})$ 正定，解得唯一最小点
 
@@ -314,8 +300,25 @@ $$
 \tag{1.15}
 $$
 
-
 这就是 Newton--Raphson 迭代：用当前二阶近似的最低点作为下一步。 图 <a class="source-ref" href="chapter01.html#fig-c1-newton">1.2</a> 用一维情形展示同样的过程。局部二次近似未必是原函数的上界， 因此完整 Newton 步的下降性不能只由局部展开保证。 此推导参照 Boyd 与 Vandenberghe 的 *Convex Optimization* 第 9.5.1 节。
+
+<div id="alg-c1-newton" class="lecture-algorithm">
+
+<div class="algorithm-title">算法 1.1：完整 Newton–Raphson 迭代</div>
+
+1.  输入：二阶连续可微目标 $f:\mathbb R^p\to\mathbb R$、初值 $\boldsymbol x^{(0)}\in\mathbb R^p$、梯度容差 $\varepsilon_g>0$ 和最大更新次数 $K\ge1$。 初始化 $k=0$，状态为未收敛。
+
+2.  在当前点按式 <a class="source-ref" href="chapter01.html#eq-gradient-hessian">(1.6)</a> 计算 $p$ 维列梯度。 若其欧氏范数不超过 $\varepsilon_g$，标记一阶条件近似满足并转到输出； 否则若 $k=K$，以达到上限的状态退出。
+
+3.  按式 <a class="source-ref" href="chapter01.html#eq-hessian-definition">(1.7)</a> 计算 $p\times p$ Hessian。 若它非正定或线性方程无法可靠求解，报告完整 Newton 步的适用条件未满足并退出； 否则解式 <a class="source-ref" href="chapter01.html#eq-newton-equation">(1.14)</a> 得到 $\boldsymbol x^{(k+1)}$，等价于 式 <a class="source-ref" href="chapter01.html#eq-newton-update">(1.15)</a>，实现时无需显式求逆。
+
+4.  计算新点的目标值；若参数或目标非有限，报告数值失败。 否则令 $k\leftarrow k+1$，返回第 2 步。完整步不附带全局下降保证。
+
+5.  输出：最后一个有效参数、目标值、重新计算的梯度范数、实际更新次数及退出状态。 对一般非凸目标，小梯度仅表示近似驻点，不能据此宣称全局最优。
+
+</div>
+
+算法 <a class="source-ref" href="chapter01.html#alg-c1-newton">1.1</a> 可代入例 <a class="source-ref" href="chapter01.html#ex-taylor-two-dimensional">1.2</a> 的梯度与 Hessian； 下面图 <a class="source-ref" href="chapter01.html#fig-c1-newton">1.2</a> 的一元具体计算对应其中的一次完整更新。
 
 图中取 $f(x)=x^4/4+x^2/2$，当前点为 $x^{(k)}=1.5$。 相应的导数、局部二次近似及更新位置分别为 $$\begin{aligned}
 f'(1.5)&=4.875,\qquad f''(1.5)=7.75,\\
@@ -343,7 +346,6 @@ $$
 \tag{1.16}
 $$
 
-
 则称 $f$ 为 **L-smooth 函数**，即梯度是 $L$-Lipschitz 连续的。 $L$ 控制的是梯度随自变量变化的速度，并不要求梯度本身处处很小。
 
 </div>
@@ -360,7 +362,6 @@ $$
 \qquad\boldsymbol x\in\mathbb R^p.
 \tag{1.17}
 $$
-
 
 下面从定义逐步说明这个结论。固定任意点 $\boldsymbol x$ 和任意方向 $\boldsymbol u\in\mathbb R^p$，不对 $\boldsymbol u$ 的长度作限制。 把定义中的两点取为 $\boldsymbol x+t\boldsymbol u$ 与 $\boldsymbol x$， 再用向量的 Cauchy--Schwarz 不等式，对 $t\ne0$ 得到
 
@@ -379,7 +380,6 @@ $$
 \tag{1.18}
 $$
 
-
 为说明式 <a class="source-ref" href="chapter01.html#eq-smooth-directional-quotient">(1.18)</a> 如何变为 Hessian 的二次型， 先固定 $\boldsymbol x$ 与 $\boldsymbol u$，只让标量 $t$ 趋于零。 由于 $f$ 二阶连续可微，梯度的每个分量都可用链式法则求方向导数：
 
 <span id="eq-smooth-component-limit" class="equation-anchor"></span>
@@ -392,7 +392,6 @@ $$
 \qquad j=1,\ldots,p.
 \tag{1.19}
 $$
-
 
 右端正是 Hessian 与 $\boldsymbol u$ 的乘积的第 $j$ 个分量。 把这 $p$ 个分量排成列向量，再左乘固定的 $\boldsymbol u^{\mathsf T}$，得到
 
@@ -411,7 +410,6 @@ $$
 \tag{1.20}
 $$
 
-
 最后一步用绝对值函数的连续性，以及式 <a class="source-ref" href="chapter01.html#eq-smooth-directional-quotient">(1.18)</a> 对每个 $t\ne0$ 都成立且右端不随 $t$ 改变的事实。 到这里得到的首先是绝对值的上界；再由凸性知 Hessian 半正定， 故 $\boldsymbol u^{\mathsf T}\nabla^2f(\boldsymbol x)\boldsymbol u\ge0$， 可以去掉绝对值，才得到
 
 <span id="eq-smooth-quadratic-bound" class="equation-anchor"></span>
@@ -423,7 +421,6 @@ $$
 \tag{1.21}
 $$
 
-
 式 <a class="source-ref" href="chapter01.html#eq-smooth-quadratic-bound">(1.21)</a> 是后面构造二次上界直接使用的一般形式。 它的右端保留任意方向向量的长度，不需要单位化。 若取任意非零特征向量 $\boldsymbol u$，对应特征值为 $\lambda$，则
 
 <span id="eq-smooth-eigenvalue-scaled" class="equation-anchor"></span>
@@ -432,7 +429,6 @@ $$
 0\le\lambda\|\boldsymbol u\|_2^2\le L\|\boldsymbol u\|_2^2.
 \tag{1.22}
 $$
-
 
 约去正数 $\|\boldsymbol u\|_2^2$ 即得 $0\le\lambda\le L$，从而解释了式 <a class="source-ref" href="chapter01.html#eq-smooth-hessian">(1.17)</a>。 由于点和方向均任意，这个二次型界在整个考虑区域内成立。 例如 $f(\theta)=(\theta-\mu)^2$ 的二阶导数恒为 $2$， 且 $|f'(\theta_1)-f'(\theta_2)|=2|\theta_1-\theta_2|$，所以可以取 $L=2$。
 
@@ -453,7 +449,6 @@ f(\boldsymbol x)={}&f(\boldsymbol x^{(k)})
 \tag{1.23}
 $$
 
-
 式 <a class="source-ref" href="chapter01.html#eq-smooth-remainder">(1.23)</a> 描述局部展开，但不能直接把小 $o$ 项删掉得到有限步长的上界。 为控制完整余项，应用**带 Lagrange 余项的 Taylor 定理**。 它的一元形式是：若 $\varphi$ 在包含 $[0,1]$ 的开区间上二阶连续可微， 则存在 $s\in(0,1)$，使
 
 <span id="eq-taylor-lagrange-one-variable" class="equation-anchor"></span>
@@ -462,7 +457,6 @@ $$
 \varphi(1)=\varphi(0)+\varphi'(0)+\frac12\varphi''(s).
 \tag{1.24}
 $$
-
 
 这里取沿两点线段的一元函数
 
@@ -480,7 +474,6 @@ $$
 \tag{1.25}
 $$
 
-
 因此 $\boldsymbol\xi=\boldsymbol x^{(k)}+s(\boldsymbol x-\boldsymbol x^{(k)})$ 在两端点不同时是线段内部的中间点；若两端点相同，余项等式两端均为零。 把式 <a class="source-ref" href="chapter01.html#eq-taylor-segment-function">(1.25)</a> 代入式 <a class="source-ref" href="chapter01.html#eq-taylor-lagrange-one-variable">(1.24)</a>，移项便得到
 
 <span id="eq-smooth-finite-remainder" class="equation-anchor"></span>
@@ -495,7 +488,6 @@ $$
 \tag{1.26}
 $$
 
-
 中间点 $\boldsymbol\xi$ 一般依赖于这两个端点，不需要先把它求出来； 后面使用的二次型界对线段上的每一点都成立，因而也控制这个中间点。 现在在式 <a class="source-ref" href="chapter01.html#eq-smooth-quadratic-bound">(1.21)</a> 中，将函数自变量取为 $\boldsymbol\xi$， 方向向量取为 $\boldsymbol u=\boldsymbol x-\boldsymbol x^{(k)}$，得到
 
 <span id="eq-smooth-remainder-bound" class="equation-anchor"></span>
@@ -506,7 +498,6 @@ $$
 \le\frac L2\|\boldsymbol x-\boldsymbol x^{(k)}\|_2^2.
 \tag{1.27}
 $$
-
 
 将式 <a class="source-ref" href="chapter01.html#eq-smooth-remainder-bound">(1.27)</a> 代入精确余项式 <a class="source-ref" href="chapter01.html#eq-smooth-finite-remainder">(1.26)</a>，移项才得到二次上界
 
@@ -521,7 +512,6 @@ f(\boldsymbol x)\le U_L(\boldsymbol x\mid\boldsymbol x^{(k)})
 \end{aligned}
 \tag{1.28}
 $$
-
 
 推导顺序是：由 L-smooth 得到任意方向的二次型界，再把它代入完整 Taylor 余项，最后得到上界。 这里 $L$ 必须控制两点之间全部可能的中间点；最小二乘的 Hessian 不随参数改变，后面会直接从样本矩阵求 $L$。 图 <a class="source-ref" href="chapter01.html#fig-c1-upper-process">1.3</a> 给出图形解释：上界在当前点相切， 先找到上界最低点，再回到原函数上读取新的目标值。
 
@@ -538,7 +528,6 @@ $$
 \tag{1.29}
 $$
 
-
 再求一次导数，该多项式的 Hessian 就是 $\nabla^2f(\boldsymbol x^{(k)})$。 因此 Taylor 二次近似在展开点已经与原函数同值、同梯度、同 Hessian。 但这只给出局部匹配，不能保证该二次多项式在其他点总处于原函数上方； 例如上一节 Newton 示意图中的局部抛物线就不是全局上界。
 
 **二次上界的相切性质**
@@ -554,7 +543,6 @@ U_L(\boldsymbol x^{(k)}\mid\boldsymbol x^{(k)})=f(\boldsymbol x^{(k)}),\qquad
 \tag{1.30}
 $$
 
-
 这就是多元函数在该点具有相同切平面的含义。 **相切来自常数项和一次项的匹配；上界保证来自 L-smooth 对二阶变化的统一控制。** 普通 Taylor 二次近似与 $U_L$ 都在当前点相切；$U_L$ 的全域上界性质由上述曲率控制保证，Taylor 展开本身不提供这一保证。 它的 Hessian 是 $LI_p$，一般不等于原函数的 Hessian。
 
 L-smooth 保证可以构造有效上界，并不保证随意取一个很大的 $L$ 仍会得到很紧的上界。 在满足条件的取值中，$L$ 越小，上界越贴近原函数，更新步长 $1/L$ 也越大； 取过大的 $L$ 虽仍可保证下降，但可能使迭代变慢。
@@ -569,8 +557,7 @@ $$
 \tag{1.31}
 $$
 
-
-因此它的唯一最小点是
+下面将梯度前的正标量 $\alpha$ 称为**学习率（learning rate）**， 亦称**步长（step size）**，它控制每次沿负梯度方向移动的幅度。 它不同于后文控制惩罚强度的 $\lambda$ 和控制卷积平滑程度的带宽 $h$； 此处 $\lambda_{\max}$ 表示矩阵的最大特征值，也不是惩罚参数。 因此上述二次上界的唯一最小点是
 
 <span id="eq-generic-gd" class="equation-anchor"></span>
 
@@ -579,7 +566,6 @@ $$
 -\frac1L\nabla f(\boldsymbol x^{(k)}),\qquad\alpha=\frac1L.}
 \tag{1.32}
 $$
-
 
 与 Newton 更新相比，这里用能控制所有方向的 $LI_p$ 替代当前 Hessian。 它不需要求 Hessian 的逆，并且上界给出明确的下降保证：
 
@@ -594,7 +580,6 @@ f(\boldsymbol x^{(k+1)})
 \end{aligned}
 \tag{1.33}
 $$
-
 
 其中的等号由把式 <a class="source-ref" href="chapter01.html#eq-generic-gd">(1.32)</a> 代回上界得到。
 
@@ -613,7 +598,6 @@ U_4(2.5\mid4)&=5.5,\qquad f(2.5)=3.25<5.5<10.
 \end{aligned}
 \tag{1.34}
 $$
-
 
 图中的实心黑点是当前相切点，空心点是上界的最低点，彩色实心点是更新后的原目标值。
 
@@ -664,7 +648,6 @@ R_2(\theta)=R_2(\theta_k)+2(\theta_k-\mu)(\theta-\theta_k)+(\theta-\theta_k)^2.
 \tag{1.35}
 $$
 
-
 取 $M\ge2$，
 
 <span id="eq-square-upper" class="equation-anchor"></span>
@@ -680,7 +663,6 @@ U_M(\theta\mid \theta_k)-R_2(\theta)&=\frac{M-2}{2}(\theta-\theta_k)^2\ge0,\\
 \tag{1.36}
 $$
 
-
 $M=2$ 时代理恰等于目标，步长 $1/2$ 一步到均值。 $M=4$ 时代理曲率更大，$\theta_{k+1}=(\theta_k+\mu)/2$，误差每次减半， 超额风险每次变为原来的 $1/4$。 若把目标除以 $2$，光滑常数也变为 $1$，安全步长变为 $1$； 步长必须与目标的缩放一起说明。
 
 把未知 $\mu$ 换成样本均值 $\bar y$，相同推导即给出经验风险的更新。 对样本 $(1,2,6)$，$\bar y=3$，从 $\theta_0=6$ 出发、取 $M=4$，
@@ -693,7 +675,6 @@ $$
 \theta_2=4.5-\frac{2(4.5-3)}4=3.75.
 \tag{1.37}
 $$
-
 
 此时 $\widehat R_2(\theta_0)=41/3$， $\widehat R_2(\theta_1)=83/12$， $U_4(\theta_1\mid \theta_0)=55/6$， 可逐个核对 $83/12\le55/6\le41/3$。 代理的最小点不必等于原风险的最小点，但它提供了能证明下降的一步。
 
@@ -743,7 +724,6 @@ f(\boldsymbol x-\alpha\nabla f(\boldsymbol x))
 \tag{1.38}
 $$
 
-
 因而 $0<\alpha<2/L$ 时，非零梯度会给出严格下降；本书用 $\alpha=1/L$ 的上界最小化更新。
 
 常用停止条件是**相邻两次参数的变化足够小**，例如
@@ -757,7 +737,6 @@ $$
 \tag{1.39}
 $$
 
-
 这里检验的是参数的变化量，而不是要求参数本身的范数趋近于零：最优参数完全可能远离原点。 分母使判据同时考虑参数的尺度。
 
 为什么代码还要检查梯度范数？由更新公式直接有
@@ -769,7 +748,6 @@ $$
 =\alpha\|\nabla f(\boldsymbol x^{(k)})\|_2.
 \tag{1.40}
 $$
-
 
 即使离最优点很远，只要学习率特别小，参数变化也会很小。 例如 $f(\theta)=(\theta-3)^2$，从 $\theta_0=0$ 出发，若 $\alpha=10^{-10}$， 第一步仅改变 $6\times10^{-10}$，但梯度绝对值仍为 $6$，离最优点仍约为 $3$。 所以仅凭"参数几乎不动"就停止，可能只是步长太小。
 
@@ -783,8 +761,25 @@ $$
 \tag{1.41}
 $$
 
-
 该条件称为 $m$-强凸性，它把梯度大小与参数误差联系起来； 若 $m$ 很小，同一个梯度阈值对应的参数精度就较差。 实践中还应同时监测相对参数变化、目标变化和最大迭代次数； 循环到达上限不表示收敛。
+
+<div id="alg-c1-gradient-descent" class="lecture-algorithm">
+
+<div class="algorithm-title">算法 1.2：一般凸光滑目标的固定步长梯度下降</div>
+
+1.  输入：凸的 $L$-smooth 目标 $f:\mathbb R^p\to\mathbb R$、有效上界 $L>0$、 初值 $\boldsymbol x^{(0)}\in\mathbb R^p$、容差 $\varepsilon_g>0$ 和最大更新次数 $K\ge1$。 初始化 $k=0$，固定 $0<\alpha\le1/L$；式 <a class="source-ref" href="chapter01.html#eq-generic-gd">(1.32)</a> 取 $\alpha=1/L$。
+
+2.  按式 <a class="source-ref" href="chapter01.html#eq-gradient-hessian">(1.6)</a> 计算当前点的 $p$ 维列梯度。 若其范数不超过 $\varepsilon_g$，标记一阶条件近似满足并输出； 否则若 $k=K$，标记达到上限并输出。
+
+3.  按式 <a class="source-ref" href="chapter01.html#eq-generic-gd">(1.32)</a> 的负梯度更新形式、使用所选 $\alpha$ 同时更新全部坐标。 计算新目标，按式 <a class="source-ref" href="chapter01.html#eq-descent-bound">(1.38)</a> 核对下降；若参数或目标非有限，报告数值失败。
+
+4.  记录目标变化及式 <a class="source-ref" href="chapter01.html#eq-parameter-stop">(1.39)</a> 的相对参数变化，令 $k\leftarrow k+1$， 返回第 2 步。参数变化小只作监测，不能替代梯度判据。
+
+5.  输出：最后一个有效参数、目标值、该点梯度范数、更新次数及退出状态； 梯度小与参数误差的联系还需式 <a class="source-ref" href="chapter01.html#eq-gradient-error-bound">(1.41)</a> 的下曲率条件。
+
+</div>
+
+例 <a class="source-ref" href="chapter01.html#ex-upper-process-values">1.4</a> 将算法 <a class="source-ref" href="chapter01.html#alg-c1-gradient-descent">1.2</a> 用于一维目标，式 <a class="source-ref" href="chapter01.html#eq-upper-hand-example">(1.37)</a> 则给出经验平方风险的具体更新。
 
 ## 平方损失下的线性模型与梯度下降
 
@@ -801,7 +796,6 @@ $$
 \tag{1.42}
 $$
 
-
 待估系数为列向量
 
 <span id="eq-c1-coefficient-vector" class="equation-anchor"></span>
@@ -810,7 +804,6 @@ $$
 \boldsymbol\beta=(\beta_0,\beta_1,\ldots,\beta_p)^{\mathsf T}\in\mathbb R^{p+1},
 \tag{1.43}
 $$
-
 
 其中 $\beta_0$ 是截距，$\beta_j$（$j=1,\ldots,p$）是斜率。 按观测逐行排列得到样本设计矩阵（design matrix）
 
@@ -828,7 +821,6 @@ $$
 \tag{1.44}
 $$
 
-
 响应列向量为
 
 <span id="eq-c1-response-vector" class="equation-anchor"></span>
@@ -837,7 +829,6 @@ $$
 \boldsymbol y=(y_1,\ldots,y_n)^{\mathsf T}\in\mathbb R^n.
 \tag{1.45}
 $$
-
 
 </div>
 
@@ -852,7 +843,6 @@ y_i=\boldsymbol x_i^{\mathsf T}\boldsymbol\beta+\varepsilon_i,
 \tag{1.46}
 $$
 
-
 <div id="def-c1-linear-loss" class="lecture-definition"><div class="definition-title">定义 1.7　线性模型的经验平方损失</div>
 
 经验平方损失乘以 $1/2$，记为 $\ell_n$：
@@ -865,7 +855,6 @@ $$
 =\frac1{2n}\|\boldsymbol y-\mathbf{X}\boldsymbol\beta\|_2^2.
 \tag{1.47}
 $$
-
 
 </div>
 
@@ -880,7 +869,6 @@ $$
 \tag{1.48}
 $$
 
-
 将这 $p+1$ 个偏导排成列向量，其梯度为
 
 <span id="eq-ols-gradient" class="equation-anchor"></span>
@@ -892,7 +880,6 @@ $$
 \tag{1.49}
 $$
 
-
 再求导，得到 Hessian
 
 <span id="eq-ols-hessian" class="equation-anchor"></span>
@@ -902,7 +889,6 @@ $$
 \in\mathbb R^{(p+1)\times(p+1)}.
 \tag{1.50}
 $$
-
 
 这里 $x_{i0}=1$，$\beta_0$ 为截距。残差求导产生负号，平方求导的 $2$ 与 $1/2$ 抵消。 后续正态、Logistic 和 Poisson 的平均负对数似然也统一以 $\ell$ 加模型下标表示。
 
@@ -920,8 +906,23 @@ $$
 \tag{1.51}
 $$
 
-
 每一轮只做"算预测、算残差、更新参数"这三件事。 先用一个小学习率观察这个过程，随后再研究怎样利用样本矩阵选择更有效的步长。
+
+<div id="alg-c1-ols" class="lecture-algorithm">
+
+<div class="algorithm-title">算法 1.3：最小二乘（OLS）的梯度下降</div>
+
+1.  输入：$\mathbf{X}\in\mathbb R^{n\times(p+1)}$、$\boldsymbol y\in\mathbb R^n$、 初值 $\boldsymbol\beta^{(0)}\in\mathbb R^{p+1}$、容差 $\varepsilon_g>0$ 和最大更新次数 $K\ge1$。 目标为式 <a class="source-ref" href="chapter01.html#eq-ols-objective">(1.47)</a>。按式 <a class="source-ref" href="chapter01.html#eq-ols-step">(1.53)</a> 计算 $L>0$， 取固定 $0<\alpha\le1/L$（谱步长取 $1/L$），初始化 $k=0$。
+
+2.  由当前系数计算 $n$ 维预测和残差，按式 <a class="source-ref" href="chapter01.html#eq-ols-gradient">(1.49)</a> 得到 $p+1$ 维列梯度。若梯度范数不超过 $\varepsilon_g$，标记收敛并输出； 否则若 $k=K$，以未收敛、达到上限的状态输出。
+
+3.  按式 <a class="source-ref" href="chapter01.html#eq-ols-update">(1.51)</a> 同时更新全部系数，记录目标值和相对参数变化。 若参数或目标非有限，报告数值失败；否则令 $k\leftarrow k+1$，返回第 2 步。
+
+4.  输出：最后一个有效系数向量、拟合值、损失、该点梯度范数、更新次数及退出状态。 满列秩时最优系数唯一；达到上限或参数变化小均不单独作为收敛依据。
+
+</div>
+
+例 <a class="source-ref" href="chapter01.html#ex-small-learning-rate">1.5</a> 使用算法 <a class="source-ref" href="chapter01.html#alg-c1-ols">1.3</a> 的零初值； 固定小学习率与谱步长的比较使用同一样本和同一梯度阈值。
 
 ### 小学习率下的多步迭代演示
 
@@ -1010,7 +1011,6 @@ $$
 \tag{1.52}
 $$
 
-
 二次型的一般上界说明，最后一个二次型不超过 $\lambda_{\max}(\mathbf{X}^{\mathsf T}\mathbf{X}/n)
 \|\boldsymbol\beta-\boldsymbol\beta^{(k)}\|_2^2$。 因此直接取
 
@@ -1020,7 +1020,6 @@ $$
 L=\lambda_{\max}(\mathbf{X}^{\mathsf T}\mathbf{X}/n),\qquad\alpha=1/L,
 \tag{1.53}
 $$
-
 
 就得到有效上界
 
@@ -1034,7 +1033,6 @@ $$
 \end{aligned}
 \tag{1.54}
 $$
-
 
 最小化此上界仍使用式 <a class="source-ref" href="chapter01.html#eq-ols-update">(1.51)</a>，只是把学习率由 $0.01$ 换成 $1/L$。 在同一模拟样本、同一初值和同一停止阈值下，比较两者所需的迭代次数：
 
@@ -1131,7 +1129,6 @@ Y_i\mid\boldsymbol x_i\sim N(\boldsymbol x_i^{\mathsf T}\boldsymbol\beta,\sigma^
 \tag{1.55}
 $$
 
-
 密度连乘、取对数、再取负平均：
 
 <span id="eq-normal-nll" class="equation-anchor"></span>
@@ -1149,7 +1146,6 @@ $$
 \tag{1.56}
 $$
 
-
 固定方差时，系数目标只是最小二乘目标的正常数倍，最优系数相同。缩放不改变最优点，但会改变梯度大小和合适步长。
 
 ### 系数更新：直接复用最小二乘算法
@@ -1164,7 +1160,6 @@ $$
 =\frac{\mathbf{X}^{\mathsf T}(\mathbf{X}\boldsymbol\beta-\boldsymbol y)}{n\sigma^2}.
 \tag{1.57}
 $$
-
 
 因此无需重新推一遍二次上界： 最小二乘步长乘以 $\sigma^2$，恰好抵消梯度中的 $1/\sigma^2$。 具体取
 
@@ -1182,8 +1177,23 @@ $$
 \tag{1.58}
 $$
 
-
 最后一行与最小二乘更新完全相同。 所以在相同初值下，两种写法的系数迭代路径一致，已有算法可以直接复用。
+
+<div id="alg-c1-normal-fixed-variance" class="lecture-algorithm">
+
+<div class="algorithm-title">算法 1.4：固定方差正态似然的系数梯度下降</div>
+
+1.  输入：$\mathbf{X}\in\mathbb R^{n\times(p+1)}$、$\boldsymbol y\in\mathbb R^n$、 固定方差 $\sigma^2>0$、初值 $\boldsymbol\beta^{(0)}\in\mathbb R^{p+1}$、 容差 $\varepsilon_g>0$ 和最大更新次数 $K\ge1$。 按式 <a class="source-ref" href="chapter01.html#eq-normal-update">(1.58)</a> 选取 $\alpha_N$（要求分母为正），初始化 $k=0$。
+
+2.  按式 <a class="source-ref" href="chapter01.html#eq-normal-nll">(1.56)</a> 计算固定方差目标，按式 <a class="source-ref" href="chapter01.html#eq-normal-gradient">(1.57)</a> 计算 $p+1$ 维列梯度。若其范数不超过 $\varepsilon_g$，标记系数迭代收敛并输出； 否则若 $k=K$，标记达到上限并输出。
+
+3.  保持 $\sigma^2$ 不变，按式 <a class="source-ref" href="chapter01.html#eq-normal-update">(1.58)</a> 更新全部系数并记录目标。 若参数或目标非有限，报告数值失败；否则令 $k\leftarrow k+1$，返回第 2 步。
+
+4.  输出：最后一个有效系数、固定方差目标、该点系数梯度范数、更新次数及退出状态。 只有系数收敛后，才在需要估计未知方差时按式 <a class="source-ref" href="chapter01.html#eq-normal-solution">(1.59)</a> 另算 RSS$/n$； 若 RSS 为零，报告不存在正方差的有限联合 MLE。
+
+</div>
+
+算法 <a class="source-ref" href="chapter01.html#alg-c1-normal-fixed-variance">1.4</a> 的具体模拟沿用例 <a class="source-ref" href="chapter01.html#ex-small-learning-rate">1.5</a>， 固定 $\sigma^2=0.49$ 的目标轨迹见图 <a class="source-ref" href="chapter01.html#fig-c1-normal-loss">1.9</a>。 虽然系数更新路径相同，正态梯度是 OLS 梯度的 $1/\sigma^2$ 倍； 若要连停止位置也一致，正态梯度阈值应取 OLS 阈值的 $1/\sigma^2$ 倍。
 
 ### 拟合后解析估计方差
 
@@ -1197,7 +1207,6 @@ $$
 =\frac1n\sum_i(y_i-\boldsymbol x_i^{\mathsf T}\widehat{\boldsymbol\beta}_N)^2.
 \tag{1.59}
 $$
-
 
 这里假设设计满列秩且最小 RSS 为正；对任意正方差，最优系数相同， 方差目标在 $v=\mathrm{RSS}/n$ 两侧分别递减、递增，故给出联合 MLE。 分母为 $n$，不是无偏估计的 $n-p$。完美拟合时方差趋零，似然无界。 本例复用上一节种子固定的数据，先以 $\sigma^2=0.49$ 运行系数 GD， 再解析更新方差，并用同一样本的 lm 检查系数和 RSS。
 
@@ -1252,6 +1261,8 @@ legend("topleft", c("OLS GD", "Normal MLE GD"), lty = c(1, 2),
 
 真方差为 0.490000，拟合后解析方差估计为 0.425675，残差方差 MLE 为 0.425675。
 
+本例复用上一节数据，真方差为 $0.7^2=0.49$。表中给出真方差、拟合后解析方差估计和 lm 残差方差 MLE；后两者应一致，估计与真值则有抽样差异。
+
 <figure id="fig-c1-normal-loss" class="lecture-figure">
 <img src="figures/fig-c1-normal-loss.png" alt="图 1.9">
 <figcaption>图 1.9：固定方差下正态平均负对数似然的系数迭代轨迹。</figcaption>
@@ -1261,8 +1272,6 @@ legend("topleft", c("OLS GD", "Normal MLE GD"), lty = c(1, 2),
 <img src="figures/fig-c1-normal.png" alt="图 1.10">
 <figcaption>图 1.10：同一样本的正态 MLE 与最小二乘拟合线重合。</figcaption>
 </figure>
-
-本例复用上一节数据，真方差为 $0.7^2=0.49$。表中给出真方差、拟合后解析方差估计和 lm 残差方差 MLE；后两者应一致，估计与真值则有抽样差异。
 
 ## Logistic 回归的梯度下降
 
@@ -1279,7 +1288,6 @@ Y_i\mid\boldsymbol x_i\sim\operatorname{Bernoulli}(\pi_i),\qquad
 \tag{1.60}
 $$
 
-
 这样预测概率始终在 0 和 1 之间。求导：
 
 <span id="eq-logistic-link-derivative" class="equation-anchor"></span>
@@ -1290,7 +1298,6 @@ $$
 =\pi_i(1-\pi_i).
 \tag{1.61}
 $$
-
 
 ### 从 Bernoulli 似然到目标函数
 
@@ -1311,7 +1318,6 @@ $$
 \tag{1.62}
 $$
 
-
 这是平均二元交叉熵。为防止直接计算指数溢出，代码用恒等式
 
 <span id="eq-softplus-stable" class="equation-anchor"></span>
@@ -1320,7 +1326,6 @@ $$
 \log(1+e^\eta)=\max(\eta,0)+\log(1+e^{-|\eta|}).
 \tag{1.63}
 $$
-
 
 这是同一函数的稳定算法，不改变模型。
 
@@ -1338,7 +1343,6 @@ $$
 \tag{1.64}
 $$
 
-
 <div id="def-c1-logistic-weights" class="lecture-definition"><div class="definition-title">定义 1.8　Logistic 权重矩阵</div>
 
 对应 $n$ 个观测的对角权重矩阵为
@@ -1350,7 +1354,6 @@ $$
  \in\mathbb R^{n\times n}.
 \tag{1.65}
 $$
-
 
 </div>
 
@@ -1364,7 +1367,6 @@ $$
 \tag{1.66}
 $$
 
-
 将各偏导排成列向量，再求导，分别得到
 
 <span id="eq-logistic-gradient" class="equation-anchor"></span>
@@ -1375,7 +1377,6 @@ $$
 \tag{1.67}
 $$
 
-
 <span id="eq-logistic-hessian" class="equation-anchor"></span>
 
 $$
@@ -1383,7 +1384,6 @@ $$
 \in\mathbb R^{(p+1)\times(p+1)}.
 \tag{1.68}
 $$
-
 
 Hessian 半正定说明目标凸。因 $0\le\pi_i(1-\pi_i)\le1/4$，可取全局曲率上界及步长
 
@@ -1394,7 +1394,6 @@ L_B=\lambda_{\max}(\mathbf{X}^{\mathsf T}\mathbf{X}/n)/4,\qquad
 \alpha=1/L_B.
 \tag{1.69}
 $$
-
 
 选定步长后，更新为
 
@@ -1407,10 +1406,25 @@ $$
 \tag{1.70}
 $$
 
-
 有限 MLE 存在时，这个固定步长可用于迭代。本例的结果将用同一数据的 glm 核对。若实际数据完全或准完全分离，有限系数解可能不存在，此时仅看到损失下降不足以断言系数已稳定。
 
 ### 二元模拟数据与算法
+
+<div id="alg-c1-logistic" class="lecture-algorithm">
+
+<div class="algorithm-title">算法 1.5：Logistic 回归的固定步长梯度下降</div>
+
+1.  输入：$\mathbf{X}\in\mathbb R^{n\times(p+1)}$、$\boldsymbol y\in\{0,1\}^n$、 初值 $\boldsymbol\beta^{(0)}\in\mathbb R^{p+1}$、容差 $\varepsilon_g>0$ 和最大更新次数 $K\ge1$。 初始化 $k=0$，按式 <a class="source-ref" href="chapter01.html#eq-logistic-step">(1.69)</a> 取固定步长（要求 $L_B>0$）。
+
+2.  按式 <a class="source-ref" href="chapter01.html#eq-logistic-model">(1.60)</a> 计算 $n$ 维概率向量，按 式 <a class="source-ref" href="chapter01.html#eq-logistic-gradient">(1.67)</a> 计算 $p+1$ 维列梯度。 若梯度范数不超过 $\varepsilon_g$，标记一阶条件近似满足并输出； 否则若 $k=K$，标记达到上限并输出。
+
+3.  按式 <a class="source-ref" href="chapter01.html#eq-logistic-update">(1.70)</a> 同时更新全部系数；用 式 <a class="source-ref" href="chapter01.html#eq-softplus-stable">(1.63)</a> 稳定计算式 <a class="source-ref" href="chapter01.html#eq-logistic-nll">(1.62)</a> 的目标并记录。 若参数或目标非有限，报告数值失败；否则令 $k\leftarrow k+1$，返回第 2 步。
+
+4.  输出：最后一个有效系数、概率向量、目标、该点梯度范数、更新次数及退出状态。 小梯度不排除分离导致的有限 MLE 不存在，也不能单独保证系数误差小。
+
+</div>
+
+本节二元模拟按算法 <a class="source-ref" href="chapter01.html#alg-c1-logistic">1.5</a> 迭代，具体概率拟合与目标轨迹分别见 图 <a class="source-ref" href="chapter01.html#fig-c1-logistic">1.11</a>、<a class="source-ref" href="chapter01.html#fig-c1-logistic-loss">1.12</a>。
 
 模拟 $x_i\sim U(-2,2)$，$\pi_i=\operatorname{logistic}(-0.4+1.2x_i)$，再抽取 $Y_i\sim\operatorname{Bernoulli}(\pi_i)$。rbinom 的 size=1 产生二元响应；plogis 实现概率变换。glm 只用于事后核对。
 
@@ -1499,7 +1513,6 @@ Y_i\mid\boldsymbol x_i\sim\operatorname{Poisson}(\lambda_i),\qquad
 \tag{1.71}
 $$
 
-
 指数连接保证均值为正。模型规定条件均值与条件方差都等于 $\lambda_i$。本例观察区间长度均为 1，不加入 offset。
 
 ### 从质量函数到目标函数
@@ -1511,7 +1524,6 @@ $$
 \qquad y_i=0,1,2,\ldots.
 \tag{1.72}
 $$
-
 
 独立观测的对数贡献相加：
 
@@ -1528,7 +1540,6 @@ $$
 \tag{1.73}
 $$
 
-
 删去与系数无关的常数，优化目标为
 
 <span id="eq-poisson-objective" class="equation-anchor"></span>
@@ -1539,7 +1550,6 @@ $$
 -y_i\boldsymbol x_i^{\mathsf T}\boldsymbol\beta\}.
 \tag{1.74}
 $$
-
 
 删常数不改变梯度和最优点。去常数目标可能为负，应看下降和梯度，而不是是否接近零。
 
@@ -1555,7 +1565,6 @@ $$
 \tag{1.75}
 $$
 
-
 <span id="eq-poisson-gradient" class="equation-anchor"></span>
 
 $$
@@ -1563,7 +1572,6 @@ $$
 \in\mathbb R^{p+1}.
 \tag{1.76}
 $$
-
 
 <div id="def-c1-poisson-weights" class="lecture-definition"><div class="definition-title">定义 1.9　Poisson 权重矩阵</div>
 
@@ -1577,7 +1585,6 @@ $$
 \tag{1.77}
 $$
 
-
 </div>
 
 再求导：
@@ -1590,7 +1597,6 @@ $$
 \tag{1.78}
 $$
 
-
 Hessian 半正定，满列秩时在有限参数处正定；但指数权重可以任意大，没有 Logistic 那样的全局常数上界。不能把当前点曲率当成全局步长保证。因此从当前曲率倒数开始试探，再用回溯检验实际下降：
 
 <span id="eq-poisson-trial" class="equation-anchor"></span>
@@ -1599,7 +1605,6 @@ $$
 \alpha_{\rm trial}=1/\lambda_{\max}\{\nabla^2\ell_P(\boldsymbol\beta^{(k)})\}.
 \tag{1.79}
 $$
-
 
 若不满足 Armijo 条件就将 $\alpha$ 减半，直到
 
@@ -1611,7 +1616,6 @@ $$
 \qquad c=10^{-4},\quad\boldsymbol g=\nabla \ell_P(\boldsymbol\beta).
 \tag{1.80}
 $$
-
 
 当前最大特征根只提供初始试探值，接受与否由实际目标决定。更新为
 
@@ -1625,10 +1629,29 @@ $$
 \tag{1.81}
 $$
 
-
 候选目标溢出时缩小步长；不截断指数，因为那会改变目标与梯度的关系。回溯保证试探步下降，并不单独保证任何计数样本都存在有限 MLE；本例通过与 glm 比较核对有限解。
 
 ### 计数模拟数据与算法
+
+<div id="alg-c1-poisson-backtracking" class="lecture-algorithm">
+
+<div class="algorithm-title">算法 1.6：Poisson 回归的 Armijo 回溯梯度下降</div>
+
+1.  输入：$\mathbf{X}\in\mathbb R^{n\times(p+1)}$、非负整数响应 $\boldsymbol y\in\mathbb R^n$、初值 $\boldsymbol\beta^{(0)}\in\mathbb R^{p+1}$、 容差 $\varepsilon_g>0$、最大更新次数 $K\ge1$ 和最小试探步长 $\alpha_{\min}>0$。 初始化 $k=0$，取式 <a class="source-ref" href="chapter01.html#eq-armijo">(1.80)</a> 的 $c=10^{-4}$，回溯缩减因子为 $1/2$。
+
+2.  按式 <a class="source-ref" href="chapter01.html#eq-poisson-model">(1.71)</a> 计算 $n$ 维均值，按 式 <a class="source-ref" href="chapter01.html#eq-poisson-gradient">(1.76)</a> 计算 $p+1$ 维列梯度，并计算式 <a class="source-ref" href="chapter01.html#eq-poisson-objective">(1.74)</a>。 若当前目标或梯度非有限，报告数值失败；若梯度范数不超过 $\varepsilon_g$， 标记一阶条件近似满足并输出；否则若 $k=K$，标记达到上限并输出。
+
+3.  按式 <a class="source-ref" href="chapter01.html#eq-poisson-hessian">(1.78)</a> 计算 $(p+1)\times(p+1)$ Hessian， 由式 <a class="source-ref" href="chapter01.html#eq-poisson-trial">(1.79)</a> 初始化试探步长。 若最大特征值非正或非有限，报告曲率计算失败。
+
+4.  将试探步长代入式 <a class="source-ref" href="chapter01.html#eq-poisson-update">(1.81)</a>，得到尚未接受的候选 $\boldsymbol\beta^{(k+1)}$。若候选参数和目标有限且满足式 <a class="source-ref" href="chapter01.html#eq-armijo">(1.80)</a>， 接受该步，记接受步长为 $\alpha_k$；否则试探步长减半， 重新计算候选点及 Armijo 右端，重复本步。试探步长小于 $\alpha_{\min}$ 时报告回溯失败， 保留当前点，不将失败当成收敛。
+
+5.  接受后记录新目标，令 $k\leftarrow k+1$，返回第 2 步。
+
+6.  输出：最后一个有效系数、均值向量、目标、重新计算的梯度范数、 实际接受更新次数及退出状态。下降与小梯度均不单独保证有限 MLE 存在。
+
+</div>
+
+本节计数模拟使用算法 <a class="source-ref" href="chapter01.html#alg-c1-poisson-backtracking">1.6</a>，取 $\alpha_{\min}=10^{-14}$； 具体拟合与下降轨迹见图 <a class="source-ref" href="chapter01.html#fig-c1-poisson">1.13</a>、<a class="source-ref" href="chapter01.html#fig-c1-poisson-loss">1.14</a>。
 
 模拟 $x_i\sim U(-1.5,1.5)$，$\lambda_i=\exp(0.3+0.6x_i)$，再用 rpois 抽计数。真截距为 0.3、真斜率为 0.6；x 每增加 1，条件均值乘以 $e^{0.6}$。
 
@@ -1781,3 +1804,6 @@ stopifnot(all(checks$converged),
 平方损失选择条件均值。下一章把损失换成非对称 check loss，从期望损失的最小点推导分位数，再用卷积平滑得到可导目标。"目标、梯度、步长、更新、核对"的顺序将继续使用。
 
 本章风险分解、似然推导和四个模拟例子是为教学新增的内容。分位回归和平滑的原始材料见下一章与附录的来源核对。
+
+[本章独立 R 代码](downloads/chapter01.R)
+

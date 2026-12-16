@@ -48,6 +48,9 @@
         inputRuns.every(run => run && typeof run.name === "string" && run.name.trim() &&
           /^#[0-9a-f]{6}$/i.test(run.color)))) && inputRuns.every(run =>
         run && Number.isFinite(run.alpha) && run.alpha > 0 && finiteArray(run.loss) &&
+        (run.alphaHistory === undefined || (Array.isArray(run.alphaHistory) &&
+          run.alphaHistory.length === run.loss.length - 1 &&
+          run.alphaHistory.every(a => Number.isFinite(a) && a > 0))) &&
         (lossOnly || (Array.isArray(run.beta) && run.beta.length === run.loss.length &&
           run.beta.every(b => finiteArray(b) && b.length === 2))));
       if (!validRuns || !Number.isFinite(data.tolerance) || data.tolerance <= 0 ||
@@ -96,7 +99,7 @@
       width: "100%", role: "img", tabindex: "0",
       "aria-label": `${plotDescription}${selectionDescription}左右方向键步进，Home 回到初值，End 到终点。`
     }, container);
-    svgNode("title", {}, svg, multi ? "稀疏设计阵三种步长比较" : smallOnly ? "固定小步长的梯度下降过程" : "同一迭代次数下的小步长与特征值步长比较");
+    svgNode("title", {}, svg, multi ? "三种学习率的近端梯度比较" : smallOnly ? "固定小步长的梯度下降过程" : "同一迭代次数下的小步长与特征值步长比较");
     const toleranceLabel = lossOnly ? "梯度映射范数容差" : "梯度范数容差";
     svgNode("desc", {}, svg, smallOnly ? "从零初值开始，以固定小步长更新，直到梯度范数小于容差。" :
       `${runs.length}种方法使用相同数据、零初值与${lossOnly ? toleranceLabel : "梯度容差"}。较快的方法收敛后保持终点。`);
@@ -290,7 +293,10 @@
         lossPaths[i].setAttribute("d", path.join(" "));
         lossDots[i].setAttribute("cx", iterationX(k));
         lossDots[i].setAttribute("cy", py(run.loss[index], lossPanel, lossDomain));
-        details.push(`${runNames[i]} ${multi && run.name === "回溯步长" ? "末步 α" : "α"}=${number(run.alpha)}，${lossLabel}=${number(run.loss[index])}${index === run.loss.length - 1 ? "（已收敛）" : ""}`);
+        const rate = run.alphaHistory !== undefined
+          ? (index > 0 ? `最近接受 α=${number(run.alphaHistory[index - 1])}` : "尚无接受步长")
+          : `${multi && run.name === "回溯步长" ? "末步 α" : "α"}=${number(run.alpha)}`;
+        details.push(`${runNames[i]} ${rate}，${lossLabel}=${number(run.loss[index])}${index === run.loss.length - 1 ? "（已收敛）" : ""}`);
       });
       if (iterationLabel) iterationLabel.textContent = `k = ${k} / ${last}`;
       slider.value = String(k);

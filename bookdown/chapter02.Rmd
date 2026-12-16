@@ -21,7 +21,6 @@ $$
 \tag{2.1}
 $$
 
-
 **分段式**
 
 <span id="eq-q-check-piecewise" class="equation-anchor"></span>
@@ -34,7 +33,6 @@ $$
 \tag{2.2}
 $$
 
-
 **绝对值式**
 
 <span id="eq-q-check-absolute" class="equation-anchor"></span>
@@ -43,7 +41,6 @@ $$
 \rho_\tau(u)=\frac{|u|+(2\tau-1)u}{2}.
 \tag{2.3}
 $$
-
 
 </div>
 
@@ -67,7 +64,6 @@ R(\theta)=\mathbb{E}\rho_\tau(Y-\theta),\qquad
 \tag{2.4}
 $$
 
-
 </div>
 
 令 $c_\tau=\max(\tau,1-\tau)$，则 $0\le R(\theta)\le c_\tau(\mathbb{E}|Y|+|\theta|)<\infty$。 这里的一阶绝对矩条件保证风险有限；后面核的矩条件另有用途。 $Q_Y(\tau)$ 是单个数的选取规则，风险的全部最优解却可能构成区间。 总体参数记作 $q$，样本估计才加帽号。
@@ -83,7 +79,6 @@ R(\theta)=(\tau-1)\int_{-\infty}^{\theta}(y-\theta)f(y)\,\mathrm{d} y
        +\tau\int_{\theta}^{\infty}(y-\theta)f(y)\,\mathrm{d} y.
 \tag{2.5}
 $$
-
 
 先把两个积分中共同的 $\tau$ 项合并为全实线上的积分，再展开剩下的截断积分： $$\begin{aligned}
  R(\theta)
@@ -104,7 +99,6 @@ R'(\theta)
 \tag{2.6}
 $$
 
-
 由于 $F$ 单调不减，式 <a class="source-ref" href="chapter02.html#eq-q-risk-derivative">(2.6)</a> 表明 $R'$ 单调不减，故 $R$ 是可微凸函数。 对实线上无约束的最小化，最优点处导数为零。反过来，若 $R'(\theta)=0$， 凸性给出 $R(v)\ge R(\theta)+R'(\theta)(v-\theta)=R(\theta)$，对所有 $v\in\mathbb{R}$ 成立。 所以将式 <a class="source-ref" href="chapter02.html#eq-q-risk-derivative">(2.6)</a> 代入一阶最优条件，得到 $$\theta\in\mathop{\rm argmin}_{v\in\mathbb{R}} R(v)
  \quad\Longleftrightarrow\quad R'(\theta)=0
  \quad\Longleftrightarrow\quad F(\theta)-\tau=0
@@ -124,7 +118,6 @@ $$
 F(y_0)-F(y_0-)=\Pr(Y\le y_0)-\Pr(Y<y_0)=\Pr(Y=y_0)=p_0>0.
 \tag{2.7}
 $$
-
 
 </div>
 
@@ -151,7 +144,6 @@ $$
 \tag{2.8}
 $$
 
-
 直线 $v\mapsto g(u)+a(v-u)$ 经过接触点 $(u,g(u))$，称为支撑直线。
 
 </div>
@@ -165,7 +157,6 @@ $$
 \tag{2.9}
 $$
 
-
 在零点，$|v|\ge av$ 对所有 $v$ 成立恰好要求 $-1\le a\le1$。 其中 $a=0$ 给出水平支撑线，说明零点是全局最优点。 一般地，对实线上处处有限的凸函数 $g$，无约束的全局最优条件为
 
 <span id="eq-q-subgradient-optimality" class="equation-anchor"></span>
@@ -175,7 +166,6 @@ u^*\in\mathop{\rm argmin}_{v\in\mathbb{R}}g(v)
  \quad\Longleftrightarrow\quad 0\in\partial g(u^*).
 \tag{2.10}
 $$
-
 
 这里 $u^*$ 是待判断的最优点；条件中的 $0$ 是支撑直线的斜率，不是自变量的取值。 两边的等价可以直接用支撑不等式证明。
 
@@ -197,7 +187,6 @@ g'_-(u)\le g'_+(u),\qquad \partial g(u)=[g'_-(u),g'_+(u)].
 \tag{2.11}
 $$
 
-
 其中 $g'_-(u)=\lim_{t\downarrow0}\{g(u)-g(u-t)\}/t$， $g'_+(u)=\lim_{t\downarrow0}\{g(u+t)-g(u)\}/t$。 支撑不等式对 $v<u$ 给出 $a\ge\{g(v)-g(u)\}/(v-u)$， 对 $v>u$ 给出 $a\le\{g(v)-g(u)\}/(v-u)$； 凸函数的割线斜率单调，令 $v$ 从两侧趋向 $u$ 得到区间的必要条件， 反过来区间内的斜率也满足所有割线不等式，故条件充分。
 
 <div id="thm-q-sided-optimality" class="lecture-theorem"><div class="theorem-title">定理 2.1　一元凸函数的全局最优性</div>
@@ -215,7 +204,6 @@ $$
  \end{aligned}
 \tag{2.12}
 $$
-
 
 </div>
 
@@ -240,7 +228,6 @@ $$
 \tag{2.13}
 $$
 
-
 这是"在最优点处导数等于零"，而不是"最优点的坐标等于零"。 结论针对凸函数在整个实线上的无约束最小化；对一般非凸函数，仅有导数为零不能保证极值， 更不能保证全局最小值。
 
 ### 先求单个观测关于参数的次微分
@@ -255,7 +242,6 @@ $$
 \tag{2.14}
 $$
 
-
 这里对 $u$ 求导。现在固定观测 $y$，写 $\phi_y(\theta)=\rho_\tau(y-\theta)$。 当 $\theta<y$ 时残差为正，$\phi_y(\theta)=\tau(y-\theta)$，斜率为 $-\tau$； 当 $\theta>y$ 时残差为负，$\phi_y(\theta)=(1-\tau)(\theta-y)$，斜率为 $1-\tau$。 在 $\theta=y$ 处，左斜率为 $-\tau$，右斜率为 $1-\tau$，所以
 
 <span id="eq-q-single-observation-subgradient" class="equation-anchor"></span>
@@ -269,7 +255,6 @@ $$
  \end{cases}
 \tag{2.15}
 $$
-
 
 等价地，$\phi'_{y,-}(\theta)=\mathbf{1}(y<\theta)-\tau$， $\phi'_{y,+}(\theta)=\mathbf{1}(y\le\theta)-\tau$。 不能直接把式 <a class="source-ref" href="chapter02.html#eq-q-check-subgradient">(2.14)</a> 当成关于 $\theta$ 的次微分： 残差的负号会翻转斜率并交换区间端点。
 
@@ -295,7 +280,6 @@ $$
  \end{aligned}
 \tag{2.16}
 $$
-
 
 在 $\theta<y$ 的一段，斜率 $-\tau<0$，向右移动会降低损失； 在 $\theta>y$ 的一段，斜率 $1-\tau>0$，向左移动会降低损失。 只有 $\theta=y$ 的次微分包含零。 该点的零斜率支撑线给出对所有 $v\in\mathbb{R}$ 成立的不等式 $$\phi_y(v)\ge\phi_y(y)+0\cdot(v-y)=0,
  \qquad
@@ -327,7 +311,6 @@ $$
 \tag{2.17}
 $$
 
-
 现在将区间包含零的条件逐项展开，而不把它直接替换成某个分布函数方程：
 
 <span id="eq-q-risk-optimality-chain" class="equation-anchor"></span>
@@ -343,7 +326,6 @@ $$
 \tag{2.18}
 $$
 
-
 其中每一步都针对凸的总体风险的全局最小化：左侧导数非正、右侧导数非负， 不要求两侧导数相等。完整的最优解集合为
 
 <span id="eq-q-quantile-set" class="equation-anchor"></span>
@@ -353,7 +335,6 @@ $$
  =\{\theta:F(\theta-)\le\tau\le F(\theta)\}.
 \tag{2.19}
 $$
-
 
 此外 $R(\theta)\ge\min(\tau,1-\tau)(|\theta|-\mathbb{E}|Y|)$，故风险在无穷远趋于无穷， 最优解存在；分布函数的右连续性保证定义 <a class="source-ref" href="chapter02.html#def-q-population-quantile">2.2</a> 的 $Q_Y(\tau)$ 是其中一员。 若 $F$ 连续，左右端点相等，就还原为经典的 $F(\theta)=\tau$。
 
@@ -379,7 +360,6 @@ $$
 Q_\tau(\theta)=\frac1n\sum_{i=1}^n\rho_\tau(y_i-\theta).
 \tag{2.20}
 $$
-
 
 </div>
 
@@ -415,7 +395,6 @@ $$
 \tag{2.21}
 $$
 
-
 **方法二：从分段斜率逐项求和。** 记 $\phi_{y_i}(\theta)=\rho_\tau(y_i-\theta)$。由分段式 <a class="source-ref" href="chapter02.html#eq-q-check-piecewise">(2.2)</a>， 当 $\theta<y_i$ 时损失为 $\tau(y_i-\theta)$，斜率为 $-\tau$。当 $\theta>y_i$ 时损失为 $(1-\tau)(\theta-y_i)$，斜率为 $1-\tau$。在 $\theta=y_i$ 时，次微分区间 为 $[-\tau,1-\tau]$。将式 <a class="source-ref" href="chapter02.html#eq-q-single-observation-subgradient">(2.15)</a> 的这三种情形合写为 $$\partial\phi_{y_i}(\theta)
  =[\mathbf{1}(y_i<\theta)-\tau,\ \mathbf{1}(y_i\le\theta)-\tau].$$ 按有限求和法则，分别对单项次微分的左右端点求平均： $$\begin{aligned}
  \partial Q_\tau(\theta)
@@ -446,7 +425,6 @@ $$
 \tag{2.22}
 $$
 
-
 最后一行的两个样本比例分别是经验分布函数的左极限 $F_n(\theta-)$ 和函数值 $F_n(\theta)$， 因此该条件也可写成 $F_n(\theta-)\le\tau\le F_n(\theta)$。 当 $\theta$ 与某个观测值重合时，区间的宽度等于与 $\theta$ 相等的样本比例。 当 $\theta$ 与所有观测值都不重合时，区间退化为单点。
 
 将样本从小到大排序为 $y_{(1)}\le\cdots\le y_{(n)}$。 把式 <a class="source-ref" href="chapter02.html#eq-q-empirical-optimality">(2.22)</a> 最后一行乘以 $n$，得到 $$\sum_{i=1}^n\mathbf{1}(y_i<\theta)\le n\tau
@@ -466,7 +444,6 @@ $$
  \end{cases}
 \tag{2.23}
 $$
-
 
 $0<\tau<1$ 保证后一情形 $1\le k\le n-1$；重复值可以让区间退化。 例如下一例中，$n=4$。当 $\tau=0.5$ 时，$n\tau=2$，取第二、第三顺序统计量之间的区间。 当 $\tau=0.6$ 时，$n\tau=2.4$，向上取整得 $3$，取第三顺序统计量。 如果需要单个经验分位数，本章选左端点，即 R 的 `quantile(y, tau, type=1)`。 默认 `type=7` 插值通常不满足该最小化问题。
 
@@ -507,7 +484,6 @@ $$
 Q_\tau(\theta)=\frac{\theta+(\theta-1)+(2-\theta)+(4-\theta)}8=\frac58.
 \tag{2.24}
 $$
-
 
 故最小集是整段 $[1,2]$，不能根据算法返回一个点就声称解唯一。 当 $\tau=0.6$，$n\tau=2.4$，只有折点 $\theta=2$ 满足 $2\le2.4\le3$， 线性项的斜率变为 $1/2-\tau=-0.10$，因此 $\partial Q_\tau(2)=[0,0.25]-0.10=[-0.10,0.15]$，包含零，且 $Q_\tau(2)=0.6$。 在 $1<\theta<2$ 的斜率是 $-0.1$，在 $2<\theta<4$ 为 $0.15$，所以解唯一。 默认插值分位数 $1.8$ 落在严格下降区间，并非最优解。
 
@@ -575,7 +551,6 @@ K_h(t)=h^{-1}K(t/h).
 \tag{2.25}
 $$
 
-
 核分布函数定义为
 
 <span id="eq-q-kernel-cdf" class="equation-anchor"></span>
@@ -584,7 +559,6 @@ $$
 G(a)=\int_{-\infty}^{a}K(s)\,\mathrm{d} s.
 \tag{2.26}
 $$
-
 
 令 $Z\sim K$ 表示 $Z$ 服从密度 $K$；对称性及有限二阶矩给出中心化条件
 
@@ -595,7 +569,6 @@ $$
 \tag{2.27}
 $$
 
-
 核二阶矩要求为
 
 <span id="eq-q-kernel-second-moment" class="equation-anchor"></span>
@@ -604,7 +577,6 @@ $$
 \mu_2=\mathbb{E} Z^2=\int_{-\infty}^{\infty}s^2K(s)\,\mathrm{d} s<\infty.
 \tag{2.28}
 $$
-
 
 以下六种常见对称非负概率核均满足上述条件。 密度在有限个端点的取值不影响积分；下列约定在端点取零。
 
@@ -617,7 +589,6 @@ K(s)=\phi(s)=\frac{1}{\sqrt{2\pi}}e^{-s^2/2}.
 \tag{2.29}
 $$
 
-
 均匀核（uniform kernel），支撑为 $[-1,1]$，$\mu_2=1/3$，$K_{\max}=1/2$，其密度为
 
 <span id="eq-q-kernel-uniform" class="equation-anchor"></span>
@@ -626,7 +597,6 @@ $$
 K(s)=\frac12\mathbf{1}(|s|<1).
 \tag{2.30}
 $$
-
 
 三角核（triangular kernel），支撑为 $[-1,1]$，$\mu_2=1/6$，$K_{\max}=1$，其密度为
 
@@ -637,7 +607,6 @@ K(s)=(1-|s|)\mathbf{1}(|s|<1).
 \tag{2.31}
 $$
 
-
 Epanechnikov 核（Epanechnikov kernel），支撑为 $[-1,1]$，$\mu_2=1/5$，$K_{\max}=3/4$，其密度为
 
 <span id="eq-q-kernel-epanechnikov" class="equation-anchor"></span>
@@ -646,7 +615,6 @@ $$
 K(s)=\frac34(1-s^2)\mathbf{1}(|s|<1).
 \tag{2.32}
 $$
-
 
 双权核或四次核（biweight / quartic kernel），支撑为 $[-1,1]$，$\mu_2=1/7$，$K_{\max}=15/16$，其密度为
 
@@ -657,7 +625,6 @@ K(s)=\frac{15}{16}(1-s^2)^2\mathbf{1}(|s|<1).
 \tag{2.33}
 $$
 
-
 Logistic 核（logistic kernel），支撑为 $\mathbb{R}$，$\mu_2=\pi^2/3$，$K_{\max}=1/4$，其密度为
 
 <span id="eq-q-kernel-logistic" class="equation-anchor"></span>
@@ -667,7 +634,6 @@ K(s)=\frac{e^{-s}}{(1+e^{-s})^2}.
 \tag{2.34}
 $$
 
-
 其分布函数为
 
 <span id="eq-q-logistic-cdf" class="equation-anchor"></span>
@@ -676,7 +642,6 @@ $$
 G(s)=\frac{1}{1+e^{-s}}.
 \tag{2.35}
 $$
-
 
 各密度的积分为 $1$；紧支撑核的二阶矩直接对 $s^2K(s)$ 在 $[-1,1]$ 上积分。 同一带宽不代表相同扰动方差；$\operatorname{Var}(hZ)=h^2\mu_2$。
 
@@ -701,7 +666,6 @@ $$
 \tag{2.36}
 $$
 
-
 </div>
 
 代换时 $v=u+hs$、$\mathrm{d} v=h\,\mathrm{d} s$，正好抵消 $K_h$ 中的 $1/h$。 带宽越大，混入的残差扰动越大；$h=0$ 仅作为极限记号，代码不能把 $h=0$ 代入除法。
@@ -718,7 +682,6 @@ $$
 \end{aligned}
 \tag{2.37}
 $$
-
 
 对高斯核，$G=\Phi$。当 $h\downarrow0$，$\Phi(-u/h)$ 在 $u<0$ 时趋于 $1$， 在 $u>0$ 时趋于 $0$，但在 $u=0$ 恒为 $1/2$，不等于严格指标的零点值 $0$。 因此原稿的指标极限应加条件 $u\ne0$。若 $Y$ 有原子，这一单点区别不能在总体讨论中忽略。
 
@@ -747,7 +710,6 @@ $$
 \tag{2.38}
 $$
 
-
 最后一步使用 $\int K=1$、$\int sK(s)\,\mathrm{d} s=0$；仅有核归一化还不够。 这个光滑损失也可以用于回归。将这里的 $u$ 换成残差 $r_i=y_i-\boldsymbol{x}_i^{\mathsf T}\boldsymbol{\beta}$，再对样本求平均， 就得到后面例 <a class="source-ref" href="chapter02.html#ex-q-robust-median-demo">2.4</a> 在大响应误差下拟合的中位数回归目标。 该例在同一目标上比较固定小步长与根据曲率上界得到的步长。
 
 为看清求导，设 $a(u)=-u/h$，$A(u)=\int_{-\infty}^{a(u)}(u+hs)K(s)\,\mathrm{d} s$。 若 $K$ 连续，Leibniz 法则给出
@@ -764,7 +726,6 @@ A'(u)
 \tag{2.39}
 $$
 
-
 消失的是被积函数在移动边界处的值，不是"因为积分上限可以当常数"。 再求一次导数，链式法则的两个负号抵消：
 
 <span id="eq-q-derivatives" class="equation-anchor"></span>
@@ -774,7 +735,6 @@ $$
 \tag{2.40}
 $$
 
-
 在 $K$ 连续的点再求导，得到
 
 <span id="eq-q-second-derivative" class="equation-anchor"></span>
@@ -783,7 +743,6 @@ $$
 \ell''_{\tau,h}(u)=\frac1hK(-u/h)=\frac1hK(u/h)\ge0.
 \tag{2.41}
 $$
-
 
 即使核有跳跃，连续的分布函数 $G$ 仍保证损失连续可微，且一阶导数单调。 均匀核在 $u=\pm h$ 处不适用二阶导公式；端点处给密度赋值不能定义不存在的二阶导数。 于是平滑损失凸；若 $K(s)>0$ 对每个实数成立，则每个有限 $u$ 处二阶导数严格为正。 有界核还给出全局曲率上界 $\ell''\le K_{\max}/h$，其中 $K_{\max}=\sup_sK(s)$。
 
@@ -803,7 +762,6 @@ $$
 \tag{2.42}
 $$
 
-
 这里用的是式 <a class="source-ref" href="chapter02.html#eq-q-differentiable-optimality">(2.13)</a>：对无约束的可微凸函数， 导数等于零是全局最优的充要条件。单个观测给出的方程含核分布函数 $G$。 对随机观测取总体平均后，第 <a class="source-ref" href="chapter02.html#sec-q-smoothed-target">2.5</a> 节将推导相应的分位点方程。
 
 ### 六种核的闭式：截断矩、损失与两阶导数
@@ -819,7 +777,6 @@ M(a)=\int_{-\infty}^{a}sK(s)\,\mathrm{d} s.
 \tag{2.43}
 $$
 
-
 先把式 <a class="source-ref" href="chapter02.html#eq-q-loss-split">(2.38)</a> 的两个积分分开，得到
 
 <span id="eq-q-loss-truncated" class="equation-anchor"></span>
@@ -828,7 +785,6 @@ $$
 \ell_{\tau,h}(u)=\tau u-uG(-t)-hM(-t).
 \tag{2.44}
 $$
-
 
 由对称性，$G(-t)=1-G(t)$；又因 $sK(s)$ 为奇函数且全积分为零，$M(-t)=M(t)$。 因此也可以在标准化残差 $t$ 处计算。
 
@@ -839,7 +795,6 @@ $$
 \tag{2.45}
 $$
 
-
 逐核计算时，先积分求 $G$，再积分求 $M$，最后代入损失并求导。 $G'(t)=K(t)$、$M'(t)=tK(t)$，故对最后一式求导时 $uK(t)/h$ 与 $M'(t)$ 抵消，剩下 $\tau-1+G(t)$；再求导得到 $K(t)/h$。 这些二阶结论仅在核连续处使用。 对于四种紧支撑核，$t\le-1$ 时 $G=M=0$，$t\ge1$ 时 $G=1,M=0$，于是
 
 <span id="eq-q-compact-loss-outside" class="equation-anchor"></span>
@@ -848,7 +803,6 @@ $$
 \ell_{\tau,h}(u)=\rho_\tau(u),\qquad |u|\ge h.
 \tag{2.46}
 $$
-
 
 下面分别列出各核的积分与闭式，每个损失和每阶导数独立编号。 在本小节的代码中，另用 $q=(1-|t|)_+=\max(0,1-|t|)$ 表示到支撑端点的截断距离； 这里只是计算修正项的局部变量，不是后文的总体分位点。 由式 <a class="source-ref" href="chapter02.html#eq-q-check-absolute">(2.3)</a>，$\rho_\tau(u)=(\tau-1/2)u+h|t|/2$。 因此从各内段损失中减去这两项，再令 $|t|=1-q$ 因式分解， 就依次得到下面独立编号的 $q$ 修正式；支撑外 $q=0$，修正也恰好为零。 R 代码逐项使用这些等价式，避免端点附近多项式相减的精度损失。
 
@@ -863,7 +817,6 @@ M(a)=\int_{-\infty}^{a}s\phi(s)\,\mathrm{d} s=-\phi(a).
 \tag{2.47}
 $$
 
-
 其分布函数为 $G=\Phi$，所以截断项为 $u\Phi(-t)-h\phi(t)$，代回即得
 
 <span id="eq-q-gaussian" class="equation-anchor"></span>
@@ -872,7 +825,6 @@ $$
 {\color{teal}\ell_{\tau,h}(u)=\tau u-u\Phi(-t)+h\phi(t).}
 \tag{2.48}
 $$
-
 
 直接求导时，$-u\Phi(-t)$ 的导数为 $-\Phi(-t)+t\phi(t)$， 而 $h\phi(t)$ 的导数为 $-t\phi(t)$，恰好抵消，得到
 
@@ -883,7 +835,6 @@ $$
 \tag{2.49}
 $$
 
-
 再利用 $\Phi'=\phi$，得到
 
 <span id="eq-q-gaussian-second" class="equation-anchor"></span>
@@ -892,7 +843,6 @@ $$
 \ell''_{\tau,h}(u)=\frac{\phi(t)}h.
 \tag{2.50}
 $$
-
 
 在 $u=0$，损失为 $h/\sqrt{2\pi}$、斜率为 $\tau-1/2$、曲率为 $1/(h\sqrt{2\pi})$。 高斯损失为 $C^\infty$。后续回归函数继续使用这一高斯实现。
 
@@ -917,14 +867,12 @@ G(t)=\int_{-1}^t\frac12\,\mathrm{d} s=\frac{1+t}{2}.
 \tag{2.51}
 $$
 
-
 <span id="eq-q-uniform-moment" class="equation-anchor"></span>
 
 $$
 M(t)=\int_{-1}^t\frac{s}{2}\,\mathrm{d} s=\frac{t^2-1}{4}.
 \tag{2.52}
 $$
-
 
 代入式 <a class="source-ref" href="chapter02.html#eq-q-loss-truncated-symmetric">(2.45)</a>，合并 $t^2$ 项，得到
 
@@ -937,7 +885,6 @@ $$
  \end{cases}
 \tag{2.53}
 $$
-
 
 内段是二次式，其导数在两端与外段斜率相等，得到
 
@@ -952,7 +899,6 @@ $$
 \tag{2.54}
 $$
 
-
 但内段曲率为 $1/(2h)$，外段为零，得到
 
 <span id="eq-q-uniform-second" class="equation-anchor"></span>
@@ -965,7 +911,6 @@ $$
 \tag{2.55}
 $$
 
-
 所以均匀核损失为 $C^1$ 而非 $C^2$。 在 $u=-h$ 处，一阶导数的左、右导数分别为 $0$、$1/(2h)$； 在 $u=h$ 处次序相反。中心差分在跳点给出两侧的平均值，不能据此声称二阶导数存在。 它的一阶导数仍然是 $1/(2h)$-Lipschitz，因而仍是 L-smooth。 因此稳定计算形式为
 
 <span id="eq-q-uniform-stable" class="equation-anchor"></span>
@@ -974,7 +919,6 @@ $$
 \ell_{\tau,h}(u)=\rho_\tau(u)+h\frac{q^2}{4}.
 \tag{2.56}
 $$
-
 
 ```{r source-2-13, eval=FALSE}
 # eq:q-uniform-stable [2.56], eq:q-uniform-loss [2.53], eq:q-uniform-first [2.54], eq:q-uniform-second [2.55].
@@ -1008,7 +952,6 @@ G(t)=\begin{cases}\frac12+t+\frac{t^2}{2},&-1\le t\le0,\\
 \tag{2.57}
 $$
 
-
 例如负半轴的原函数是 $s^2/2+s^3/3$；正半轴再积分 $s-s^2$，故
 
 <span id="eq-q-triangular-moment" class="equation-anchor"></span>
@@ -1017,7 +960,6 @@ $$
 M(t)=-\frac16+\frac{t^2}{2}-\frac{|t|^3}{3},\qquad |t|\le1.
 \tag{2.58}
 $$
-
 
 代回时 $u\,t|t|=h|t|^3$，整理得到
 
@@ -1031,7 +973,6 @@ $$
 \tag{2.59}
 $$
 
-
 用 $(|t|^3)'=3t|t|$ 求导，得到
 
 <span id="eq-q-triangular-first" class="equation-anchor"></span>
@@ -1043,7 +984,6 @@ $$
 \tag{2.60}
 $$
 
-
 再用 $(t|t|)'=2|t|$，零点也由差商成立，得到
 
 <span id="eq-q-triangular-second" class="equation-anchor"></span>
@@ -1054,7 +994,6 @@ $$
 \tag{2.61}
 $$
 
-
 两端内侧曲率趋于零，与外段连接，因此损失为 $C^2$；零点的三阶导数不存在。 因此稳定计算形式为
 
 <span id="eq-q-triangular-stable" class="equation-anchor"></span>
@@ -1063,7 +1002,6 @@ $$
 \ell_{\tau,h}(u)=\rho_\tau(u)+h\frac{q^3}{6}.
 \tag{2.62}
 $$
-
 
 ```{r source-2-14, eval=FALSE}
 # eq:q-triangular-stable [2.62], eq:q-triangular-loss [2.59], eq:q-triangular-first [2.60], eq:q-triangular-second [2.61].
@@ -1092,7 +1030,6 @@ G(t)=\left[\frac{3s}{4}-\frac{s^3}{4}\right]_{-1}^t
 \tag{2.63}
 $$
 
-
 <span id="eq-q-epanechnikov-moment" class="equation-anchor"></span>
 
 $$
@@ -1100,7 +1037,6 @@ M(t)=\left[\frac{3s^2}{8}-\frac{3s^4}{16}\right]_{-1}^t
  =-\frac{3}{16}(1-t^2)^2.
 \tag{2.64}
 $$
-
 
 将 $u=ht$ 代入并合并同次幂，得到
 
@@ -1114,7 +1050,6 @@ $$
 \tag{2.65}
 $$
 
-
 对四次多项式求一阶导数，得到
 
 <span id="eq-q-epanechnikov-first" class="equation-anchor"></span>
@@ -1126,7 +1061,6 @@ $$
 \tag{2.66}
 $$
 
-
 再求导得到
 
 <span id="eq-q-epanechnikov-second" class="equation-anchor"></span>
@@ -1137,7 +1071,6 @@ $$
 \tag{2.67}
 $$
 
-
 端点二阶导数均存在且为零，故损失为 $C^2$，但端点的三阶导数不存在。 因此稳定计算形式为
 
 <span id="eq-q-epanechnikov-stable" class="equation-anchor"></span>
@@ -1146,7 +1079,6 @@ $$
 \ell_{\tau,h}(u)=\rho_\tau(u)+h\frac{q^3(4-q)}{16}.
 \tag{2.68}
 $$
-
 
 ```{r source-2-15, eval=FALSE}
 # eq:q-epanechnikov-stable [2.68], eq:q-epanechnikov-loss [2.65], eq:q-epanechnikov-first [2.66], eq:q-epanechnikov-second [2.67].
@@ -1178,7 +1110,6 @@ G(t)=\left[\frac{15s}{16}-\frac{5s^3}{8}+\frac{3s^5}{16}\right]_{-1}^t
 \tag{2.69}
 $$
 
-
 利用 $(1-s^2)^3$ 的导数为 $-6s(1-s^2)^2$，得到
 
 <span id="eq-q-biweight-moment" class="equation-anchor"></span>
@@ -1188,7 +1119,6 @@ M(t)=\int_{-1}^t\frac{15s}{16}(1-s^2)^2\,\mathrm{d} s
  =-\frac{5}{32}(1-t^2)^3,\qquad |t|\le1.
 \tag{2.70}
 $$
-
 
 代回并合并六次多项式，得到
 
@@ -1202,7 +1132,6 @@ $$
 \tag{2.71}
 $$
 
-
 逐项求导得到
 
 <span id="eq-q-biweight-first" class="equation-anchor"></span>
@@ -1214,7 +1143,6 @@ $$
 \tag{2.72}
 $$
 
-
 再求导并因式分解，得到
 
 <span id="eq-q-biweight-second" class="equation-anchor"></span>
@@ -1225,7 +1153,6 @@ $$
 \tag{2.73}
 $$
 
-
 损失至少为 $C^2$；事实上内段曲率的一阶导数在两端也趋于零，因此它为 $C^3$。 因此稳定计算形式为
 
 <span id="eq-q-biweight-stable" class="equation-anchor"></span>
@@ -1234,7 +1161,6 @@ $$
 \ell_{\tau,h}(u)=\rho_\tau(u)+h\frac{q^4(10-6q+q^2)}{32}.
 \tag{2.74}
 $$
-
 
 ```{r source-2-16, eval=FALSE}
 # eq:q-biweight-stable [2.74], eq:q-biweight-loss [2.71], eq:q-biweight-first [2.72], eq:q-biweight-second [2.73].
@@ -1265,7 +1191,6 @@ M(t)=\int_{-\infty}^t sG'(s)\,\mathrm{d} s=tG(t)-S(t).
 \tag{2.75}
 $$
 
-
 代入式 <a class="source-ref" href="chapter02.html#eq-q-loss-truncated-symmetric">(2.45)</a> 后，$uG(t)$ 与 $htG(t)$ 抵消，得到
 
 <span id="eq-q-logistic-loss" class="equation-anchor"></span>
@@ -1276,7 +1201,6 @@ $$
 \tag{2.76}
 $$
 
-
 后一形式避免大正 $t$ 时指数溢出，也避免负尾损失相减。 由 $S'=G$，得到
 
 <span id="eq-q-logistic-first" class="equation-anchor"></span>
@@ -1286,7 +1210,6 @@ $$
 \tag{2.77}
 $$
 
-
 再对 $G$ 求导得到
 
 <span id="eq-q-logistic-second" class="equation-anchor"></span>
@@ -1295,7 +1218,6 @@ $$
 \ell''_{\tau,h}(u)=\frac{e^{-|t|}}{h(1+e^{-|t|})^2}.
 \tag{2.78}
 $$
-
 
 绝对值形式只是数值稳定的写法，原函数在零点没有折点；Logistic 损失为 $C^\infty$。
 
@@ -1341,7 +1263,6 @@ R_h(\theta)=\mathbb{E}_{Y,Z}\rho_\tau(Y+hZ-\theta).
 \tag{2.79}
 $$
 
-
 由条件期望和积分交换有
 
 <span id="eq-q-pop-score" class="equation-anchor"></span>
@@ -1358,7 +1279,6 @@ R_h'(\theta)
 \tag{2.80}
 $$
 
-
 中间一行在有密度时写成二重积分；对带原子的 $Y$ 改用分布积分仍成立。 由于 $hZ$ 有连续分布，$Y+hZ=\theta$ 的概率为零，此处 $<$ 与 $\le$ 等价。 指示函数非负，交换积分可用 Tonelli 定理；求导交换由 $|\ell'|\le\max(\tau,1-\tau)$ 控制。 由式 <a class="source-ref" href="chapter02.html#eq-q-noisy-risk">(2.79)</a>，$R_h$ 是凸损失的总体平均，因此也凸。 应用式 <a class="source-ref" href="chapter02.html#eq-q-differentiable-optimality">(2.13)</a>，再代入式 <a class="source-ref" href="chapter02.html#eq-q-pop-score">(2.80)</a>：
 
 <span id="eq-q-smoothed-population-optimality" class="equation-anchor"></span>
@@ -1372,7 +1292,6 @@ $$
 \end{aligned}
 \tag{2.81}
 $$
-
 
 因此最优解是 $Y+hZ$ 的 $\tau$ 分位点。这里的 $F_h$ 是加噪后的总体分布函数。 令 $h=0$ 回到原始风险时，连续密度情形对应式 <a class="source-ref" href="chapter02.html#eq-q-risk-derivative">(2.6)</a> 的 $F(\theta)=\tau$。 对高斯核，$F_h$ 有处处为正的密度，故存在唯一根 $q_h$。 一般紧支撑核未必保证唯一，本章谈一般核时允许选择任何最优根。
 
@@ -1389,7 +1308,6 @@ $$
 \tag{2.82}
 $$
 
-
 下界使用凸性和 $\mathbb{E} Z=0$ 的 Jensen 不等式；若核不中心化，非负下界不再自动成立。 利用绝对值式 <a class="source-ref" href="chapter02.html#eq-q-check-absolute">(2.3)</a> 还可改进为
 
 <span id="eq-q-loss-sharp-bound" class="equation-anchor"></span>
@@ -1399,7 +1317,6 @@ $$
  =\frac{\mathbb{E}|u+hZ|-|u|}{2}\le\frac{h\mathbb{E}|Z|}{2}=:C_h.
 \tag{2.83}
 $$
-
 
 这些界对每个 $u$、每个 $h>0$ 成立，不是渐近记号。 高斯核 $\mathbb{E}|Z|=\sqrt{2/\pi}$，故 $C_h=h/\sqrt{2\pi}$，且 $u=0$ 达到上界。 取总体平均、样本平均都不改变该一致界。 因此损失函数本身一般只有 $O(h)$ 的一致误差；下一节的 $O(h^2)$ 描述的是光滑总体的分布函数和根。
 
@@ -1417,7 +1334,6 @@ F(\theta-t)=F(\theta)-tf(\theta)+r(\theta,t),\qquad
 \tag{2.84}
 $$
 
-
 将 $t=hZ$ 代入式 <a class="source-ref" href="chapter02.html#eq-q-pop-score">(2.80)</a>，一阶项因中心化消失，于是对所有 $h>0$，
 
 <span id="eq-q-score-bound" class="equation-anchor"></span>
@@ -1427,7 +1343,6 @@ $$
  \le \frac{M\mu_2h^2}{2}=:\varepsilon_h.
 \tag{2.85}
 $$
-
 
 这是真正的非渐近界；无需事先把余项写成"一个正常数"。 若 $\mathbb{E} Z\ne0$，首项会变为 $-h f(\theta)\mathbb{E} Z$，一般只有一阶精度。
 
@@ -1441,7 +1356,6 @@ F(\theta-hz)=F(\theta)-hz f(\theta)
 \tag{2.86}
 $$
 
-
 不能不加论证就把 $o$ 项移过无穷积分：用式 <a class="source-ref" href="chapter02.html#eq-q-taylor-bound">(2.84)</a> 和 $\mu_2<\infty$ 支配，才可得到
 
 <span id="eq-q-score-expansion" class="equation-anchor"></span>
@@ -1450,7 +1364,6 @@ $$
 F_h(\theta)-F(\theta)=\frac{\mu_2h^2}{2}f'(\theta)+o(h^2).
 \tag{2.87}
 $$
-
 
 在 $q$ 的小邻域内 $f'$ 连续时，相同的截尾加支配论证给出局部一致的展开。 系数 $\mu_2 f'(\theta)/2$ 可正、可负、可为零，并随 $\theta$ 改变。 $f'$ 的有界性只给绝对值上界，不给正号，也不把这个展开变成精确等式。
 
@@ -1468,7 +1381,6 @@ $$
 \tag{2.88}
 $$
 
-
 后一个不等式使用 $|F(q_h)-F(q)|=|\int_q^{q_h}f(t)\,\mathrm{d} t|\ge m|q_h-q|$。 这说明"密度为正"的作用是让分布函数的纵向误差能转换为横向距离。 目标点密度很小，即使误差阶相同，系数也可能很大。
 
 由该界先知 $q_h-q=O(h^2)$，再代入局部一致的式 <a class="source-ref" href="chapter02.html#eq-q-score-expansion">(2.87)</a>，
@@ -1484,7 +1396,6 @@ $$
 \tag{2.89}
 $$
 
-
 因此有带符号的展开
 
 <span id="eq-q-root-expansion" class="equation-anchor"></span>
@@ -1493,7 +1404,6 @@ $$
 {\color{teal} q_h-q=-\frac{\mu_2 f'(q)}{2f(q)}h^2+o(h^2).}
 \tag{2.90}
 $$
-
 
 若 $f'(q)<0$，右侧首项为正；若 $f'(q)>0$，首项为负；若 $f'(q)=0$， 只能从当前条件推出 $o(h^2)$，进一步阶数需要更高光滑性和矩条件。 密度导数 $f'$ 的量纲为"响应单位"的负二次方，$f$ 为负一次方； 故 $h^2 f'/f$ 与 $q$ 同量纲，而 $h^2 f'$ 与无量纲的分位水平相容。
 
@@ -1506,7 +1416,6 @@ Q'_Y(\tau)=\frac1{f(q)},\qquad
  q_h=Q_Y\left(\tau-\frac{\mu_2h^2}{2}f'(q)+o(h^2)\right).
 \tag{2.91}
 $$
-
 
 这是局部渐近表达，不是精确的 $Q_Y(\tau-ch^2)$。 原稿最后一次 Taylor 展开还必须乘 $Q'_Y(\tau)$；正确的极限表述是 $q_h\to q$（$h\to0$）。当带宽随样本量趋于零时，还须另外研究抽样误差， 不能仅凭该总体计算就断言某个样本估计量的一致性或最佳带宽。
 
@@ -1522,7 +1431,6 @@ q=\mu+\sigma z_\tau,\qquad
  q_h-q=\frac{z_\tau h^2}{\sqrt{\sigma^2+h^2}+\sigma}.
 \tag{2.92}
 $$
-
 
 由于 $f'(q)/f(q)=-(q-\mu)/\sigma^2$， 式 <a class="source-ref" href="chapter02.html#eq-q-root-expansion">(2.90)</a> 的系数正好是 $z_\tau/(2\sigma)$。 $\tau>1/2$ 时平滑分位点向上，$\tau<1/2$ 时向下；中位点在所有 $h$ 下都不变。 这一个例子已足以否定"偏差系数恒正"。
 
@@ -1579,7 +1487,6 @@ $$
 \tag{2.93}
 $$
 
-
 只要 $\tau\ne1/2$，参数误差恰为 $O(h)$，而非 $O(h^2)$。
 
 <div id="def-q-smoothed-empirical-risk" class="lecture-definition"><div class="definition-title">定义 2.10　平滑经验分位风险</div>
@@ -1592,7 +1499,6 @@ $$
 Q_{\tau,h}(\theta)=\frac1n\sum_{i=1}^n\ell_{\tau,h}(y_i-\theta).
 \tag{2.94}
 $$
-
 
 以 $\widehat q_h$ 表示它的任一最优解，$\widehat q$ 表示任一未平滑目标 $Q_\tau$ 的最优解。
 
@@ -1608,7 +1514,6 @@ $$
  \le Q_{\tau,h}(\widehat q)-Q_\tau(\widehat q)\le C_h.
 \tag{2.95}
 $$
-
 
 这是有限样本的目标差界，并非自动的参数距离界。 若另有误差界 $$Q_\tau(\theta)-\min Q_\tau\ge a\,\operatorname{dist}(\theta,S),$$ 才能推出距最优集合 $S$ 不超过 $C_h/a$。 固定有限样本的一维目标是强制趋于无穷的分段线性凸函数，确实可得到这类集合距离控制， 但集合可能非单点，不能把到集合的距离替换为到任意指定成员的距离。 回归时还须检查设计是否退化、解是否存在及相应误差界。
 
@@ -1646,7 +1551,6 @@ $$
 \tag{2.96}
 $$
 
-
 继续求根得到 $\widehat q_h\approx1.51689752$。 未平滑解为整个 $[1,2]$；本例的平滑解只是其中一点，不能用它判定样本中位数"本来应该"是哪一点。
 
 ```{r source-2-19, eval=FALSE}
@@ -1683,7 +1587,6 @@ $$
 \tag{2.97}
 $$
 
-
 待优化的系数列向量为
 
 <span id="eq-q-coefficient-vector" class="equation-anchor"></span>
@@ -1692,7 +1595,6 @@ $$
 \boldsymbol{\beta}=(\beta_0,\beta_1,\ldots,\beta_p)^{\mathsf T}\in\mathbb{R}^{p+1},
 \tag{2.98}
 $$
-
 
 其中 $\beta_0$ 为截距，$\beta_j$（$j=1,\ldots,p$）为斜率。 样本设计矩阵的第 $i$ 行是 $\boldsymbol{x}_i^{\mathsf T}$：
 
@@ -1707,7 +1609,6 @@ $$
 \tag{2.99}
 $$
 
-
 响应列向量为
 
 <span id="eq-q-response-vector" class="equation-anchor"></span>
@@ -1717,7 +1618,6 @@ $$
 \tag{2.100}
 $$
 
-
 在分位水平 $0<\tau<1$ 下，条件分位回归的线性模型为
 
 <span id="eq-q-conditional-linear-model" class="equation-anchor"></span>
@@ -1726,7 +1626,6 @@ $$
 Q_{Y\mid\boldsymbol{x}}(\tau)=\boldsymbol{x}^{\mathsf T}\boldsymbol{\beta}_\tau.
 \tag{2.101}
 $$
-
 
 这里 $Q_{Y\mid\boldsymbol{x}}$ 是总体条件分位函数，$Q_\tau$ 是样本目标，两者含义不同。 对于任意待估参数 $\boldsymbol{\beta}$，第 $i$ 个残差为
 
@@ -1738,7 +1637,6 @@ r_i=y_i-\boldsymbol{x}_i^{\mathsf T}\boldsymbol{\beta}
 \tag{2.102}
 $$
 
-
 将残差按观测排成列向量，得到
 
 <span id="eq-q-regression-residual-vector" class="equation-anchor"></span>
@@ -1747,7 +1645,6 @@ $$
 \boldsymbol{r}=(r_1,\ldots,r_n)^{\mathsf T}=\boldsymbol{y}-\mathbf{X}\boldsymbol{\beta}\in\mathbb{R}^n.
 \tag{2.103}
 $$
-
 
 未平滑的样本目标为
 
@@ -1758,7 +1655,6 @@ Q_\tau(\boldsymbol{\beta})=\frac1n\sum_{i=1}^n\rho_\tau(r_i).
 \tag{2.104}
 $$
 
-
 带宽 $h>0$ 下的平滑样本目标为
 
 <span id="eq-q-regression-smoothed-objective" class="equation-anchor"></span>
@@ -1767,7 +1663,6 @@ $$
 Q_{\tau,h}(\boldsymbol{\beta})=\frac1n\sum_{i=1}^n\ell_{\tau,h}(r_i).
 \tag{2.105}
 $$
-
 
 </div>
 
@@ -1790,7 +1685,6 @@ $$
 \tag{2.106}
 $$
 
-
 若目标二阶连续可微，其 Hessian 为
 
 <span id="eq-q-parameter-hessian-definition" class="equation-anchor"></span>
@@ -1803,7 +1697,6 @@ $$
  =\nabla^2 Q_{\tau,h}(\boldsymbol{\beta})\in\mathbb{R}^{(p+1)\times(p+1)}.
 \tag{2.107}
 $$
-
 
 这里 $j,j'$ 都是系数下标，均从截距下标 $0$ 开始。
 
@@ -1819,7 +1712,6 @@ $$
 \tag{2.108}
 $$
 
-
 全部残差的雅可比矩阵（Jacobian matrix）是 $n\times(p+1)$ 矩阵：
 
 <span id="eq-q-residual-jacobian" class="equation-anchor"></span>
@@ -1831,7 +1723,6 @@ $$
  =-\mathbf{X}\in\mathbb{R}^{n\times(p+1)}.
 \tag{2.109}
 $$
-
 
 把式 <a class="source-ref" href="chapter02.html#eq-q-derivatives">(2.40)</a> 中对残差的标量导数与 式 <a class="source-ref" href="chapter02.html#eq-q-residual-component-derivative">(2.108)</a> 相乘，链式法则给出
 
@@ -1847,7 +1738,6 @@ $$
 \tag{2.110}
 $$
 
-
 有限项求和可以逐项求导，因此平滑目标的每个偏导为
 
 <span id="eq-q-regression-component-gradient" class="equation-anchor"></span>
@@ -1858,7 +1748,6 @@ $$
  \qquad j=0,\ldots,p.
 \tag{2.111}
 $$
-
 
 将式 <a class="source-ref" href="chapter02.html#eq-q-regression-component-gradient">(2.111)</a> 的 $p+1$ 个分量排成列向量，得到
 
@@ -1877,7 +1766,6 @@ $$
 \tag{2.112}
 $$
 
-
 这里 $G$ 逐分量作用，$\boldsymbol{1}_n$ 是 $n$ 维全 $1$ 列向量。 花括号内为 $n\times1$ 向量，左乘 $(p+1)\times n$ 的 $\mathbf{X}^{\mathsf T}$， 结果正好是 $(p+1)\times1$ 的列梯度。
 
 接着在核连续的残差位置求 Hessian。以下二阶公式排除均匀核残差恰为 $\pm h$ 的情形； 本章后续数值算法使用处处光滑的高斯核。因为 $G'=K$，$h$ 固定， 对每个系数 $\beta_{j'}$ 再用链式法则， 并利用对称核 $K(-s)=K(s)$，得到
@@ -1895,7 +1783,6 @@ $$
 \tag{2.113}
 $$
 
-
 在式 <a class="source-ref" href="chapter02.html#eq-q-regression-component-gradient">(2.111)</a> 中，$x_{ij}$ 固定不变，故每个二阶偏导为
 
 <span id="eq-q-regression-component-hessian" class="equation-anchor"></span>
@@ -1906,7 +1793,6 @@ $$
  \qquad j,j'=0,\ldots,p.
 \tag{2.114}
 $$
-
 
 <div id="def-q-regression-weights" class="lecture-definition"><div class="definition-title">定义 2.13　平滑分位回归的权重矩阵</div>
 
@@ -1919,7 +1805,6 @@ $$
   \frac{K(r_1/h)}h,\ldots,\frac{K(r_n/h)}h\right\}\in\mathbb{R}^{n\times n}.
 \tag{2.115}
 $$
-
 
 </div>
 
@@ -1940,7 +1825,6 @@ $$
 \tag{2.116}
 $$
 
-
 矩阵乘法的维度依次为 $((p+1)\times n)(n\times n)(n\times(p+1))$， 与式 <a class="source-ref" href="chapter02.html#eq-q-parameter-hessian-definition">(2.107)</a> 的 Hessian 维度一致。 高斯情形只需把 $G,K$ 换成 $\Phi,\phi$。 对任意方向 $\boldsymbol{a}\in\mathbb{R}^{p+1}$，
 
 <span id="eq-q-hessian-psd" class="equation-anchor"></span>
@@ -1950,7 +1834,6 @@ $$
  =\frac1n\sum_i[\mathbf{W}(\boldsymbol{\beta})]_{ii}(\boldsymbol{x}_i^{\mathsf T}\boldsymbol{a})^2\ge0,
 \tag{2.117}
 $$
-
 
 所以目标凸。 高斯核权重在数学上处处为正，若 $\mathbf{X}$ 满列秩，Hessian 在每个有限参数点正定，目标严格凸。 但权重可以趋近于零，不能由此声称存在全局正的强凸常数。 满列秩和 $0<\tau<1$ 还保证目标随 $\left\lVert \boldsymbol{\beta}\right\rVert\to\infty$ 趋于无穷，故最优解存在且唯一。 若 $\mathbf{X}$ 不满列秩，沿零空间参数可能不唯一，拟合值的可识别性须另行讨论。
 
@@ -1987,7 +1870,6 @@ $$
 \tag{2.118}
 $$
 
-
 因此 $\nabla Q_{\tau,h}$ 在欧氏范数下为 $L$-Lipschitz。 这里采用平均损失；若改为总和，$L$ 必须相应乘 $n$。 高斯核 $K_{\max}=\phi(0)=1/\sqrt{2\pi}$。 只要 $L>0$，选
 
 <span id="eq-q-gd" class="equation-anchor"></span>
@@ -1998,7 +1880,6 @@ $$
           -\alpha\nabla Q_{\tau,h}(\boldsymbol{\beta}^{(k)}).
 \tag{2.119}
 $$
-
 
 由光滑函数的下降引理，令 $\boldsymbol{g}=\nabla Q_{\tau,h}(\boldsymbol{\beta})$，
 
@@ -2014,9 +1895,26 @@ Q_{\tau,h}(\boldsymbol{\beta}-\alpha\boldsymbol{g})
 \tag{2.120}
 $$
 
-
 所以该更新有理论下降保证。若最优解 $\boldsymbol{\beta}_h^*$ 存在，标准凸光滑分析还给出 $Q_{\tau,h}(\boldsymbol{\beta}^{(k)})-Q_{\tau,h}(\boldsymbol{\beta}_h^*)
 \le L\left\lVert \boldsymbol{\beta}^{(0)}-\boldsymbol{\beta}_h^*\right\rVert^2/(2k)$（$k\ge1$）。 这是优化误差界，和总体平滑偏差或抽样误差不同。 带宽缩小使 $L$ 增大、安全步长减小，故不能把"$h$ 越小近似越好"理解为"计算越容易"。 不同列的单位和尺度也会改变最大特征值；本例保留原变量尺度以便手工核对。
+
+<div id="alg-c2-smoothed-quantile-gradient" class="lecture-algorithm">
+
+<div class="algorithm-title">算法 2.1：固定带宽的平滑分位回归梯度下降</div>
+
+1.  输入：$\mathbf{X}\in\mathbb{R}^{n\times(p+1)}$、$\boldsymbol{y}\in\mathbb{R}^n$、 分位水平 $0<\tau<1$、固定带宽 $h>0$、有界对称概率核 $K$ 及其分布函数 $G$、 初值 $\boldsymbol{\beta}^{(0)}\in\mathbb{R}^{p+1}$、梯度容差 $\varepsilon_g>0$ 和最大更新次数 $K_{\mathrm{iter}}\ge1$。 本章数值例取高斯核；$K_{\mathrm{iter}}$ 是次数上限，与核函数 $K$ 区分。
+
+2.  初始化 $k=0$，按式 <a class="source-ref" href="chapter02.html#eq-q-curvature-bound">(2.118)</a> 计算全局上界 $L>0$， 固定 $0<\alpha\le1/L$，谱步长取式 <a class="source-ref" href="chapter02.html#eq-q-gd">(2.119)</a> 的 $1/L$。 若 $L$ 非正或非有限，报告设计或数值条件未满足。
+
+3.  按式 <a class="source-ref" href="chapter02.html#eq-q-regression-residual-vector">(2.103)</a> 计算 $n$ 维残差， 按式 <a class="source-ref" href="chapter02.html#eq-q-matrix-gradient">(2.112)</a> 计算 $p+1$ 维列梯度；$G$ 对 $n$ 维向量逐分量作用。 若梯度范数不超过 $\varepsilon_g$，标记收敛并输出； 否则若 $k=K_{\mathrm{iter}}$，以未收敛、达到上限的状态输出。
+
+4.  按式 <a class="source-ref" href="chapter02.html#eq-q-gd">(2.119)</a> 的负梯度更新形式、使用所选 $\alpha$ 同时更新全部系数， 用式 <a class="source-ref" href="chapter02.html#eq-q-regression-smoothed-objective">(2.105)</a> 计算并记录新目标。 若参数或目标非有限，报告数值失败；否则令 $k\leftarrow k+1$，返回第 3 步。
+
+5.  输出：最后一个有效系数、拟合值、平滑目标、该点梯度范数、实际更新次数及退出状态。 固定 $h$ 下梯度小只检查优化的一阶条件，不能据此断言平滑偏差或抽样误差小。
+
+</div>
+
+算法 <a class="source-ref" href="chapter02.html#alg-c2-smoothed-quantile-gradient">2.1</a> 在例 <a class="source-ref" href="chapter02.html#ex-q-robust-median-demo">2.4</a> 中 使用同一初值和梯度阈值比较小步长与谱步长。 令 $p=0$、$\mathbf{X}=\boldsymbol{1}_n$、$\beta_0=\theta$，即得 第 <a class="source-ref" href="chapter02.html#sec-q-smoothed-hand">2.7</a> 节的一维位置算法，其一次更新见式 <a class="source-ref" href="chapter02.html#eq-q-hand-step">(2.96)</a>。
 
 ```{r source-2-21, eval=FALSE}
 # eq:q-gd [2.119]：alpha=1/L；没有外部 QR 优化包，没有隐藏线搜索。
@@ -2142,7 +2040,6 @@ Y=1+x_1\epsilon+x_2(\epsilon-c)
 \tag{2.121}
 $$
 
-
 因为 $x_1,x_2\ge0$ 且同时为零的概率为零，$s(\boldsymbol{x})>0$ 几乎处处， 所以这是正尺度的位置尺度模型。 固定 $\boldsymbol{x}$ 后，$Y\mid\boldsymbol{x}\sim N(m(\boldsymbol{x}),s(\boldsymbol{x})^2)$，从而
 
 <span id="eq-q-conditional-mean" class="equation-anchor"></span>
@@ -2154,7 +2051,6 @@ $$
 \tag{2.122}
 $$
 
-
 <span id="eq-q-conditional-quantile" class="equation-anchor"></span>
 
 $$
@@ -2165,7 +2061,6 @@ Q_{Y\mid\boldsymbol{x}}(\tau)
 \end{aligned}
 \tag{2.123}
 $$
-
 
 正尺度使 $\Pr\{m+s\epsilon\le m+sz_\tau\mid\boldsymbol{x}\}=\Phi(z_\tau)=\tau$。 若尺度为负，不等号反向，便不能不加区分地沿用该推导。 若恰 $s=0$，条件分布退化于 $m$，其全部内部分位点仍为 $m$。
 
@@ -2182,7 +2077,6 @@ Q_{Y+hZ\mid\boldsymbol{x}}(\tau)
  =m(\boldsymbol{x})+\sqrt{s(\boldsymbol{x})^2+h^2}\,\Phi^{-1}(\tau).
 \tag{2.124}
 $$
-
 
 这一般不是 $\boldsymbol{x}$ 的线性函数。因此即使未平滑的线性分位模型正确， 固定正带宽的总体线性平滑拟合也不必具有原来的系数。 对固定 $s>0$，分位偏差首项为 $h^2 z_\tau/(2s)$； 但本设计允许 $s$ 任意接近零，不能据此声称该条件展开对所有协变量一致， 也不能跳过积分条件就给总体回归系数作相同阶数保证。
 
@@ -2322,3 +2216,6 @@ stopifnot(closed_error < 1e-7, first_error < 1e-7, second_error < 1e-7,
 原 `smoothed quantile loss.tex` 第一节的风险分段积分与 $R'(\theta)=F(\theta)-\tau$，对应本章式 <a class="source-ref" href="chapter02.html#eq-q-risk-split">(2.5)</a>--<a class="source-ref" href="chapter02.html#eq-q-risk-derivative">(2.6)</a>； 第二节的核卷积、指标代换和损失分解，对应式 <a class="source-ref" href="chapter02.html#eq-q-convolution">(2.36)</a>、 <a class="source-ref" href="chapter02.html#eq-q-indicator">(2.37)</a>、<a class="source-ref" href="chapter02.html#eq-q-loss-split">(2.38)</a>；原稿的一阶导数与总体交换积分， 对应式 <a class="source-ref" href="chapter02.html#eq-q-derivatives">(2.40)</a>、<a class="source-ref" href="chapter02.html#eq-q-pop-score">(2.80)</a>。 原 PDF 的 $h^2$ 讨论由式 <a class="source-ref" href="chapter02.html#eq-q-taylor-bound">(2.84)</a>--<a class="source-ref" href="chapter02.html#eq-q-quantile-derivative">(2.91)</a> 给出修订后的条件、余项、系数和符号。原 `smooth.pdf` 的内容重绘于图 <a class="source-ref" href="chapter02.html#fig-q-indicator">2.4</a>， 原 `note.R` 的正态绝对值、均匀协变量和响应机制见式 <a class="source-ref" href="chapter02.html#eq-q-location-scale">(2.121)</a>。 来源文件只读；本章的展开证明、反例和自写算法为教学补充。
 
 读完本章，应能不借助优化软件完成三项计算：从左右导数说明带原子分布的分位条件； 从 $v=u+hs$ 的代换推到高斯闭式并解释边界项为何消失；从单观测链式法则推到 $\mathbf{X}^{\mathsf T}\mathbf{W}(\boldsymbol{\beta})\mathbf{X}/n$，据此算出安全步长。 还应能区分四种量：损失一致误差 $O(h)$，满足条件的总体 score 误差 $O(h^2)$， 满足正密度条件的总体 root 偏差 $O(h^2)$，以及独立的有限样本优化误差。
+
+[本章独立 R 代码](downloads/chapter02.R)
+
