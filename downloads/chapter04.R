@@ -13,15 +13,24 @@ local({
   dir.create(res, recursive = TRUE, showWarnings = FALSE)
   ## ---- c4-data
   set.seed(20261217, kind = 'Mersenne-Twister', normal.kind = 'Inversion')
-  n <- 240L; p <- 320L
-  # eq:c4-sim-design [4.17] 有界且未作样本标准化。
-  X <- cbind(1, matrix(sample(c(-1, 1), n * p, replace = TRUE), n, p))
+  n <- 240L; p <- 800L
+  # 保留原 320 列和误差，再生成其余候选变量，最后重排列编号。
+  predictors <- matrix(sample(c(-1, 1), n * 320L, replace = TRUE), n, 320L)
+  error <- rnorm(n)
+  predictors <- cbind(predictors,
+    matrix(sample(c(-1, 1), n * (p - 320L), replace = TRUE), n, p - 320L))
+  position <- c(40L, 380L, 765L)
+  scale <- c(205L, 600L)
+  predictors[, c(position, scale, 1L, 3L, 5L, 7L, 11L)] <-
+    predictors[, c(1L, 3L, 5L, 7L, 11L, position, scale)]
+  X <- cbind(1, predictors)
+  # eq:c4-sim-design [4.17] 位置斜率和尺度斜率使用分散的变量编号。
   b <- numeric(p + 1L); b[1] <- 0.5
-  b[c(1, 3, 5) + 1L] <- c(2, -1.8, 1.6)
+  b[position + 1L] <- c(2, -1.8, 1.6)
   gamma <- numeric(p + 1L); gamma[1] <- 2
-  gamma[c(7, 11) + 1L] <- 0.85
+  gamma[scale + 1L] <- 0.85
   sigma <- drop(X %*% gamma)  # >= 2 - 0.85 - 0.85 = 0.3
-  y <- drop(X %*% b) + sigma * rnorm(n)
+  y <- drop(X %*% b) + sigma * error
   h <- 0.5
   lambda_mean <- 0.25; lambda_quantile <- 0.045
   tolerance <- 1e-3
@@ -32,63 +41,66 @@ local({
   ## ---- end c4-data
 
   ## ---- c4-loss-gradient
-  mean_loss <- function(beta) mean((y - drop(X %*% beta))^2) / 2
-  mean_gradient <- function(beta) drop(crossprod(X, drop(X %*% beta) - y)) / n
+  mean_loss <- function(beta) mean((y - drop(X %*% beta))^2) / 2  # eq:ols-objective [1.47]
+  mean_gradient <- function(beta) drop(crossprod(X, drop(X %*% beta) - y)) / n  # eq:c3-ls-gradient [3.2]
   # eq:c4-sim-smooth [4.6]
-  quantile_loss <- function(beta, tau) {
+  quantile_loss <- function(beta, tau) {  # eq:c4-sim-smooth [4.6]
     r <- y - drop(X %*% beta)
     mean(r * (tau - pnorm(-r / h)) + h * dnorm(r / h))
   }
   # eq:c4-sim-gradient [4.8]
-  quantile_gradient <- function(beta, tau) {
+  quantile_gradient <- function(beta, tau) {  # eq:c4-sim-gradient [4.8]
     drop(crossprod(X, pnorm((drop(X %*% beta) - y) / h) - tau)) / n
   }
   ## ---- end c4-loss-gradient
 
   ## ---- c4-solver
-  soft <- function(z, threshold) sign(z) * pmax(abs(z) - threshold, 0)
+  soft <- function(z, threshold) sign(z) * pmax(abs(z) - threshold, 0)  # eq:c3-soft [3.24]
   sparse_slopes <- function(beta) {
     j <- which(beta[-1L] != 0)
     cbind(j = j, beta = beta[j + 1L])
   }
   proximal_gradient <- function(loss, gradient, lambda, alpha,
                                 backtracking = FALSE, record = FALSE,
-                                tol = tolerance, maxit = 100000L) {
-    beta <- beta_initial
+                                tol = tolerance, maxit = 300000L) {
+    beta <- beta_initial  # 算法 4.1 第 1 行：初值；只在接受候选点后覆盖。
     value <- loss(beta)
-    objective <- value + lambda * sum(abs(beta[-1L]))
-    selection <- if (record) list(sparse_slopes(beta)) else NULL
-    steps <- numeric(0); rejected <- 0L
-    for (k in seq_len(maxit + 1L)) {
-      g <- gradient(beta)
-      # alg:c4-proximal-gradient 回溯下一轮重新放大试探步，失败则减半。
+    objective <- numeric(maxit + 1L)
+    objective[1L] <- value + lambda * sum(abs(beta[-1L]))  # eq:c4-sim-objective [4.7]：首项对应第 0 次迭代。
+    selection <- if (record) vector("list", maxit + 1L) else NULL
+    if (record) selection[[1L]] <- sparse_slopes(beta)
+    steps <- numeric(maxit); rejected <- 0L
+    for (k in seq_len(maxit + 1L)) {  # 算法 4.1 第 2 行：R 中 k 从 1 开始，已接受 k-1 次。
+      g <- gradient(beta)  # 算法 4.1 第 3 行，eq:c4-sim-gradient [4.8]。
+      # 算法 4.1 第 4 行：回溯从上次接受步长的两倍起试。
       trial <- if (backtracking && k > 1L) 2 * alpha else alpha
-      repeat {
-        z <- beta - trial * g
-        # eq:c4-sim-update [4.10] 截距不惩罚。
+      repeat {  # 算法 4.1 第 5–13 行：试步可多次，只有接受才推进外层。
+        z <- beta - trial * g  # eq:c4-sim-z [4.9]：算法 4.1 第 6 行。
+        # eq:c4-sim-update [4.10]：算法 4.1 第 7 行。截距只走梯度步。
         candidate <- c(z[1L], soft(z[-1L], trial * lambda))
         delta <- candidate - beta
         candidate_value <- loss(candidate)
-        upper <- value + sum(g * delta) + sum(delta^2) / (2 * trial)
+        upper <- value + sum(g * delta) + sum(delta^2) / (2 * trial)  # eq:c4-sim-backtrack [4.11]：算法 4.1 第 8 行。
         rounding <- 16 * .Machine$double.eps * max(1, abs(value))
-        # eq:c4-sim-backtrack [4.11]
+        # 浮点舍入余量只用于判断候选目标是否在二次上界内。
         if (!backtracking || candidate_value <= upper + rounding) break
-        trial <- trial / 2; rejected <- rejected + 1L
+        trial <- trial / 2; rejected <- rejected + 1L  # 算法 4.1 第 9 行：拒绝一次就减半并重新软阈值化。
         if (trial < .Machine$double.eps) stop('Step underflow')
       }
-      # eq:c4-sim-stop [4.12] 在旧点检验，不存未接受试步。
+      # eq:c4-sim-stop [4.12]：算法 4.1 第 14–17 行。在当前点判断收敛。
       mapping <- max(abs(delta)) / trial
       if (mapping <= tol) return(list(beta = beta, iterations = k - 1L,
-        mapping = mapping, objective = objective, selection = selection,
-        alpha = if (length(steps)) tail(steps, 1L) else trial,
-        steps = steps, rejected = rejected))
-      if (k > maxit) stop(sprintf(
+        mapping = mapping, objective = objective[seq_len(k)],
+        selection = if (record) selection[seq_len(k)] else NULL,
+        alpha = if (k > 1L) steps[k - 1L] else trial,
+        steps = steps[seq_len(k - 1L)], rejected = rejected))
+      if (k > maxit) stop(sprintf(  # 算法 4.1 第 18–20 行：达到上限时不提交候选点。
         'Maximum iterations: mapping=%.9g, alpha=%.9g, objective=%.9g',
-        mapping, trial, tail(objective, 1)))
-      beta <- candidate; value <- candidate_value; alpha <- trial
+        mapping, trial, objective[k]))
+      beta <- candidate; value <- candidate_value; alpha <- trial  # 算法 4.1 第 21 行：正式接受。试步不进入轨迹。
       objective[k + 1L] <- value + lambda * sum(abs(beta[-1L]))
       steps[k] <- alpha
-      if (record) selection[[k + 1L]] <- sparse_slopes(beta)
+      if (record) selection[[k + 1L]] <- sparse_slopes(beta)  # 每个快照只存非零斜率的 j 和 beta，截距由 beta[1] 保留。
     }
   }
   ## ---- end c4-solver
@@ -99,10 +111,10 @@ local({
   L_mean <- max(eigen(gram, symmetric = TRUE, only.values = TRUE)$values)
   L <- dnorm(0) / h * L_mean
   M <- dnorm(0) / h * sum(X^2) / n
-  q10_loss <- function(beta) quantile_loss(beta, 0.1)
-  q10_gradient <- function(beta) quantile_gradient(beta, 0.1)
-  q90_loss <- function(beta) quantile_loss(beta, 0.9)
-  q90_gradient <- function(beta) quantile_gradient(beta, 0.9)
+  q10_loss <- function(beta) quantile_loss(beta, 0.1)  # eq:c4-sim-smooth [4.6]
+  q10_gradient <- function(beta) quantile_gradient(beta, 0.1)  # eq:c4-sim-gradient [4.8]
+  q90_loss <- function(beta) quantile_loss(beta, 0.9)  # eq:c4-sim-smooth [4.6]
+  q90_gradient <- function(beta) quantile_gradient(beta, 0.9)  # eq:c4-sim-gradient [4.8]
   mean_fit <- proximal_gradient(mean_loss, mean_gradient, lambda_mean, 1 / L_mean)
   low_fit <- proximal_gradient(q10_loss, q10_gradient, lambda_quantile, 1 / L)
   # 三步长动画只比较 tau=0.9，三者共享同一个真值。
@@ -133,7 +145,7 @@ local({
       errors[i] <- max(errors[i], abs(directional - sum(d * gradient_list[[i]](at))))
     }
   }
-  kkt <- function(beta, gradient, lambda) {
+  kkt <- function(beta, gradient, lambda) {  # eq:c3-kkt [3.4]
     g <- gradient(beta); active <- beta[-1L] != 0
     max(abs(g[1L]), abs(g[-1L][active] + lambda * sign(beta[-1L][active])),
         pmax(abs(g[-1L][!active]) - lambda, 0))
@@ -211,13 +223,21 @@ local({
   # 所有静态图与动画均读取上面同一次拟合结果。
   pdf(file.path(fig,'model-comparison.pdf'), width=8, height=4.3)
   par(mfrow=c(1,2), mar=c(4,4,2,1))
-  shown <- c(1,3,5,7,11)
-  matplot(shown, cbind(b[shown+1],truth$Q10[shown+1],truth$Q90[shown+1]),
-    type='b', pch=c(1,2,3), col=colors, lty=2, xlab='Variable j', ylab='Coefficient',
-    main='Truth (open) and fitted (solid)', ylim=c(-2.6,2.6))
-  matpoints(shown, cbind(mean_fit$beta[shown+1],low_fit$beta[shown+1],reference$beta[shown+1]),
-    pch=c(16,17,15), col=colors)
-  abline(h=0,col='grey70'); legend('topright',c('Mean','tau=0.1','tau=0.9'),col=colors,lty=1,bty='n',cex=.8)
+  shown <- sort(c(position, scale))
+  truth_at <- cbind(b, truth$Q10, truth$Q90)[shown + 1L, ]
+  fit_at <- cbind(mean_fit$beta, low_fit$beta, reference$beta)[shown + 1L, ]
+  plot(NA, xlim = c(1, p), ylim = c(-2.6, 2.6), xaxt = 'n',
+       xlab = 'Variable j', ylab = 'Coefficient', main = 'Truth (open) and fit (solid)')
+  axis(1, at = shown)
+  abline(h = 0, col = 'grey70')
+  for (i in seq_along(colors)) {
+    j <- shown + (i - 2) * 0.018 * p
+    segments(j, truth_at[, i], j, fit_at[, i], col = colors[i])
+    points(j, truth_at[, i], pch = c(1, 2, 0)[i], col = colors[i])
+    points(j, fit_at[, i], pch = c(16, 17, 15)[i], col = colors[i])
+  }
+  legend('topright', c('Mean', 'tau=0.1', 'tau=0.9'), col = colors,
+         pch = c(16, 17, 15), bty = 'n', cex = .8)
   barplot(t(as.matrix(result[,c('TP','FP','FN')])), beside=TRUE, col=c('#17806d','#ba6331','grey60'),
     names.arg=result$Model, ylab='Number of variables', main='Model-specific truth')
   legend('topright',c('TP','FP','FN'),fill=c('#17806d','#ba6331','grey60'),bty='n')
@@ -229,9 +249,13 @@ local({
   for(i in seq_along(step_fits)) lines(log1p(seq_along(step_fits[[i]]$objective)-1L),step_fits[[i]]$objective,col=colors[i])
   legend('topright',names(step_fits),col=colors,lty=1,bty='n',cex=.8)
   for(i in seq_along(step_fits)) {
-    plot(1:p, step_fits[[i]]$beta[-1],pch=16,cex=.55,col=colors[i],ylim=limits,
-      xlab='Variable j',ylab='Coefficient',main=names(step_fits)[i])
-    points(support,truth$Q90[support+1],pch=4,cex=1.3); abline(h=0,col='grey70')
+    selected <- sparse_slopes(step_fits[[i]]$beta)
+    plot(NA, xlim=c(1,p), ylim=limits, xlab='Variable j',ylab='Coefficient',
+      main=names(step_fits)[i])
+    abline(h=0,col='grey70')
+    segments(selected[,1], 0, selected[,1], selected[,2], col=colors[i])
+    points(selected[,1], selected[,2], pch=16, cex=.6, col=colors[i])
+    points(support,truth$Q90[support+1L],pch=5,cex=1.05)
   }
   dev.off()
   # 直接可 input 的真实数值表；不比较不同损失的 objective 大小。

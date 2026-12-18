@@ -33,6 +33,7 @@ poisson-回归的梯度下降
 四种计算的联系与核对
 自测
 进入分位回归之前
+补充运行结果
 chapter02
 从-check-loss-到总体分位数
 损失总体风险与分位数的定义
@@ -74,6 +75,7 @@ sec-q-robust-median-demo
 小样本基础-r-拟合和实际输出
 独立复现与逐式核验
 来源对应与阅读检查
+补充运行结果-1
 chapter03
 lasso-回归
 多大的惩罚会让所有斜率归零
@@ -85,6 +87,7 @@ sec-c3-learning-rate
 最大特征值学习率
 迹上界学习率
 回溯线搜索
+补充运行结果-2
 chapter04
 光滑分位数-lasso
 sec-c4-proximal
@@ -97,6 +100,7 @@ sec-c4-heteroscedastic-simulation
 实际变量选择及误差
 同一光滑分位-lasso-的三步长比较
 独立数值核验与复现
+补充运行结果-3
 chapter05
 原始材料如何使用
 原平滑笔记的逐项订正
