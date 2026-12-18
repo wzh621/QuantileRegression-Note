@@ -27,23 +27,23 @@ local({
 
   ## ---- c3-losses
   ## ---- c3-demo-losses
-  ls_loss <- function(beta) {
+  ls_loss <- function(beta) {  # eq:ols-objective [1.47]
     u <- y - drop(X %*% beta)
     mean(u^2) / 2
   }
   # eq:c3-ls-gradient [3.2]
-  ls_gradient <- function(beta) {
+  ls_gradient <- function(beta) {  # eq:c3-ls-gradient [3.2]
     u <- y - drop(X %*% beta)
     drop(crossprod(X, -u)) / n
   }
   ## ---- end c3-demo-losses
   # eq:c3-quantile-loss [4.1]
-  quantile_loss <- function(beta) {
+  quantile_loss <- function(beta) {  # eq:c3-quantile-loss [4.1]
     u <- y - drop(X %*% beta)
     mean(u * (tau - pnorm(-u / h)) + h * dnorm(u / h))
   }
   # eq:c3-quantile-gradient [4.3]
-  quantile_gradient <- function(beta) {
+  quantile_gradient <- function(beta) {  # eq:c3-quantile-gradient [4.3]
     u <- y - drop(X %*% beta)
     drop(crossprod(X, pnorm(-u / h) - tau)) / n
   }
@@ -68,7 +68,7 @@ local({
 
   ## ---- c3-proximal-gradient
   # eq:c3-soft [3.24]  对斜率施加软阈值。
-  soft <- function(value, threshold) sign(value) * pmax(abs(value) - threshold, 0)
+  soft <- function(value, threshold) sign(value) * pmax(abs(value) - threshold, 0)  # eq:c3-soft [3.24]
 
   # 仅存非零斜率；第一列是解释变量下标 j，截距不在选择轨迹中。
   sparse_slopes <- function(beta) {
@@ -81,38 +81,38 @@ local({
                                 maxit = 10000L, record_selection = FALSE) {
     current_loss <- loss(beta)
     objective <- numeric(maxit + 1L)
-    objective[1] <- current_loss + lambda * sum(abs(beta[-1]))
+    objective[1] <- current_loss + lambda * sum(abs(beta[-1]))  # eq:c3-lasso [3.1]：首项是第 0 次迭代的含惩罚目标。
     selection <- if (record_selection) vector("list", maxit + 1L) else NULL
     if (record_selection) selection[[1L]] <- sparse_slopes(beta)
     previous_alpha <- NA_real_
     rejected <- 0L
-    for (k in seq_len(maxit + 1L)) {
-      g <- gradient(beta)
-      # eq:c3-backtrack [3.36]  从给定 alpha 起试；失败则减半，下一轮沿用接受值。
+    for (k in seq_len(maxit + 1L)) {  # 算法 3.1 第 2 行／3.2 第 3 行：已有 k-1 次接受更新。
+      g <- gradient(beta)  # 算法 3.1 第 3 行／3.2 第 4 行：当前点只算一次梯度。
+      # eq:c3-backtrack [3.36]：算法 3.2 第 5–13 行。下一轮沿用接受值。
       # 目标值相减时允许舍入误差；固定步长直接使用 1/L。
       repeat {
-        # eq:c3-update [3.16]
+        # eq:c3-update [3.16]：算法 3.1 第 4 行／3.2 第 6 行。
         z <- beta - alpha * g
-        candidate <- c(z[1], soft(z[-1], alpha * lambda))  # eq:c3-soft-piecewise [3.23]
+        candidate <- c(z[1], soft(z[-1], alpha * lambda))  # eq:c3-soft-piecewise [3.23]：算法 3.1 第 5 行／3.2 第 7 行。
         step <- candidate - beta
         candidate_loss <- loss(candidate)
-        upper <- current_loss + sum(g * step) + sum(step^2) / (2 * alpha)
+        upper <- current_loss + sum(g * step) + sum(step^2) / (2 * alpha)  # eq:c3-backtrack [3.36]：算法 3.2 第 8 行的二次模型。
         rounding <- 8 * .Machine$double.eps * max(1, abs(current_loss))
         if (!backtracking || candidate_loss <= upper + rounding) break
-        alpha <- alpha / 2
+        alpha <- alpha / 2  # 算法 3.2 第 9 行：减半后重算候选点。
         rejected <- rejected + 1L
         if (alpha < .Machine$double.eps) stop("Backtracking step underflow")
       }
-      # eq:c3-mapping [3.31]  检查当前 beta，返回时不计入这次试步。
+      # eq:c3-mapping [3.31]：算法 3.1 第 6–9 行／3.2 第 14–17 行。
       mapping <- max(abs(step)) / alpha
       if (mapping <= tol) {
         return(list(beta = beta, iterations = k - 1L, mapping = mapping,
                     alpha = previous_alpha, rejected = rejected,
-                    objective = objective[seq_len(k)],
+                    objective = objective[seq_len(k)],  # objective 有 k 项，含初值；最后一项与返回的 beta 配对。
                     selection = if (record_selection) selection[seq_len(k)] else NULL))
       }
-      if (k > maxit) break
-      beta <- candidate
+      if (k > maxit) break  # 达到更新上限时终止，不记录本次试步。
+      beta <- candidate  # 算法 3.1 第 13 行／3.2 第 21 行：正式接受。
       current_loss <- candidate_loss
       previous_alpha <- alpha
       objective[k + 1L] <- current_loss + lambda * sum(abs(beta[-1]))
@@ -124,7 +124,7 @@ local({
 
   ## ---- c3-kkt-check
   # 分别计算截距、非零斜率和零斜率的违约量。
-  kkt_residual <- function(beta, gradient, lambda) {
+  kkt_residual <- function(beta, gradient, lambda) {  # eq:c3-kkt [3.4]
     g <- gradient(beta)
     slopes <- beta[-1]
     active <- slopes != 0
@@ -461,11 +461,11 @@ local({
   ## ---- end c3-sparse-data
 
   ## ---- c3-sparse-losses
-  sparse_loss <- function(beta) {
+  sparse_loss <- function(beta) {  # eq:ols-objective [1.47]
     u <- sparse_y - as.numeric(sparse_X %*% beta)
     mean(u^2) / 2
   }
-  sparse_gradient <- function(beta) {
+  sparse_gradient <- function(beta) {  # eq:c3-ls-gradient [3.2]
     u <- sparse_y - as.numeric(sparse_X %*% beta)
     as.numeric(Matrix::crossprod(sparse_X, -u)) / sparse_n
   }
@@ -473,12 +473,12 @@ local({
 
   ## ---- c3-sparse-curvature
   # eq:c3-dual-gram [3.34]  仅将 300 x 300 的对偶 Gram 阵转为稠密阵。
-  sparse_spectral_curvature <- function() {
+  sparse_spectral_curvature <- function() {  # eq:c3-dual-gram [3.34]
     max(eigen(as.matrix(Matrix::tcrossprod(sparse_X) / sparse_n),
               symmetric = TRUE, only.values = TRUE)$values)
   }
   # eq:c3-trace-bound [3.35]  包括截距列；Matrix 仅做存储及矩阵运算。
-  sparse_trace_curvature <- function() sum(sparse_X * sparse_X) / sparse_n
+  sparse_trace_curvature <- function() sum(sparse_X * sparse_X) / sparse_n  # eq:c3-trace-bound [3.35]
   sparse_L <- sparse_spectral_curvature()
   sparse_M <- sparse_trace_curvature()
   sparse_null <- c(mean(sparse_y), numeric(sparse_p))

@@ -22,7 +22,7 @@ par(mar = c(4.2, 4.2, 1.3, 1))
 ## ---- c1-risk
 # eq:square-decomp [1.2]、eq:empirical-risk [1.5]
 y_small <- c(1, 2, 6)
-risk_small <- function(theta) mean((y_small - theta)^2)
+risk_small <- function(theta) mean((y_small - theta)^2)  # eq:empirical-risk [1.5]
 theta_grid <- seq(0, 7, by = 0.01)
 risk_grid <- vapply(theta_grid, risk_small, numeric(1))
 theta_hat <- mean(y_small)
@@ -142,7 +142,7 @@ beta_true <- c(1, 2)
 sigma_true <- 0.7
 y <- as.vector(X %*% beta_true + rnorm(n, sd = sigma_true))
 
-ols_loss <- function(beta) mean((y - X %*% beta)^2) / 2
+ols_loss <- function(beta) mean((y - X %*% beta)^2) / 2  # eq:ols-objective [1.47]
 
 ## ---- c1-small-rate
 # eq:ols-gradient [1.49]、eq:ols-update [1.51]：固定小步长、零初值和梯度范数容差，轨迹包含初值。
@@ -303,7 +303,7 @@ writeLines(demo_json, file.path(res_dir, "learning-rate-demo.json"))
 ## ---- c1-normal
 # eq:normal-gradient [1.57]、eq:normal-update [1.58]：固定方差下的系数 GD
 # 复用 set.seed(101) 生成的 OLS 数据；拟合后按 eq:normal-solution [1.59] 估计方差
-normal_loss <- function(beta, sigma2) {
+normal_loss <- function(beta, sigma2) {  # eq:normal-nll [1.56]
   eta <- as.vector(X %*% beta)
   (log(2 * pi * sigma2) + mean((y - eta)^2) / sigma2) / 2
 }
@@ -351,7 +351,7 @@ beta_b_true <- c(-0.4, 1.2)
 p_true <- plogis(as.vector(X_b %*% beta_b_true))
 y_b <- rbinom(n_b, size = 1, prob = p_true)
 
-logistic_loss <- function(beta) {
+logistic_loss <- function(beta) {  # eq:logistic-nll [1.62]
   eta <- as.vector(X_b %*% beta)
   # eq:softplus-stable [1.63]：log(1+exp(eta)) 的数值稳定恒等式
   mean(pmax(eta, 0) + log1p(exp(-abs(eta))) - y_b * eta)
@@ -400,7 +400,7 @@ beta_p_true <- c(0.3, 0.6)
 lambda_true <- exp(as.vector(X_p %*% beta_p_true))
 y_p <- rpois(n_p, lambda = lambda_true)
 
-poisson_loss <- function(beta) {
+poisson_loss <- function(beta) {  # eq:poisson-objective [1.74]
   eta <- as.vector(X_p %*% beta)
   mean(exp(eta) - y_p * eta)                      # eq:poisson-objective [1.74]，去掉常数
 }

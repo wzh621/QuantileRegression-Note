@@ -1,0 +1,89 @@
+% 两幅图使用同一真实函数及其在1.5处的二阶Taylor多项式。
+% 右图同时减去共同切线；仅平移纵坐标函数，不改变两曲线的差和上下关系。
+\documentclass[10pt,border=5pt]{standalone}
+\usepackage[UTF8,fontset=fandol]{ctex}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{target}{HTML}{24638B}
+\definecolor{model}{HTML}{D97A29}
+\definecolor{tangent}{HTML}{6D747C}
+\definecolor{ink}{HTML}{193649}
+\definecolor{guide}{HTML}{BDCAD1}
+\begin{document}
+\begin{tikzpicture}[>=Stealth,font=\small,text=ink,
+ every node/.style={inner sep=2pt},
+ leader/.style={draw=guide,line width=.5pt}]
+\path[use as bounding box] (0,-.65) rectangle (16.3,7.55);
+\draw[target,line width=1.4pt] (2.0,7.22)--(2.65,7.22);
+\node[anchor=west] at (2.78,7.22) {原函数};
+\draw[model,line width=1.4pt,dashed] (6.0,7.22)--(6.65,7.22);
+\node[anchor=west] at (6.78,7.22) {二次 Taylor 近似};
+\draw[tangent,line width=.8pt,densely dotted] (11.8,7.22)--(12.45,7.22);
+\node[anchor=west] at (12.58,7.22) {共同切线};
+\node[font=\bfseries] at (4.0,6.55) {(a) Newton 更新全貌};
+\node[font=\bfseries] at (12.05,6.55) {(b) 相切处细节：同时减去共同切线};
+
+\begin{scope}[shift={(1.0,1.5)},x=2.6cm,y=.43cm]
+ \draw[->,guide] (-.24,0)--(2.44,0) node[right] {$x$};
+ \draw[->,guide] (0,-.12)--(0,10.4);
+ \node[anchor=east,rotate=90] at (-.26,8.9) {函数值};
+ \foreach \y in {2,4,6,8,10} {
+  \draw[guide] (-.025,\y)--(.025,\y);
+  \node[anchor=east,font=\footnotesize] at (-.035,\y) {$\y$};
+ }
+ \foreach \x in {0,2} {
+  \draw[guide] (\x,-.10)--(\x,.10);
+  \node[below,font=\footnotesize] at (\x,-.12) {$\x$};
+ }
+ \draw[tangent,line width=.8pt,densely dotted,domain=1.02:2.3,samples=2]
+  plot (\x,{2.390625+4.875*(\x-1.5)});
+ \draw[target,line width=1.4pt,domain=-.2:2.3,samples=201]
+  plot (\x,{\x^4/4+\x^2/2});
+ \draw[model,line width=1.4pt,dashed,domain=-.2:2.3,samples=201]
+  plot (\x,{2.390625+4.875*(\x-1.5)+3.875*(\x-1.5)^2});
+ \draw[guide,densely dotted] (1.5,0)--(1.5,2.390625);
+ \draw[guide,densely dotted] ({27/31},0)--({27/31},{2.390625-4.875^2/(2*7.75)});
+ \fill[ink] (1.5,2.390625) circle[radius=2.4pt];
+ \draw[model,line width=1pt,fill=white]
+  ({27/31},{2.390625-4.875^2/(2*7.75)}) circle[radius=2.7pt];
+ \fill[target] ({27/31},{(27/31)^4/4+(27/31)^2/2}) circle[radius=2.3pt];
+ \draw[leader] (1.5,2.390625)--(1.1,6.55);
+ \node[anchor=south] at (1.1,6.55) {当前相切点};
+ \draw[leader] ({27/31},{2.390625-4.875^2/(2*7.75)})--(.36,3.35);
+ \node[anchor=south] at (.36,3.35) {近似最低点};
+ \draw[leader] ({27/31},{(27/31)^4/4+(27/31)^2/2})--(1.76,.72);
+ \node[anchor=west] at (1.76,.72) {新目标值};
+ \node[below=9pt] at (1.5,0) {$x^{(k)}$};
+ \node[below=9pt] at ({27/31},0) {$x^{(k+1)}$};
+ \draw[->,target,line width=1pt] (1.5,-2.05)--({27/31},-2.05);
+ \node[below] at (1.18,-2.05) {Newton 更新};
+\end{scope}
+
+% 局部细节：实际横坐标为1到2，纵坐标减去相同的切线函数。
+\begin{scope}[shift={(9.0,1.5)},x=5.5cm,y=3.35cm]
+ \draw[->,guide] (-.025,-.10)--(1.07,-.10) node[right] {$x$};
+ \draw[->,guide] (0,-.12)--(0,1.35);
+ \node[rotate=90] at (-.13,.72) {减去共同切线后的值};
+ \foreach \y in {0,.5,1} {
+  \draw[guide] (-.012,\y)--(.012,\y);
+  \node[anchor=east,font=\footnotesize] at (-.018,\y) {$\y$};
+ }
+ \foreach \x/\lab in {0/1,.25/1.25,.5/1.5,.75/1.75,1/2} {
+  \draw[guide] (\x,-.115)--(\x,-.085);
+  \node[below,font=\footnotesize] at (\x,-.12) {$\lab$};
+ }
+ \draw[tangent,line width=.9pt,densely dotted] (0,0)--(1,0);
+ \draw[guide,densely dotted] (.5,0)--(.5,1.28);
+ \draw[target,line width=1.4pt,domain=0:1,samples=201]
+  plot (\x,{(\x+1)^4/4+(\x+1)^2/2-2.390625-4.875*(\x-.5)});
+ \draw[model,line width=1.4pt,dashed,domain=0:1,samples=201]
+  plot (\x,{3.875*(\x-.5)^2});
+ \fill[ink] (.5,0) circle[radius=2.7pt];
+\end{scope}
+\node[font=\footnotesize] at (4.0,-.43)
+ {局部近似的最低点决定更新位置};
+\node[font=\footnotesize] at (12.05,-.43)
+ {左侧原函数较低，右侧较高；相切处共同切线为水平线};
+\end{tikzpicture}
+\end{document}

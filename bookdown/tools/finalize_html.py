@@ -12,7 +12,7 @@ for file in site.glob("*.html"):
     html = html.replace('var src = "true";', 'var src = "mathjax/tex-chtml.js";')
     html = html.replace('https://cdn.jsdelivr.net/npm/fuse.js@6.4.6/dist/fuse.min.js',
                         'vendor/fuse.min.js')
-    if 'iteration-demo.js' not in html:
+    if '<script src="iteration-demo.js"' not in html:
         html = html.replace('</body>', '<script src="iteration-demo.js"></script>\n</body>')
     file.write_text(html)
 print("Local TeX/AMS math and search assets ready.")

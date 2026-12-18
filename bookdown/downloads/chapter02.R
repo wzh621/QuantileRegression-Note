@@ -17,86 +17,86 @@ set.seed(20261210)
 
 ## ---- c2-loss-functions
 # eq:q-check [2.1], eq:q-gaussian [2.48], eq:q-derivatives [2.40]：每个函数只处理一个数学对象。
-rho <- function(u, tau) u * (tau - (u < 0))
-ell <- function(u, tau, h) {
+rho <- function(u, tau) u * (tau - (u < 0))  # eq:q-check [2.1]
+ell <- function(u, tau, h) {  # eq:q-gaussian [2.48]
   tau * u - u * pnorm(-u / h) + h * dnorm(u / h)
 }
-ell_prime <- function(u, tau, h) tau - pnorm(-u / h)
-ell_second <- function(u, h) dnorm(u / h) / h
+ell_prime <- function(u, tau, h) tau - pnorm(-u / h)  # eq:q-gaussian-first [2.49]
+ell_second <- function(u, h) dnorm(u / h) / h  # eq:q-gaussian-second [2.50]
 
 
 ## ---- c2-uniform-functions
 # eq:q-uniform-stable [2.56], eq:q-uniform-loss [2.53], eq:q-uniform-first [2.54], eq:q-uniform-second [2.55].
 # q=(1-|u/h|)_+；写成 rho 加非负修正，避免端点附近相消。
-ell_uniform <- function(u, tau, h) {
+ell_uniform <- function(u, tau, h) {  # eq:q-uniform-stable [2.56]
   q <- pmax(0, 1 - abs(u / h))
   rho(u, tau) + h * q^2 / 4
 }
-prime_uniform <- function(u, tau, h) {
+prime_uniform <- function(u, tau, h) {  # eq:q-uniform-first [2.54]
   t <- u / h
   q <- pmax(0, 1 - abs(t))
   ifelse(t < 0, tau - 1 + q / 2, tau - q / 2)
 }
-second_uniform <- function(u, h) {
+second_uniform <- function(u, h) {  # eq:q-uniform-second [2.55]
   t <- abs(u / h)
   ifelse(t == 1, NA_real_, ifelse(t < 1, 1 / (2 * h), 0))
 }
 
 ## ---- c2-triangular-functions
 # eq:q-triangular-stable [2.62], eq:q-triangular-loss [2.59], eq:q-triangular-first [2.60], eq:q-triangular-second [2.61].
-ell_triangular <- function(u, tau, h) {
+ell_triangular <- function(u, tau, h) {  # eq:q-triangular-stable [2.62]
   q <- pmax(0, 1 - abs(u / h))
   rho(u, tau) + h * q^3 / 6
 }
-prime_triangular <- function(u, tau, h) {
+prime_triangular <- function(u, tau, h) {  # eq:q-triangular-first [2.60]
   t <- u / h
   q <- pmax(0, 1 - abs(t))
   tail <- q^2 / 2
   ifelse(t < 0, tau - 1 + tail, tau - tail)
 }
-second_triangular <- function(u, h) pmax(0, 1 - abs(u / h)) / h
+second_triangular <- function(u, h) pmax(0, 1 - abs(u / h)) / h  # eq:q-triangular-second [2.61]
 
 ## ---- c2-epanechnikov-functions
 # eq:q-epanechnikov-stable [2.68], eq:q-epanechnikov-loss [2.65], eq:q-epanechnikov-first [2.66], eq:q-epanechnikov-second [2.67].
-ell_epanechnikov <- function(u, tau, h) {
+ell_epanechnikov <- function(u, tau, h) {  # eq:q-epanechnikov-stable [2.68]
   q <- pmax(0, 1 - abs(u / h))
   rho(u, tau) + h * q^3 * (4 - q) / 16
 }
-prime_epanechnikov <- function(u, tau, h) {
+prime_epanechnikov <- function(u, tau, h) {  # eq:q-epanechnikov-first [2.66]
   t <- u / h
   q <- pmax(0, 1 - abs(t))
   tail <- q^2 * (3 - q) / 4
   ifelse(t < 0, tau - 1 + tail, tau - tail)
 }
-second_epanechnikov <- function(u, h) {
+second_epanechnikov <- function(u, h) {  # eq:q-epanechnikov-second [2.67]
   q <- pmax(0, 1 - abs(u / h))
   3 * q * (2 - q) / (4 * h)
 }
 
 ## ---- c2-biweight-functions
 # eq:q-biweight-stable [2.74], eq:q-biweight-loss [2.71], eq:q-biweight-first [2.72], eq:q-biweight-second [2.73].
-ell_biweight <- function(u, tau, h) {
+ell_biweight <- function(u, tau, h) {  # eq:q-biweight-stable [2.74]
   q <- pmax(0, 1 - abs(u / h))
   rho(u, tau) + h * q^4 * (10 - 6 * q + q^2) / 32
 }
-prime_biweight <- function(u, tau, h) {
+prime_biweight <- function(u, tau, h) {  # eq:q-biweight-first [2.72]
   t <- u / h
   q <- pmax(0, 1 - abs(t))
   tail <- q^3 * (20 - 15 * q + 3 * q^2) / 16
   ifelse(t < 0, tau - 1 + tail, tau - tail)
 }
-second_biweight <- function(u, h) {
+second_biweight <- function(u, h) {  # eq:q-biweight-second [2.73]
   q <- pmax(0, 1 - abs(u / h))
   15 * (q * (2 - q))^2 / (16 * h)
 }
 
 ## ---- c2-logistic-functions
 # eq:q-logistic-loss [2.76], eq:q-logistic-first [2.77], eq:q-logistic-second [2.78].
-ell_logistic <- function(u, tau, h) {
+ell_logistic <- function(u, tau, h) {  # eq:q-logistic-loss [2.76]
   rho(u, tau) + h * log1p(exp(-abs(u / h)))
 }
-prime_logistic <- function(u, tau, h) tau - plogis(-u / h)
-second_logistic <- function(u, h) {
+prime_logistic <- function(u, tau, h) tau - plogis(-u / h)  # eq:q-logistic-first [2.77]
+second_logistic <- function(u, h) {  # eq:q-logistic-second [2.78]
   e <- exp(-abs(u / h))
   e / (h * (1 + e)^2)
 }
@@ -106,10 +106,10 @@ second_logistic <- function(u, h) {
 # eq:q-empirical-subgradient [2.21]、eq:q-empirical-set [2.23]：示性函数的平均给出两个端点。
 y_emp <- c(0, 1, 2, 4)
 tau_emp <- c(0.5, 0.6)
-emp_subgradient <- function(theta, y, tau) {
+emp_subgradient <- function(theta, y, tau) {  # eq:q-empirical-subgradient [2.21]
   c(left = mean(y < theta) - tau, right = mean(y <= theta) - tau)
 }
-emp_min_set <- function(y, tau) {
+emp_min_set <- function(y, tau) {  # eq:q-empirical-set [2.23]
   stopifnot(length(y) > 0, all(is.finite(y)), tau > 0, tau < 1)
   knots <- sort(unique(y))
   admissible <- vapply(knots, function(theta) {
@@ -440,35 +440,35 @@ stopifnot(min(loss_gap) > -1e-12, max(loss_gap) <= loss_bound + 1e-12)
 
 ## ---- c2-matrix-functions
 # eq:q-matrix-gradient [2.112], eq:q-matrix-hessian [2.116]：显式设计矩阵含截距。
-qr_objective <- function(beta, X, y, tau, h) {
+qr_objective <- function(beta, X, y, tau, h) {  # eq:q-regression-smoothed-objective [2.105]
   mean(ell(y - drop(X %*% beta), tau, h))
 }
-qr_gradient <- function(beta, X, y, tau, h) {
+qr_gradient <- function(beta, X, y, tau, h) {  # eq:q-matrix-gradient [2.112]
   r <- y - drop(X %*% beta)
   drop(crossprod(X, pnorm(-r / h) - tau)) / nrow(X)
 }
-qr_hessian <- function(beta, X, y, h) {
+qr_hessian <- function(beta, X, y, h) {  # eq:q-matrix-hessian [2.116]
   r <- y - drop(X %*% beta)
   crossprod(X, X * (dnorm(r / h) / h)) / nrow(X)
 }
 ## ---- c2-smooth-gd
 # eq:q-gd [2.119]：alpha=1/L；没有外部 QR 优化包，没有隐藏线搜索。
-smooth_qr <- function(X, y, tau, h, maxit = 60000, tol = 1e-8) {
+smooth_qr <- function(X, y, tau, h, maxit = 60000, tol = 1e-8) {  # eq:q-gd [2.119]
   lambda_max <- max(eigen(crossprod(X) / nrow(X), symmetric = TRUE,
                           only.values = TRUE)$values)
-  L <- dnorm(0) * lambda_max / h
+  L <- dnorm(0) * lambda_max / h  # eq:q-curvature-bound [2.118]：算法 2.1 第 1 行，高斯核上界。
   if (L <= 0) stop("The design must have a nonzero column.")
   beta <- rep(0, ncol(X))
   path <- numeric(maxit + 1)
   path[1] <- qr_objective(beta, X, y, tau, h)
-  for (iter in seq_len(maxit)) {
-    g <- qr_gradient(beta, X, y, tau, h)
-    if (sqrt(sum(g^2)) <= tol) break
-    beta <- beta - g / L
+  for (iter in seq_len(maxit)) {  # 算法 2.1 第 2 行：path[1] 对应初值，当前已更新 iter-1 次。
+    g <- qr_gradient(beta, X, y, tau, h)  # eq:q-matrix-gradient [2.112]：算法 2.1 第 3–4 行。
+    if (sqrt(sum(g^2)) <= tol) break  # 算法 2.1 第 5–7 行：先判停，再提交更新。
+    beta <- beta - g / L  # eq:q-gd [2.119]：算法 2.1 第 11 行。
     path[iter + 1] <- qr_objective(beta, X, y, tau, h)
   }
   used <- if (sqrt(sum(g^2)) <= tol) iter - 1 else iter
-  final_g <- qr_gradient(beta, X, y, tau, h)
+  final_g <- qr_gradient(beta, X, y, tau, h)  # 在实际返回的 beta 上重算梯度，避免拿上一个点的梯度报告。
   list(beta = beta, L = L, alpha = 1 / L, iterations = used,
        converged = sqrt(sum(final_g^2)) <= tol,
        grad_norm = sqrt(sum(final_g^2)), path = path[seq_len(used + 1)])
@@ -635,7 +635,7 @@ lambda_demo <- max(eigen(crossprod(X_demo) / n_demo,
                          symmetric = TRUE, only.values = TRUE)$values)
 L_demo <- dnorm(0) / h_demo * lambda_demo
 
-median_gd <- function(y, alpha, maxit = 20000) {
+median_gd <- function(y, alpha, maxit = 20000) {  # eq:q-gd [2.119]
   beta <- c(0, 0)
   beta_path <- matrix(0, maxit + 1, 2)
   loss_path <- numeric(maxit + 1)

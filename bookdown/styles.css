@@ -22,11 +22,22 @@ h2 { border-left:4px solid var(--gold); padding-left:.6em; }
 .lecture-figure figcaption { margin-top:.7em; font-size:.93em; line-height:1.65; }
 section.normal table { display:block; overflow-x:auto; margin:1.5em auto; }
 .source-ref { white-space:nowrap; }
-.lecture-algorithm { margin:1.5em 0; padding:1em 1.25em; border-left:4px solid var(--teal); background:#f3faf8; scroll-margin-top:75px; }
-.algorithm-title { color:var(--navy); font-weight:700; margin-bottom:1em; }
-.algorithm-title p { margin:0; }
-.lecture-algorithm ol { padding-left:1.8em; }
-.lecture-algorithm li { margin:.6em 0; }
+.lecture-algorithm {
+  margin: 1.5em 0; padding: 0 .1em .3em;
+  border-top: 2px solid currentColor; border-bottom: 1px solid currentColor;
+  scroll-margin-top: 75px;
+}
+.algorithm-title { padding: .3em 0; border-bottom: 1px solid currentColor; }
+.algorithm-title strong { margin-right: .55em; }
+.algorithm-title p { margin: 0; }
+.book .book-body .page-wrapper .page-inner section.normal .lecture-algorithm p {
+  margin: .38em 0;
+}
+.book .book-body .page-wrapper .page-inner section.normal .algorithm-lines {
+  margin: .4em 0; padding-left: 2.45em;
+}
+.algorithm-lines li { margin: .21em 0; padding-left: calc(var(--algorithm-depth) * 1.4em); }
+.algorithm-lines li::marker { content: counter(list-item) ": "; font-variant-numeric: tabular-nums; }
 .lecture-table { margin:1.5em 0; scroll-margin-top:75px; }
 .table-title { color:var(--navy); font-weight:700; text-align:center; }
 .lecture-table table { margin-top:.7em; }
@@ -43,4 +54,40 @@ section.normal table { display:block; overflow-x:auto; margin:1.5em auto; }
 .gd-demo[data-mode="multi-comparison"] p { font-size:13px; line-height:1.5; margin:.45em 0; }
 @media(max-width:760px) {
  .book .book-body .page-wrapper .page-inner section.normal {font-size:16px;}
+}
+
+.lecture-reproduction {
+  margin: .85em 0;
+  padding: .5em .8em;
+  border: 1px solid #dce8ee;
+  border-radius: 5px;
+  background: #f7fafc;
+  text-align: left;
+}
+.lecture-reproduction summary {
+  color: #245d72;
+  font-weight: 600;
+  cursor: pointer;
+}
+.book .book-body .page-wrapper .page-inner section.normal .lecture-reproduction pre {
+  margin: .65em 0 .25em;
+  font-size: .86em;
+  background: white;
+}
+.reproduction-table {
+  overflow-x: auto;
+}
+.lecture-reproduction table {
+  font-variant-numeric: tabular-nums;
+}
+.animation-source {
+  font-size: .87em;
+  text-align: left;
+}
+
+.function-demo .demo-output {
+  border-left: 3px solid #9abec2;
+}
+.function-demo, .lecture-reproduction {
+  scroll-margin-top: 4em;
 }

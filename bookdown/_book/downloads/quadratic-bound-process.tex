@@ -1,0 +1,72 @@
+\documentclass[10pt,border=3pt]{standalone}
+\usepackage[UTF8,fontset=fandol]{ctex}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{target}{HTML}{167C72}
+\definecolor{upper}{HTML}{2F6F9F}
+\definecolor{step}{HTML}{C85B38}
+\definecolor{guide}{HTML}{AABBB9}
+\begin{document}
+\begin{tikzpicture}[>=Stealth,font=\normalsize,
+  every node/.style={inner sep=2pt},
+  leader/.style={draw=guide,line width=.45pt}]
+\path[use as bounding box] (0,0) rectangle (15,8);
+
+% 图例独立于绘图区，不用带底色的文字遮住曲线。
+\draw[target,line width=1.2pt] (1.1,7.55)--(1.8,7.55);
+\node[anchor=west,text=target] at (1.95,7.55) {目标函数};
+\draw[upper,dashed,line width=1.2pt] (6.1,7.55)--(6.8,7.55);
+\node[anchor=west,text=upper] at (6.95,7.55)
+  {二次上界};
+
+% 绘图区：三个标记点为 (4,10)、(2.5,5.5)、(2.5,3.25)。
+\begin{scope}[shift={(1,1.5)},x=1.78cm,y=.30cm]
+  \draw[->,gray!70] (-.16,0)--(4.88,0) node[right,text=black] {$x$};
+  \draw[->,gray!70] (-.16,0)--(-.16,17.7);
+  \node[above,text=black] at (-.16,17.7) {函数值};
+  \foreach \y in {5,10,15} {
+    \draw[gray!70] (-.19,\y)--(-.13,\y);
+    \node[anchor=east,font=\small] at (-.22,\y) {$\y$};
+  }
+  \begin{scope}
+    \clip (-.12,.03) rectangle (4.78,17.2);
+    \draw[upper,dashed,line width=1.2pt,domain=.15:4.75,samples=180]
+      plot (\x,{10+6*(\x-4)+2*(\x-4)^2});
+    \draw[target,line width=1.2pt,domain=-.1:4.75,samples=180]
+      plot (\x,{(\x-1)^2+1});
+  \end{scope}
+  \draw[gray!65,densely dotted] (4,0)--(4,10);
+  \draw[upper!65,densely dotted] (2.5,0)--(2.5,5.5);
+  \coordinate (contact) at (4,10);
+  \coordinate (uppermin) at (2.5,5.5);
+  \coordinate (newvalue) at (2.5,3.25);
+  \draw[color=step,->,line width=.9pt] (2.5,5.05)--(2.5,3.7);
+  \fill (contact) circle[radius=2.7pt];
+  \draw[upper,fill=white,line width=1pt] (uppermin) circle[radius=2.9pt];
+  \fill[fill=step] (newvalue) circle[radius=2.7pt];
+  \draw (4,.15)--(4,-.15)
+    node[below=3pt] {$x^{(k)}$};
+  \draw (2.5,.15)--(2.5,-.15)
+    node[below=3pt] {$x^{(k+1)}$};
+  \node[below=3pt] at (1,0) {$1$};
+  \draw (1,.15)--(1,-.15);
+  \draw[color=step,->,line width=1pt] (4,-2.7)--(2.5,-2.7)
+    node[midway,below=3pt,text=black] {梯度下降更新};
+\end{scope}
+
+% 右侧三步说明区：仅用中文说明，公式与参数交由正文呈现。
+\draw[leader] (contact)--(10.25,5.7)--(10.55,5.7);
+\draw[leader] (uppermin)--(10.25,3.9)--(10.55,3.9);
+\draw[leader] (newvalue)--(10.25,2.2)--(10.55,2.2);
+\node[anchor=north west,align=left,text width=3.8cm] at (10.65,5.95)
+  {\textbf{1. 在当前点相切}\\[4pt]
+   函数值与斜率相同。};
+\node[anchor=north west,align=left,text=upper,text width=3.8cm] at (10.65,4.15)
+  {\textbf{2. 找上界最低点}\\[4pt]
+   确定下一迭代位置。};
+\node[anchor=north west,align=left,text=step,text width=3.8cm] at (10.65,2.45)
+  {\textbf{3. 计算新目标值}\\[4pt]
+   代回原目标函数。};
+\end{tikzpicture}
+\end{document}
